@@ -38,6 +38,7 @@ import { orderMaps, pickMap } from "../../campaign/domain/map.ts";
 import { resultOf } from "../../challenge/domain/exercise.ts";
 import { Ledger } from "../../challenge/domain/ledger.ts";
 import { faster, shotOf, skipTests, stageOf } from "../../challenge/domain/loop.ts";
+import { falls, healthAfter } from "../../combat/domain/bosses.ts";
 import { bonusOf, chainAfter, multiplierOf, rankOf, reviewOf } from "../../combat/domain/score.ts";
 import { weaponOf, WEAPONS } from "../../combat/domain/weapons.ts";
 import {
@@ -1857,12 +1858,8 @@ class Mission {
         return b ? { x: b.x, top: this.gy - BOSS.h - b.hop, ratio: b.hp / b.max } : undefined;
       },
       gy: () => this.gy,
-      hurt: (damage) => {
-        if (this.boss) this.boss.hp -= damage;
-      },
-      heal: (health) => {
-        if (this.boss) this.boss.hp = Math.min(this.boss.max, this.boss.hp + health);
-      },
+      hurt: (damage) => this.bossHealth(-damage),
+      heal: (health) => this.bossHealth(health),
       labels: this.L,
       context: () => this.ledger.contextName() ?? this.L.booking,
       fluent: () => this.ledger.speaksTheLanguage() || this.t < this.debugUntil,
@@ -1885,10 +1882,16 @@ class Mission {
     };
   }
 
-  // A weak point can bring the boss down as well as a blow on its body.
+  private bossHealth(change: number) {
+    const b = this.boss;
+    if (b) b.hp = healthAfter({ parts: this.mechanic?.health(), hp: b.hp, change, max: b.max });
+  }
+
+  // A weak point can bring the boss down as well as a blow on its body; it falls only once.
   private bossFallen() {
     const b = this.boss;
-    if (b && b.state !== "drop" && this.phase === "play" && b.hp <= 0) this.bossDown();
+    if (b && falls({ hp: b.hp, fighting: b.state !== "drop" && this.phase === "play" }))
+      this.bossDown();
   }
 
   // ── The office and the night shift: a new foe wears the hour's clothes, named once ──────────
@@ -2547,7 +2550,7 @@ class Mission {
       this.score += Math.round(dmg * POINTS.bossHit);
       this.burst(at.x, at.y, 3, [INK.goldLight, ...this.map.theme.debris.slice(0, 2)], 50);
       this.sound.hit();
-      if (b.hp <= 0) this.bossDown();
+      this.bossFallen();
     }
   }
 

@@ -62,3 +62,21 @@ export const healthOf = (mechanic: Mechanic) => {
   } as const satisfies { [K in Mechanic["kind"]]: () => number };
   return parts[mechanic.kind]();
 };
+
+// ── The boss's health after a blow or a heal ─────────────────────────────────────────────────
+// When the parts are the boss, its health is their sum, never a running total: blows taken
+// away one by one drift in floating point, and left it a hair above zero with no part to hit.
+export const healthAfter = ({
+  parts,
+  hp,
+  change,
+  max,
+}: {
+  parts: number | undefined;
+  hp: number;
+  change: number;
+  max: number;
+}) => parts ?? Math.min(max, hp + change);
+
+// A boss falls once: blows that land while it is already falling do not fell it again.
+export const falls = ({ hp, fighting }: { hp: number; fighting: boolean }) => fighting && hp <= 0;
