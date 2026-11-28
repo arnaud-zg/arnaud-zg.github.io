@@ -85,33 +85,51 @@ export const scoreCard = (
 
 export type Shared = "shared" | "image" | "text" | "none";
 
+// The card goes on the clipboard still drawing, as a promise: the copy has to start inside the
+// click, and Safari refuses one that waits for the drawing first, so the post had no image.
+const copyCard = async (card: Promise<Blob | null>) => {
+  if (!("ClipboardItem" in window)) return false;
+  try {
+    const png = card.then((blob) => blob ?? Promise.reject(new Error("no score card")));
+    await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+const copyText = async (text: string) => {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
 export const shareRun = async (
   text: string,
   card: Promise<Blob | null>,
   coarse: boolean,
 ): Promise<Shared> => {
-  const blob = await card;
-  const file = blob ? new File([blob], "secret-mission.png", { type: "image/png" }) : undefined;
-  if (coarse && file && "canShare" in navigator && navigator.canShare({ files: [file] })) {
-    try {
-      await navigator.share({ text, files: [file] });
-      return "shared";
-    } catch {
-      return "none"; // dismissed
+  const copying = coarse ? undefined : copyCard(card); // before any await: still the click
+  if (coarse) {
+    const blob = await card;
+    const file = blob ? new File([blob], "secret-mission.png", { type: "image/png" }) : undefined;
+    if (file && "canShare" in navigator && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ text, files: [file] });
+        return "shared";
+      } catch {
+        return "none"; // dismissed
+      }
     }
   }
-  let copied: Shared = "none";
-  try {
-    if (blob && "ClipboardItem" in window) {
-      await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-      copied = "image";
-    } else {
-      await navigator.clipboard.writeText(text);
-      copied = "text";
-    }
-  } catch {
-    copied = "none";
-  }
+  const copied: Shared = (await (copying ?? copyCard(card)))
+    ? "image"
+    : (await copyText(text))
+      ? "text"
+      : "none";
   window.open(
     `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(text)}`,
     "_blank",
