@@ -154,7 +154,7 @@ export const missionLabels = {
   nextNote: "OPERATION {n} OF {total}",
   share: "Share my score card",
   shareNote: "SENDS AN IMAGE OF YOUR SCORE",
-  shareNoteDesktop: "COPIES AN IMAGE OF YOUR SCORE, THEN OPENS A LINKEDIN POST",
+  shareNoteDesktop: "COPIES AN IMAGE OF YOUR SCORE: PASTE IT INTO THE LINKEDIN POST THAT OPENS",
   message: "Message me",
   messageNote: "COPIES A MESSAGE, OPENS THE LINK",
   exit: "Back to the page",
