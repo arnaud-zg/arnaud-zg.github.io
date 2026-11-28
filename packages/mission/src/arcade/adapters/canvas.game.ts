@@ -1857,11 +1857,14 @@ class Mission {
         return b ? { x: b.x, top: this.gy - BOSS.h - b.hop, ratio: b.hp / b.max } : undefined;
       },
       gy: () => this.gy,
+      // When the parts are the boss, its health is their sum, never a running total: blows
+      // subtracted one by one drift, and left it a hair above zero with no part left to hit.
       hurt: (damage) => {
-        if (this.boss) this.boss.hp -= damage;
+        if (this.boss) this.boss.hp = this.mechanic?.health() ?? this.boss.hp - damage;
       },
       heal: (health) => {
-        if (this.boss) this.boss.hp = Math.min(this.boss.max, this.boss.hp + health);
+        if (this.boss)
+          this.boss.hp = this.mechanic?.health() ?? Math.min(this.boss.max, this.boss.hp + health);
       },
       labels: this.L,
       context: () => this.ledger.contextName() ?? this.L.booking,
