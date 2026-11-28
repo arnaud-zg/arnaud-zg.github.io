@@ -1,5 +1,11 @@
 # portfolio
 
+## 0.12.1
+
+### Patch Changes
+
+* A boss now always falls once its last part is gone, and firing while it falls no longer stalls the end of the fight. by @arnaud-zg in https://github.com/arnaud-zg/arnaud-zg.github.io/pull/531
+
 ## 0.12.0
 
 ### Minor Changes

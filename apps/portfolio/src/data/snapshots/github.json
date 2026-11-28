@@ -112,7 +112,7 @@
       "about": "Split up your GraphQL resolvers in middleware functions"
     },
     "ohmyzsh/ohmyzsh": {
-      "about": "Framework for managing your zsh configuration"
+      "about": "A delightful, community-driven framework for managing your zsh configuration"
     },
     "XD2Sketch/react-oauth-popup": {
       "about": "React component for doing oAuth popups"
@@ -196,7 +196,7 @@
     ]
   },
   "contributions": {
-    "total": 10600,
+    "total": 10646,
     "asOf": "2026-11-28"
   }
 }
