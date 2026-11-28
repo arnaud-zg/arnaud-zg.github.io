@@ -2,5 +2,5 @@
 "portfolio": patch
 ---
 
-The Monolith now always falls once its last service is extracted, instead of sometimes staying up at
-zero health.
+A boss now always falls once its last part is gone, and firing while it falls no longer stalls the
+end of the fight.
