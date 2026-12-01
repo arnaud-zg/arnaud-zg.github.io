@@ -4,14 +4,12 @@ flow:
   sourceControl: git
   codeHost: github
   ciPipeline: github-actions
-  # Each release lists what changed, with its pull request, in the CHANGELOG and on GitHub.
+  # Release notes from @changesets/changelog-github: each line links its PR and thanks its author.
   versioning:
     use: changesets
     with:
       # Refreshes the saved data too: the release PR commits it, and the tag holds it.
       version: [pnpm, -s, "changeset:version"]
-      line: whatsChanged
-      thanks: none
 # Apps ship to preview first; promote sends what preview validated to production.
 deployApps:
   promote:
@@ -22,3 +20,8 @@ modules:
   - use: web-app
     with:
       staticHosting: github-pages
+# Follow the ship.yml run each release starts until it ends.
+watch: true
+# Each PR in a shipped version, and the issues it relates to, gets a comment saying it shipped.
+features:
+  - release-comments
