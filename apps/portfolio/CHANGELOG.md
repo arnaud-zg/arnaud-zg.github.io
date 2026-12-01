@@ -1,5 +1,11 @@
 # portfolio
 
+## 0.12.3
+
+### Patch Changes
+
+- [#536](https://github.com/arnaud-zg/arnaud-zg.github.io/pull/536) [`22aa337`](https://github.com/arnaud-zg/arnaud-zg.github.io/commit/22aa337bca375e8253c100078bbe4316f59f3e9c) Thanks [@arnaud-zg](https://github.com/arnaud-zg)! - Refresh the portfolio's data: projects, stats and activity show their latest values.
+
 ## 0.12.2
 
 ### Patch Changes
