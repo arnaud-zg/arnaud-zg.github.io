@@ -1,0 +1,41 @@
+{
+  "name": "@arnaud-zg/css-guard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Keeps a design system's CSS owned and small: each class styled by one component, no site restyling it, and no page shipping more CSS than its budget.",
+  "keywords": [
+    "css",
+    "design-system",
+    "astro",
+    "budget",
+    "lint"
+  ],
+  "license": "MIT",
+  "author": "Arnaud Zheng",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "css-guard": "./src/cli.ts"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "peerDependencies": {
+    "playwright-core": "*"
+  },
+  "peerDependenciesMeta": {
+    "playwright-core": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  }
+}

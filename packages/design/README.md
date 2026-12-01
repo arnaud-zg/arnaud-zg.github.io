@@ -77,7 +77,8 @@ keeps the choice (`/design/#pill?look=quiet`). `pnpm check` fails if a spec has 
 `pnpm preview:sites` builds the portfolio and the starter under one origin, on port 4330. Firefox
 and older browsers navigate without the transition.
 
-`pnpm check` fails when this package reaches outside itself, when a site restyles its classes or has
-a `<style>`, when a component styles a class it does not render or one another component styles, or
-when a component is missing from `/design/`. `pnpm build` then fails if a page ships more CSS than
-`css-budget.json` allows.
+`pnpm check` fails when this package reaches outside itself, or when a component is missing from
+`/design/`. Its styles are held by [css-guard](../css-guard/README.md), set in
+`css-guard.config.mjs`: `pnpm check` fails when a site restyles its classes or has a `<style>`, or
+when a component styles a class it does not render or one another component styles; `pnpm build`
+then fails if a page ships more CSS than `css-budget.json` allows.
