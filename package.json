@@ -6,8 +6,8 @@
     "build": "pnpm check && pnpm --filter portfolio build && pnpm css:budget",
     "changeset": "changeset",
     "changeset:version": "pnpm data:refresh && changeset version",
-    "check": "node scripts/check-design.mjs && node scripts/check-domain.mjs && pnpm test",
-    "css:budget": "node scripts/css-budget.mjs",
+    "check": "node scripts/check-design.mjs && css-guard styles && node scripts/check-domain.mjs && pnpm test",
+    "css:budget": "css-guard budget",
     "data:refresh": "pnpm --filter portfolio data:refresh",
     "dev": "pnpm --filter portfolio dev",
     "format": "prettier --write . --cache --cache-location .cache/.prettiercache",
@@ -26,6 +26,7 @@
   "prettier": "@arnaud-zg/configs/prettier",
   "devDependencies": {
     "@arnaud-zg/configs": "0.4.0",
+    "@arnaud-zg/css-guard": "workspace:*",
     "@astrojs/check": "^0.9.12",
     "@changesets/changelog-github": "^1.0.1",
     "@changesets/cli": "^3.0.1",
