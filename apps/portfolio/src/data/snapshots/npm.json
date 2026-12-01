@@ -2,7 +2,7 @@
   {
     "name": "ts-foursquare",
     "month": "November 2026",
-    "downloads": 164,
+    "downloads": 178,
     "line": "A simple library for Foursquare API",
     "href": "https://www.npmjs.com/package/ts-foursquare",
     "keywords": [
@@ -19,7 +19,7 @@
   {
     "name": "shiplane",
     "month": "November 2026",
-    "downloads": 8532,
+    "downloads": 8698,
     "line": "Release and deploy a monorepo in one command",
     "href": "https://www.npmjs.com/package/shiplane",
     "keywords": [
@@ -53,7 +53,7 @@
   {
     "name": "http-response-status",
     "month": "November 2026",
-    "downloads": 635,
+    "downloads": 683,
     "line": "HTTP Status Map",
     "href": "https://www.npmjs.com/package/http-response-status",
     "keywords": [
@@ -72,7 +72,7 @@
   {
     "name": "popup-sensor",
     "month": "November 2026",
-    "downloads": 90,
+    "downloads": 92,
     "line": "Popup window sensor written in typescript",
     "href": "https://www.npmjs.com/package/popup-sensor",
     "keywords": [
@@ -88,7 +88,7 @@
   {
     "name": "standalone-store",
     "month": "November 2026",
-    "downloads": 78,
+    "downloads": 80,
     "line": "Middleware for redux store in standalone mode for nodejs environment",
     "href": "https://www.npmjs.com/package/standalone-store",
     "keywords": [
@@ -106,7 +106,7 @@
   {
     "name": "selector",
     "month": "November 2026",
-    "downloads": 282,
+    "downloads": 289,
     "line": "Generic selector library",
     "href": "https://www.npmjs.com/package/selector",
     "keywords": [
@@ -122,7 +122,7 @@
   {
     "name": "blast-shield",
     "month": "November 2026",
-    "downloads": 615,
+    "downloads": 627,
     "line": "Technical debt protection tool for any codebase",
     "href": "https://www.npmjs.com/package/blast-shield",
     "keywords": [
@@ -132,16 +132,37 @@
       "technical-debt",
       "code-quality"
     ],
-    "updated": "2026-11-26",
+    "updated": "2026-12-01",
     "members": 1,
-    "releases": 24,
+    "releases": 25,
     "monthlyReleases": 1,
-    "yearlyReleases": 4
+    "yearlyReleases": 5
+  },
+  {
+    "name": "migration-preflight",
+    "month": "November 2026",
+    "downloads": 883,
+    "line": "Catch migrations that break on real data in your tests, not in production",
+    "href": "https://www.npmjs.com/package/migration-preflight",
+    "keywords": [
+      "database",
+      "migration",
+      "testing",
+      "sql",
+      "drizzle",
+      "prisma",
+      "data-integrity"
+    ],
+    "updated": "2026-12-01",
+    "members": 3,
+    "releases": 22,
+    "monthlyReleases": 8,
+    "yearlyReleases": 22
   },
   {
     "name": "eslint-plugin-feature-flags",
     "month": "November 2026",
-    "downloads": 467,
+    "downloads": 476,
     "line": "ESLint rules for feature flag hygiene",
     "href": "https://www.npmjs.com/package/eslint-plugin-feature-flags",
     "keywords": [
@@ -152,37 +173,16 @@
       "feature-toggles",
       "technical-debt"
     ],
-    "updated": "2026-11-26",
+    "updated": "2026-12-01",
     "members": 2,
-    "releases": 11,
+    "releases": 12,
     "monthlyReleases": 2,
-    "yearlyReleases": 2
-  },
-  {
-    "name": "migration-preflight",
-    "month": "November 2026",
-    "downloads": 873,
-    "line": "Test database migrations before you ship them",
-    "href": "https://www.npmjs.com/package/migration-preflight",
-    "keywords": [
-      "database",
-      "migration",
-      "testing",
-      "sql",
-      "drizzle",
-      "prisma",
-      "data-safety"
-    ],
-    "updated": "2026-11-26",
-    "members": 3,
-    "releases": 10,
-    "monthlyReleases": 8,
-    "yearlyReleases": 10
+    "yearlyReleases": 3
   },
   {
     "name": "expo-native-guard",
     "month": "November 2026",
-    "downloads": 1237,
+    "downloads": 1914,
     "line": "Keep testing in Expo Go when your app uses native-only libraries",
     "href": "https://www.npmjs.com/package/expo-native-guard",
     "keywords": [
@@ -201,7 +201,7 @@
   {
     "name": "lazy-upload",
     "month": "November 2026",
-    "downloads": 37,
+    "downloads": 38,
     "line": "Simplify the file upload flow",
     "href": "https://www.npmjs.com/package/lazy-upload",
     "keywords": [
@@ -217,7 +217,7 @@
   {
     "name": "agent-context-budget",
     "month": "November 2026",
-    "downloads": 1469,
+    "downloads": 1477,
     "line": "Scores the markdown files an AI agent loads",
     "href": "https://www.npmjs.com/package/agent-context-budget",
     "keywords": [
@@ -238,7 +238,7 @@
   {
     "name": "expo-pnpm-catalog",
     "month": "November 2026",
-    "downloads": 1194,
+    "downloads": 1198,
     "line": "Checks and syncs Expo SDK versions in pnpm catalogs",
     "href": "https://www.npmjs.com/package/expo-pnpm-catalog",
     "keywords": [
@@ -258,7 +258,7 @@
   {
     "name": "vite-workspace-resolver",
     "month": "November 2026",
-    "downloads": 1289,
+    "downloads": 1292,
     "line": "Resolves workspace package imports in Vite and Vitest",
     "href": "https://www.npmjs.com/package/vite-workspace-resolver",
     "keywords": [
