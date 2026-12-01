@@ -1,5 +1,11 @@
 # portfolio
 
+## 0.12.4
+
+### Patch Changes
+
+- [#538](https://github.com/arnaud-zg/arnaud-zg.github.io/pull/538) [`e7e2564`](https://github.com/arnaud-zg/arnaud-zg.github.io/commit/e7e25649b796d20372c00712f60a9583ff2af2e4) Thanks [@arnaud-zg](https://github.com/arnaud-zg)! - The saved npm data keeps one order from one refresh to the next; visitors see no difference.
+
 ## 0.12.3
 
 ### Patch Changes

@@ -1,123 +1,24 @@
 [
   {
-    "name": "ts-foursquare",
+    "name": "agent-context-budget",
     "month": "November 2026",
-    "downloads": 178,
-    "line": "A simple library for Foursquare API",
-    "href": "https://www.npmjs.com/package/ts-foursquare",
+    "downloads": 1477,
+    "line": "Scores the markdown files an AI agent loads",
+    "href": "https://www.npmjs.com/package/agent-context-budget",
     "keywords": [
-      "foursquare",
-      "foursquare-api",
-      "typescript"
-    ],
-    "updated": "2020-08-01",
-    "members": 1,
-    "releases": 88,
-    "monthlyReleases": 0,
-    "yearlyReleases": 0
-  },
-  {
-    "name": "shiplane",
-    "month": "November 2026",
-    "downloads": 8698,
-    "line": "Release and deploy a monorepo in one command",
-    "href": "https://www.npmjs.com/package/shiplane",
-    "keywords": [
-      "release",
-      "deploy",
-      "monorepo",
-      "changesets",
-      "github-actions",
-      "ci-cd",
+      "claude-code",
+      "agents-md",
+      "markdown",
+      "llm",
+      "ai-agents",
+      "cursor",
       "cli"
     ],
-    "updated": "2026-11-23",
-    "members": 9,
-    "releases": 72,
-    "monthlyReleases": 72,
-    "yearlyReleases": 72
-  },
-  {
-    "name": "react-lightsaber",
-    "month": "November 2026",
-    "downloads": 80,
-    "line": "Just a simple lightsaber hosted on npmjs",
-    "href": "https://www.npmjs.com/package/react-lightsaber",
-    "keywords": [],
-    "updated": "2020-07-06",
+    "updated": "2026-11-14",
     "members": 1,
-    "releases": 50,
-    "monthlyReleases": 0,
-    "yearlyReleases": 0
-  },
-  {
-    "name": "http-response-status",
-    "month": "November 2026",
-    "downloads": 683,
-    "line": "HTTP Status Map",
-    "href": "https://www.npmjs.com/package/http-response-status",
-    "keywords": [
-      "http",
-      "typescript",
-      "code",
-      "response",
-      "status"
-    ],
-    "updated": "2022-12-18",
-    "members": 1,
-    "releases": 42,
-    "monthlyReleases": 0,
-    "yearlyReleases": 0
-  },
-  {
-    "name": "popup-sensor",
-    "month": "November 2026",
-    "downloads": 92,
-    "line": "Popup window sensor written in typescript",
-    "href": "https://www.npmjs.com/package/popup-sensor",
-    "keywords": [
-      "popup",
-      "typescript"
-    ],
-    "updated": "2022-06-24",
-    "members": 1,
-    "releases": 35,
-    "monthlyReleases": 0,
-    "yearlyReleases": 0
-  },
-  {
-    "name": "standalone-store",
-    "month": "November 2026",
-    "downloads": 80,
-    "line": "Middleware for redux store in standalone mode for nodejs environment",
-    "href": "https://www.npmjs.com/package/standalone-store",
-    "keywords": [
-      "redux",
-      "redux-store",
-      "typescript",
-      "nodejs"
-    ],
-    "updated": "2020-05-26",
-    "members": 1,
-    "releases": 29,
-    "monthlyReleases": 0,
-    "yearlyReleases": 0
-  },
-  {
-    "name": "selector",
-    "month": "November 2026",
-    "downloads": 289,
-    "line": "Generic selector library",
-    "href": "https://www.npmjs.com/package/selector",
-    "keywords": [
-      "selector",
-      "typescript"
-    ],
-    "updated": "2022-06-24",
-    "members": 1,
-    "releases": 26,
-    "monthlyReleases": 0,
-    "yearlyReleases": 0
+    "releases": 4,
+    "monthlyReleases": 3,
+    "yearlyReleases": 4
   },
   {
     "name": "blast-shield",
@@ -137,27 +38,6 @@
     "releases": 25,
     "monthlyReleases": 1,
     "yearlyReleases": 5
-  },
-  {
-    "name": "migration-preflight",
-    "month": "November 2026",
-    "downloads": 883,
-    "line": "Catch migrations that break on real data in your tests, not in production",
-    "href": "https://www.npmjs.com/package/migration-preflight",
-    "keywords": [
-      "database",
-      "migration",
-      "testing",
-      "sql",
-      "drizzle",
-      "prisma",
-      "data-integrity"
-    ],
-    "updated": "2026-12-01",
-    "members": 3,
-    "releases": 22,
-    "monthlyReleases": 8,
-    "yearlyReleases": 22
   },
   {
     "name": "eslint-plugin-feature-flags",
@@ -199,43 +79,6 @@
     "yearlyReleases": 6
   },
   {
-    "name": "lazy-upload",
-    "month": "November 2026",
-    "downloads": 38,
-    "line": "Simplify the file upload flow",
-    "href": "https://www.npmjs.com/package/lazy-upload",
-    "keywords": [
-      "lazy",
-      "upload"
-    ],
-    "updated": "2020-08-26",
-    "members": 1,
-    "releases": 5,
-    "monthlyReleases": 0,
-    "yearlyReleases": 0
-  },
-  {
-    "name": "agent-context-budget",
-    "month": "November 2026",
-    "downloads": 1477,
-    "line": "Scores the markdown files an AI agent loads",
-    "href": "https://www.npmjs.com/package/agent-context-budget",
-    "keywords": [
-      "claude-code",
-      "agents-md",
-      "markdown",
-      "llm",
-      "ai-agents",
-      "cursor",
-      "cli"
-    ],
-    "updated": "2026-11-14",
-    "members": 1,
-    "releases": 4,
-    "monthlyReleases": 3,
-    "yearlyReleases": 4
-  },
-  {
     "name": "expo-pnpm-catalog",
     "month": "November 2026",
     "downloads": 1198,
@@ -256,24 +99,23 @@
     "yearlyReleases": 4
   },
   {
-    "name": "vite-workspace-resolver",
+    "name": "http-response-status",
     "month": "November 2026",
-    "downloads": 1292,
-    "line": "Resolves workspace package imports in Vite and Vitest",
-    "href": "https://www.npmjs.com/package/vite-workspace-resolver",
+    "downloads": 683,
+    "line": "HTTP Status Map",
+    "href": "https://www.npmjs.com/package/http-response-status",
     "keywords": [
-      "vite",
-      "vitest",
-      "vite-plugin",
-      "monorepo",
-      "pnpm-workspace",
-      "typescript"
+      "http",
+      "typescript",
+      "code",
+      "response",
+      "status"
     ],
-    "updated": "2026-11-14",
+    "updated": "2022-12-18",
     "members": 1,
-    "releases": 3,
-    "monthlyReleases": 2,
-    "yearlyReleases": 3
+    "releases": 42,
+    "monthlyReleases": 0,
+    "yearlyReleases": 0
   },
   {
     "name": "immutable-instance",
@@ -292,5 +134,163 @@
     "releases": 2,
     "monthlyReleases": 0,
     "yearlyReleases": 0
+  },
+  {
+    "name": "lazy-upload",
+    "month": "November 2026",
+    "downloads": 38,
+    "line": "Simplify the file upload flow",
+    "href": "https://www.npmjs.com/package/lazy-upload",
+    "keywords": [
+      "lazy",
+      "upload"
+    ],
+    "updated": "2020-08-26",
+    "members": 1,
+    "releases": 5,
+    "monthlyReleases": 0,
+    "yearlyReleases": 0
+  },
+  {
+    "name": "migration-preflight",
+    "month": "November 2026",
+    "downloads": 883,
+    "line": "Catch migrations that break on real data in your tests, not in production",
+    "href": "https://www.npmjs.com/package/migration-preflight",
+    "keywords": [
+      "database",
+      "migration",
+      "testing",
+      "sql",
+      "drizzle",
+      "prisma",
+      "data-integrity"
+    ],
+    "updated": "2026-12-01",
+    "members": 3,
+    "releases": 22,
+    "monthlyReleases": 8,
+    "yearlyReleases": 22
+  },
+  {
+    "name": "popup-sensor",
+    "month": "November 2026",
+    "downloads": 92,
+    "line": "Popup window sensor written in typescript",
+    "href": "https://www.npmjs.com/package/popup-sensor",
+    "keywords": [
+      "popup",
+      "typescript"
+    ],
+    "updated": "2022-06-24",
+    "members": 1,
+    "releases": 35,
+    "monthlyReleases": 0,
+    "yearlyReleases": 0
+  },
+  {
+    "name": "react-lightsaber",
+    "month": "November 2026",
+    "downloads": 80,
+    "line": "Just a simple lightsaber hosted on npmjs",
+    "href": "https://www.npmjs.com/package/react-lightsaber",
+    "keywords": [],
+    "updated": "2020-07-06",
+    "members": 1,
+    "releases": 50,
+    "monthlyReleases": 0,
+    "yearlyReleases": 0
+  },
+  {
+    "name": "selector",
+    "month": "November 2026",
+    "downloads": 289,
+    "line": "Generic selector library",
+    "href": "https://www.npmjs.com/package/selector",
+    "keywords": [
+      "selector",
+      "typescript"
+    ],
+    "updated": "2022-06-24",
+    "members": 1,
+    "releases": 26,
+    "monthlyReleases": 0,
+    "yearlyReleases": 0
+  },
+  {
+    "name": "shiplane",
+    "month": "November 2026",
+    "downloads": 8698,
+    "line": "Release and deploy a monorepo in one command",
+    "href": "https://www.npmjs.com/package/shiplane",
+    "keywords": [
+      "release",
+      "deploy",
+      "monorepo",
+      "changesets",
+      "github-actions",
+      "ci-cd",
+      "cli"
+    ],
+    "updated": "2026-11-23",
+    "members": 9,
+    "releases": 72,
+    "monthlyReleases": 72,
+    "yearlyReleases": 72
+  },
+  {
+    "name": "standalone-store",
+    "month": "November 2026",
+    "downloads": 80,
+    "line": "Middleware for redux store in standalone mode for nodejs environment",
+    "href": "https://www.npmjs.com/package/standalone-store",
+    "keywords": [
+      "redux",
+      "redux-store",
+      "typescript",
+      "nodejs"
+    ],
+    "updated": "2020-05-26",
+    "members": 1,
+    "releases": 29,
+    "monthlyReleases": 0,
+    "yearlyReleases": 0
+  },
+  {
+    "name": "ts-foursquare",
+    "month": "November 2026",
+    "downloads": 178,
+    "line": "A simple library for Foursquare API",
+    "href": "https://www.npmjs.com/package/ts-foursquare",
+    "keywords": [
+      "foursquare",
+      "foursquare-api",
+      "typescript"
+    ],
+    "updated": "2020-08-01",
+    "members": 1,
+    "releases": 88,
+    "monthlyReleases": 0,
+    "yearlyReleases": 0
+  },
+  {
+    "name": "vite-workspace-resolver",
+    "month": "November 2026",
+    "downloads": 1292,
+    "line": "Resolves workspace package imports in Vite and Vitest",
+    "href": "https://www.npmjs.com/package/vite-workspace-resolver",
+    "keywords": [
+      "vite",
+      "vitest",
+      "vite-plugin",
+      "monorepo",
+      "pnpm-workspace",
+      "typescript"
+    ],
+    "updated": "2026-11-14",
+    "members": 1,
+    "releases": 3,
+    "monthlyReleases": 2,
+    "yearlyReleases": 3
   }
 ]
