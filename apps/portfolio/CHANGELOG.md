@@ -1,5 +1,14 @@
 # portfolio
 
+## 0.12.2
+
+### Patch Changes
+
+- [#533](https://github.com/arnaud-zg/arnaud-zg.github.io/pull/533) [`4ca698d`](https://github.com/arnaud-zg/arnaud-zg.github.io/commit/4ca698d1535cd48b90d9d41a5ba0ae649a183af3) Thanks [@arnaud-zg](https://github.com/arnaud-zg)! - Sharing your Secret Mission score from a desktop browser now copies the score image every time, so
+  you can paste it into the LinkedIn post that opens.
+
+- [#534](https://github.com/arnaud-zg/arnaud-zg.github.io/pull/534) [`ac2ae19`](https://github.com/arnaud-zg/arnaud-zg.github.io/commit/ac2ae1991252a7e8ce52db6a986c979d53badb26) Thanks [@arnaud-zg](https://github.com/arnaud-zg)! - Releases go through shiplane 0.6.0-nightly.21, and each shipped pull request gets a release comment.
+
 ## 0.12.1
 
 ### Patch Changes
