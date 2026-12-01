@@ -25,11 +25,15 @@ The design system is `packages/design` (`@arnaud-zg/design`), isolated so every 
 
 ## Releases: changesets, not commits
 
-Shiplane versions from `.changeset/*.md` only. Commit types (`feat`, `fix`) release nothing.
+Shiplane versions with changesets (`versioning: changesets` in `shiplane.yml`), from
+`.changeset/*.md` only: no changeset, nothing released. Commit types alone release nothing.
 
 - A pull request that changes the app's final build adds a changeset in the same pull request:
   refactors and saved data included, even when the code is in `packages/`.
 - No changeset for what stays out of that build: tests, repository docs, CI, tooling, scripts.
+- Write it with `pnpm changeset`, or
+  `pnpm changeset add --patch|--minor|--major portfolio -m "<what changed>"`, the bump matching the
+  pull request title: `feat` minor, `fix` patch, `!` major (minor below 1.0).
 - Name `portfolio` in it: it is the app that ships. Write one sentence, for a visitor; it becomes
   the changelog line.
 - When visitors see no difference, the sentence says so.

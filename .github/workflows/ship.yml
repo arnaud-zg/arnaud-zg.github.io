@@ -1,7 +1,7 @@
 # Ships with shiplane: `pnpm shiplane ship --via ci`, or Run workflow here.
 # Written by `shiplane setup`; `shiplane doctor` keeps the pin current.
 name: Ship
-run-name: Ship ${{ inputs.units || 'every released unit' }} to ${{ inputs.environment }}
+run-name: Ship to ${{ inputs.environment }}${{ inputs.dry-run && ' (dry run)' || '' }}
 
 on:
   workflow_dispatch:
@@ -19,18 +19,40 @@ on:
         description: "The tag to ship; shiplane sets it (empty: the ref this runs on)"
         type: string
         default: ""
+      dry-run:
+        description: "Show what would ship, ship nothing"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
   deployments: write
   actions: read
+  issues: write
+  pull-requests: write
   pages: write
 
 jobs:
   ship:
-    uses: arnaud-zg/js-packages/.github/workflows/shiplane-ship.yml@be28b956c2ec7a925523ff4d69dafba6c537cd42 # shiplane@0.6.0-nightly.12
-    with:
-      units: ${{ inputs.units }}
-      environment: ${{ inputs.environment }}
-      ref: ${{ inputs.ref }}
-      variables: POSTHOG_KEY POSTHOG_REGION
+    name: Ship to ${{ inputs.environment }}
+    runs-on: ubuntu-26.04
+    # A dry run reads the environment's secrets and records no deployment.
+    environment:
+      name: ${{ inputs.environment }}
+      deployment: ${{ !inputs.dry-run }}
+    concurrency:
+      group: ship-${{ inputs.environment }}
+      cancel-in-progress: false
+    env:
+      POSTHOG_KEY: ${{ vars.POSTHOG_KEY }}
+      POSTHOG_REGION: ${{ vars.POSTHOG_REGION }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ contains(fromJSON('["preview", "production"]'), inputs.environment) && inputs.ref || '' }}
+          fetch-depth: 0
+      - uses: arnaud-zg/js-packages/.github/actions/ship@6a8d37c90fe20e34b3dc9b4476f187089b25d7ac # shiplane@0.6.0-nightly.21
+        with:
+          units: ${{ inputs.units }}
+          environment: ${{ inputs.environment }}
+          dry-run: ${{ inputs.dry-run }}
