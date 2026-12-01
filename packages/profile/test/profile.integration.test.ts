@@ -294,6 +294,50 @@ test("side quests: a plugin's releases count for its tool", async () => {
   assert.deepEqual([quests.tools, quests.monthlyReleases, quests.releases], [1, 3, 3]);
 });
 
+test("side quests: a refresh saves them by name, whatever their releases", async () => {
+  const registry = registryOf([
+    published("b", { versions: undated("1.0.0") }),
+    published("a", { versions: undated("1.0.0", "1.1.0") }),
+    published("c", { versions: undated("1.0.0", "1.1.0", "1.2.0") }),
+  ]);
+  const npm = await profileOn({ registry }, saved).live.npm();
+  assert.deepEqual(
+    npm.map(({ name }) => name),
+    ["a", "b", "c"],
+  );
+});
+
+test("side quests: the page shows the same order however the saved file is ordered", () => {
+  const quest = (name: string, releases: number, updated: string) => ({
+    name,
+    month: "December 2025",
+    downloads: 1,
+    line: name,
+    href: "",
+    keywords: [],
+    updated,
+    members: 1,
+    releases,
+    monthlyReleases: 0,
+    yearlyReleases: 0,
+  });
+  const quests = [
+    quest("b-old", 9, "2020-01-01"),
+    quest("a-old", 9, "2020-01-01"),
+    quest("c-old", 30, "2020-01-01"),
+    quest("b-new", 2, "2025-12-01"),
+    quest("a-new", 2, "2025-12-01"),
+  ];
+  const shown = (npm: typeof quests) => {
+    const { earlier, groups } = profileOn({}, { ...saved, npm }).sideQuests();
+    const tiles = groups.flatMap(({ tiles }) => tiles.map(({ tool }) => tool.name));
+    return { earlier: earlier.map(({ name }) => name), tiles };
+  };
+  assert.deepEqual(shown(quests), shown([...quests].reverse()));
+  assert.deepEqual(shown(quests).earlier, ["c-old", "a-old", "b-old"]);
+  assert.deepEqual(shown(quests).tiles, ["a-new", "b-new"]);
+});
+
 test("side quests: one missing figure leaves the total out", async () => {
   const registry = registryOf([published("a"), published("b", { downloads: undefined })]);
   assert.equal((await profileWith({ registry })).sideQuests().downloads, undefined);

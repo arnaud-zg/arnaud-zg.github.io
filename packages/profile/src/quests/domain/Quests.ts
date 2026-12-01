@@ -1,6 +1,13 @@
 import type { Age, QuestFacts } from "./Quest.ts";
 import { Quest } from "./Quest.ts";
 
+// Most releases first, then by name: ties never fall back on the saved file's order.
+const byReleases = (a: Quest, b: Quest) => {
+  const [one, other] = [a.asFacts(), b.asFacts()];
+  if (one.releases !== other.releases) return other.releases - one.releases;
+  return one.name < other.name ? -1 : one.name > other.name ? 1 : 0;
+};
+
 export class Quests {
   readonly #quests: readonly Quest[];
 
@@ -18,7 +25,7 @@ export class Quests {
 
   olderThan(age: Age): Quests {
     const older = this.#quests.filter((quest) => !quest.isUpdatedWithin(age));
-    return new Quests(older.sort((a, b) => b.compareUpdate(a)));
+    return new Quests(older.sort((a, b) => b.compareUpdate(a) || byReleases(a, b)));
   }
 
   where(accepts: (quest: Quest) => boolean): Quests {
@@ -26,7 +33,7 @@ export class Quests {
   }
 
   byReleases(): Quest[] {
-    return [...this.#quests].sort((a, b) => b.asFacts().releases - a.asFacts().releases);
+    return [...this.#quests].sort(byReleases);
   }
 
   count(): number {

@@ -26,7 +26,8 @@ export class QuestCatalog {
     const leads = new PackageFamilies({ packages, parked }).leads();
     const downloads = await this.#downloadsOf(leads.map(({ lead }) => lead.name));
     const quests = await Promise.all(leads.map((lead) => this.#questOf({ ...lead, downloads })));
-    return quests.sort((a, b) => b.releases - a.releases || a.name.localeCompare(b.name));
+    // By name, a key no refresh changes: the saved file keeps its order. Pages sort their own.
+    return quests.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
   }
 
   async #questOf({
