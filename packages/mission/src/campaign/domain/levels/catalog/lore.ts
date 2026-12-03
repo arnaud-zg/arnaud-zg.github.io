@@ -7,7 +7,7 @@ const LORE: Partial<Record<string, string>> = {
   php: "It first stood for Personal Home Page. Now the P stands for PHP.",
   wordpress: "It started in 2003 as a fork of an older blog engine, b2.",
   prestashop: "It began as phpOpenStore, a student project in Paris.",
-  zend: "The name blends Zeev and Andi, who rewrote PHP's engine.",
+  laminas: "It was Zend Framework until 2020, when it moved to the Linux Foundation.",
   sql: "It was first spelled SEQUEL, until a trademark said no.",
   go: "Rob Pike, Ken Thompson and Robert Griesemer sketched it at Google.",
   shopify: "It started as an online snowboard shop called Snowdevil.",
