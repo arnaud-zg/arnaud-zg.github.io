@@ -303,7 +303,7 @@ export default {
         end: "2015-02",
         fullTime: false,
         note: "Back office to manage remote user tests",
-        stack: "PHP, Zend, SQL",
+        stack: "PHP, Laminas, SQL",
       },
       {
         name: "Valeo",
