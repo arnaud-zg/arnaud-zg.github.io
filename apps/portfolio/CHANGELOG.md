@@ -1,5 +1,12 @@
 # portfolio
 
+## 0.12.5
+
+### Patch Changes
+
+- [#542](https://github.com/arnaud-zg/arnaud-zg.github.io/pull/542) [`9428ae2`](https://github.com/arnaud-zg/arnaud-zg.github.io/commit/9428ae218903441d4cb8a21b8d628930441351cd) Thanks [@arnaud-zg](https://github.com/arnaud-zg)! - Testapic's stack now names Laminas, the new name of the Zend framework, and the game tells its
+  story.
+
 ## 0.12.4
 
 ### Patch Changes
