@@ -58,7 +58,15 @@ import { deckOf, keyOf, playable, scaleOf, STRIP } from "../../input/domain/cont
 import { Combos, ENERGY, inputOf, MOVES } from "../../moves/domain/combos.ts";
 import { followGround, keptInLock, STRANDED } from "../../moves/domain/ground.ts";
 import { HITSTOP, JUMP, Jumper, pullToward, sideOf, stopFor } from "../../moves/domain/motion.ts";
-import { blowAt, HITS, hitsAfter, nextBlow, RUSH, rushes } from "../../moves/domain/strings.ts";
+import {
+  blowAt,
+  HITS,
+  hitsAfter,
+  nextBlow,
+  popOf,
+  RUSH,
+  rushes,
+} from "../../moves/domain/strings.ts";
 import { fadeOf, flakesOf, GHOST, ghostOf, landed, poseOf, sprayAngle } from "../domain/effects.ts";
 import { clipLine, column, fitText, heightOf, pagesOf, zonesOf } from "../domain/layout.ts";
 import { mechanicOf } from "./canvas.bosses.ts";
@@ -119,6 +127,7 @@ type Foe = {
   revived: boolean;
   dazed: number; // seconds left standing still: a rubber duck, a force push
   lifted: boolean; // thrown into the air by a launcher, helpless until it lands
+  juggles: number; // how many times it was popped back up before landing
   named: boolean; // the first of its kind on this map: its name rides above it for a moment
 };
 type Hero = {
@@ -1554,6 +1563,7 @@ class Mission {
       away: 0,
       dazed: 0,
       lifted: false,
+      juggles: 0,
       ...this.skinOf(kind),
     });
     // At ease, the player meets one more now and then.
@@ -2288,7 +2298,7 @@ class Mission {
     if (f.y + f.h < this.gy) return;
     f.y = this.gy - f.h;
     f.vy = 0;
-    [f.lifted, f.ground] = [false, true];
+    [f.lifted, f.ground, f.juggles] = [false, true, 0];
     f.dazed = Math.max(f.dazed, 0.45);
     this.dust(f.x + f.w / 2, this.gy);
     this.sound.thud();
@@ -2634,6 +2644,12 @@ class Mission {
     f.hp -= dmg;
     f.flash = 0.06;
     if (melee) this.countHit();
+    // Hit in the air: it pops back up, less each time, and the hit counter keeps going.
+    if (f.lifted && f.hp > 0) {
+      const pop = popOf({ juggles: f.juggles, melee });
+      if (pop) [f.vy, f.juggles] = [-pop, f.juggles + 1];
+      if (!melee) this.countHit();
+    }
     const away = sideOf(f.x + f.w / 2 - (this.hero.x + 8));
     this.burst(
       f.x + f.w / 2 - away * 3,
@@ -3120,6 +3136,7 @@ class Mission {
             away: 0,
             dazed: 0,
             lifted: false,
+            juggles: 0,
             ...this.skinOf("bug"),
           });
         }

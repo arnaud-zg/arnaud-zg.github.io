@@ -37,3 +37,11 @@ export const rushes = ({
   ground: boolean;
   held: boolean;
 }) => running && ground && !held;
+
+// A foe in the air can be hit again and pops back up, a little less each time, so a juggle
+// always ends: after JUGGLE.most pops it just falls. A blow pops higher than a bullet.
+export const JUGGLE = { blow: 130, shot: 60, fade: 0.75, most: 5 } as const;
+export const popOf = ({ juggles, melee }: { juggles: number; melee: boolean }) =>
+  juggles >= JUGGLE.most
+    ? 0
+    : Math.round((melee ? JUGGLE.blow : JUGGLE.shot) * JUGGLE.fade ** juggles);
