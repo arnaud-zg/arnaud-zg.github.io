@@ -1,0 +1,28 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import { blowAt, BLOWS, hitsAfter, nextBlow, STRING } from "../src/moves/domain/strings.ts";
+
+test("fire close up strings jab, jab, launcher, then starts over", () => {
+  let last = -1;
+  const lifts = [0, 1, 2, 3].map(() => {
+    last = nextBlow({ last, since: 0.2 });
+    return blowAt(last).lift > 0;
+  });
+  assert.deepEqual(lifts, [false, false, true, false]);
+});
+
+test("a pause longer than the window starts the string again", () => {
+  assert.equal(nextBlow({ last: 1, since: STRING.window + 0.01 }), 0);
+  assert.equal(nextBlow({ last: 1, since: STRING.window }), 2);
+});
+
+test("the launcher hits harder and pushes further than a jab", () => {
+  const [jab, , launcher] = BLOWS;
+  assert.ok(launcher.damage > jab.damage && launcher.push > jab.push);
+});
+
+test("blows close together count up, a gap resets the counter", () => {
+  assert.equal(hitsAfter({ hits: 4, since: 0.3 }), 5);
+  assert.equal(hitsAfter({ hits: 4, since: 2 }), 1);
+});

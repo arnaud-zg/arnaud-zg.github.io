@@ -145,6 +145,7 @@ export const missionLabels = {
   force: "GIT PUSH --FORCE",
   revert: "GIT REVERT",
   reverted: "REVERTED",
+  hits: "HITS", // the counter of blows landed close together
   // Technical debt, carried from map to map; a continue is a hotfix shipped in a hurry.
   debt: "DEBT",
   hotfix: "HOTFIX IN PROD: DEBT +1",

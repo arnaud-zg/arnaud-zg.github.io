@@ -58,6 +58,7 @@ import { deckOf, keyOf, playable, scaleOf, STRIP } from "../../input/domain/cont
 import { Combos, ENERGY, inputOf, MOVES } from "../../moves/domain/combos.ts";
 import { followGround, keptInLock, STRANDED } from "../../moves/domain/ground.ts";
 import { HITSTOP, JUMP, Jumper, pullToward, sideOf, stopFor } from "../../moves/domain/motion.ts";
+import { blowAt, HITS, hitsAfter, nextBlow } from "../../moves/domain/strings.ts";
 import { fadeOf, flakesOf, GHOST, ghostOf, landed, poseOf, sprayAngle } from "../domain/effects.ts";
 import { clipLine, column, fitText, heightOf, pagesOf, zonesOf } from "../domain/layout.ts";
 import { mechanicOf } from "./canvas.bosses.ts";
@@ -117,6 +118,7 @@ type Foe = {
   trait: Trait;
   revived: boolean;
   dazed: number; // seconds left standing still: a rubber duck, a force push
+  lifted: boolean; // thrown into the air by a launcher, helpless until it lands
   named: boolean; // the first of its kind on this map: its name rides above it for a moment
 };
 type Hero = {
@@ -135,6 +137,7 @@ type Hero = {
   recoil: number;
   flash: number;
   slash: number;
+  reach: number; // the slash's radius, bigger for the last blow of a string
   inv: number;
   dead: number;
   dash: number; // seconds of a dash left
@@ -382,6 +385,8 @@ class Mission {
   private shots: Shot[] = [];
   private hostiles: Hostile[] = [];
   private parts: Part[] = [];
+  private blow = { index: -1, at: -9 }; // the last blow of the string, and when
+  private hits = { count: 0, at: -9 }; // blows landed close together
   // Where the hero was, a moment ago, on a dash or a roll: the afterimages.
   private trail: { x: number; y: number; at: number; flip: boolean; img: HTMLCanvasElement }[] = [];
   private tints = new WeakMap<HTMLCanvasElement, Map<string, HTMLCanvasElement>>(); // silhouettes
@@ -514,6 +519,7 @@ class Mission {
       recoil: 0,
       flash: 0,
       slash: 0,
+      reach: 8,
       inv: 0,
       dead: 0,
       dash: 0,
@@ -1547,6 +1553,7 @@ class Mission {
       hopped: false,
       away: 0,
       dazed: 0,
+      lifted: false,
       ...this.skinOf(kind),
     });
     // At ease, the player meets one more now and then.
@@ -2183,13 +2190,7 @@ class Mission {
     const near = this.foes.find(
       (f) => f.state !== "fall" && f.kind !== "drone" && overlap(reach, f),
     );
-    if (near) {
-      hero.slash = 0.18;
-      hero.cooldown = 0.28;
-      this.sound.slash();
-      this.hurtFoe(near, 3, true);
-      return;
-    }
+    if (near) return this.strike(near);
     const cannon = this.loopShot();
     if (cannon === "held") return;
     const w = WEAPONS[hero.weapon];
@@ -2238,6 +2239,44 @@ class Mission {
       hero.ammo = Infinity;
       this.sound.empty();
     }
+  }
+
+  // A blow of the string: jab, jab, launcher.
+  private strike(f: Foe) {
+    const { hero } = this;
+    const index = nextBlow({ last: this.blow.index, since: this.t - this.blow.at });
+    const blow = blowAt(index);
+    this.blow = { index, at: this.t };
+    hero.slash = 0.18;
+    hero.reach = blow.reach;
+    hero.cooldown = blow.recover;
+    this.sound.slash();
+    this.hurtFoe(f, blow.damage, true, blow.push);
+    if (!blow.lift || f.hp <= 0 || f.kind === "drone") return;
+    this.launch(f, blow.lift);
+    this.stop = stopFor(this.stop, HITSTOP.heavy);
+    this.shake = Math.max(this.shake, 2);
+  }
+
+  private launch(f: Foe, speed: number) {
+    f.lifted = true;
+    f.ground = false;
+    f.vy = -speed;
+    f.dazed = 0;
+  }
+
+  // A launched foe flies, falls, and lies dazed a moment where it lands.
+  private airborne(f: Foe, dt: number) {
+    f.vy += GRAVITY * dt;
+    f.y += f.vy * dt;
+    f.x += this.hero.facing * 20 * dt;
+    if (f.y + f.h < this.gy) return;
+    f.y = this.gy - f.h;
+    f.vy = 0;
+    [f.lifted, f.ground] = [false, true];
+    f.dazed = Math.max(f.dazed, 0.45);
+    this.dust(f.x + f.w / 2, this.gy);
+    this.sound.thud();
   }
 
   // Forward twice, quickly: run, as in the brawlers. It lasts while the direction is held.
@@ -2575,9 +2614,10 @@ class Mission {
     }
   }
 
-  private hurtFoe(f: Foe, dmg: number, melee: boolean) {
+  private hurtFoe(f: Foe, dmg: number, melee: boolean, push = 12) {
     f.hp -= dmg;
     f.flash = 0.06;
+    if (melee) this.countHit();
     const away = sideOf(f.x + f.w / 2 - (this.hero.x + 8));
     this.burst(
       f.x + f.w / 2 - away * 3,
@@ -2589,7 +2629,7 @@ class Mission {
     );
     // A blow at close quarters knocks the foe back; a robot staggers.
     if (melee && f.kind !== "drone") {
-      f.x += this.hero.facing * 12;
+      f.x += this.hero.facing * push;
       if (f.kind === "robot") [f.state, f.timer] = ["walk", Math.max(f.timer, 0.6)];
     }
     if (f.hp > 0) return;
@@ -2644,6 +2684,11 @@ class Mission {
       this.boomAt(f.x + 7, f.y + 8, 8, 0.45);
       this.sound.boom();
     }
+  }
+
+  private countHit() {
+    const count = hitsAfter({ hits: this.hits.count, since: this.t - this.hits.at });
+    this.hits = { count, at: this.t };
   }
 
   private openCrate(c: Crate) {
@@ -2721,6 +2766,10 @@ class Mission {
       f.t += dt;
       f.flash -= dt;
       const dx = hx - (f.x + f.w / 2);
+      if (f.lifted) {
+        this.airborne(f, dt);
+        continue;
+      }
       if (f.dazed > 0 && f.state !== "fall") {
         f.dazed -= dt;
         continue;
@@ -3054,6 +3103,7 @@ class Mission {
             hopped: true,
             away: 0,
             dazed: 0,
+            lifted: false,
             ...this.skinOf("bug"),
           });
         }
@@ -3906,8 +3956,8 @@ class Mission {
         const a = -1.2 + i * 0.3;
         art.rect(
           ctx,
-          x + 8 + hero.facing * (8 + Math.cos(a) * 8),
-          y + 10 + Math.sin(a) * 8,
+          x + 8 + hero.facing * (8 + Math.cos(a) * hero.reach),
+          y + 10 + Math.sin(a) * hero.reach,
           2,
           2,
           i % 2 ? INK.white : INK.goldLight,
@@ -4570,6 +4620,8 @@ class Mission {
       );
     if (this.chain >= 2 && this.t - this.lastKill < 1.6)
       drawText(ctx, `X${multiplierOf(this.chain)}`, w + 8, 12, 2, GOLD, look);
+    if (this.hits.count >= 2 && this.t - this.hits.at < HITS.window)
+      drawText(ctx, `${this.hits.count} ${L.hits}`, w + 8, 30, 1, INK.goldLight, look);
     // Energy, for the special moves: it fills with time and with each kill.
     const full = this.energy >= Math.max(...MOVES.map((m) => m.cost));
     const lx = 6 + textWidth(L.energy) + 3,
