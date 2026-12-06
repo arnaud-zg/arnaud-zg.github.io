@@ -58,13 +58,14 @@ import { deckOf, keyOf, playable, scaleOf, STRIP } from "../../input/domain/cont
 import { Combos, ENERGY, inputOf, MOVES } from "../../moves/domain/combos.ts";
 import { followGround, keptInLock, STRANDED } from "../../moves/domain/ground.ts";
 import { HITSTOP, JUMP, Jumper, pullToward, sideOf, stopFor } from "../../moves/domain/motion.ts";
+import { fadeOf } from "../domain/effects.ts";
 import { clipLine, column, fitText, heightOf, pagesOf, zonesOf } from "../domain/layout.ts";
 import { mechanicOf } from "./canvas.bosses.ts";
 import { Colleagues } from "./canvas.colleagues.ts";
 import * as art from "./canvas.draw.ts";
 import { Whiteboard } from "./canvas.exercise.ts";
 import { drawPlaced } from "./canvas.layout.ts";
-import { ARM, GOLD, HERO, INK, paper, sprites, TERM } from "./canvas.sprites.ts";
+import { ARM, darker, GOLD, HERO, INK, paper, sprites, TERM } from "./canvas.sprites.ts";
 import { closestTo } from "./dom.target.ts";
 import { themeOf } from "./dom.theme.ts";
 import css from "./mission.css?inline";
@@ -3630,11 +3631,13 @@ class Mission {
       for (let i = 0; i < 4; i++)
         art.rect(ctx, w.x - i * 2, gy - 5 + i, 2, 5 - i, map.theme.ground.light);
     if (this.sweep) this.drawSweep(this.sweep);
+    // Specks step down their own palette and blink out: never a see-through pixel.
     for (const p of this.parts) {
-      ctx.globalAlpha = Math.min(1, (p.life / p.max) * 2);
-      art.rect(ctx, p.x, p.y, p.size, p.size, p.color);
+      const fade = fadeOf({ life: p.life, max: p.max, now: this.t });
+      if (!fade.shown) continue;
+      const size = fade.shrink ? 1 : p.size;
+      art.rect(ctx, p.x, p.y, size, size, darker(p.color, fade.steps));
     }
-    ctx.globalAlpha = 1;
     for (const b of this.booms) this.drawBoom(b);
     // A note stays on the stage, whole, even when it pops up near an edge.
     for (const n of this.notes) {
