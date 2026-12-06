@@ -23,6 +23,42 @@ export const INK = {
   violetLight: "#9b72ee",
   white: "#ffffff",
 };
+
+// One shade down each ramp of the palette, for a speck that ages. A colour off the ramps (a
+// map's own) mixes a third of the way to soot: still one flat colour, never see-through.
+const DARKER: Record<string, string> = {
+  [INK.white]: INK.goldLight,
+  [INK.goldLight]: INK.gold,
+  [INK.gold]: INK.ember,
+  [INK.ember]: INK.rust,
+  [INK.rust]: INK.soot,
+  [INK.sandLight]: INK.sand,
+  [INK.cream]: INK.sand,
+  [INK.sand]: INK.khaki,
+  [INK.khaki]: INK.khakiDark,
+  [INK.khakiDark]: INK.soot,
+  [INK.olive]: INK.soot,
+  [INK.stoneLight]: INK.stone,
+  [INK.stone]: INK.stoneDark,
+  [INK.stoneDark]: INK.mortar,
+  [INK.mortar]: INK.soot,
+  [INK.violetLight]: INK.violet,
+  [INK.violet]: INK.mortar,
+};
+const toSoot = (color: string) => {
+  const hex = /^#([0-9a-f]{6})$/i.exec(color)?.[1];
+  if (!hex) return color;
+  const mix = (i: number) => {
+    const from = parseInt(hex.slice(i, i + 2), 16);
+    const to = parseInt(INK.soot.slice(1 + i, 3 + i), 16);
+    return Math.round(from + (to - from) / 3)
+      .toString(16)
+      .padStart(2, "0");
+  };
+  return `#${mix(0)}${mix(2)}${mix(4)}`;
+};
+export const darker = (color: string, steps: number): string =>
+  steps <= 0 ? color : darker(DARKER[color.toLowerCase()] ?? toSoot(color), steps - 1);
 // Shaded lettering, top to bottom: the arcade banner, and the warning.
 export const GOLD = [
   INK.goldLight,
