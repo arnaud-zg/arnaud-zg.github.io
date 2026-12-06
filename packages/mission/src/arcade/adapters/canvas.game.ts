@@ -345,8 +345,6 @@ const paintEndButton = ({ button, words }: { button: HTMLButtonElement; words: E
 
 const SPEAKER = '<path d="M4 9h4l5-4v14l-5-4H4z" />';
 const ICONS = {
-  sun: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2" /></svg>',
-  moon: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M20 15A8 8 0 1 1 9 4a6.5 6.5 0 0 0 11 11z" /></svg>',
   on: `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">${SPEAKER}<path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" /></svg>`,
   off: `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">${SPEAKER}<path d="m17 9 5 6m0-6-5 6" /></svg>`,
   close:
@@ -473,9 +471,8 @@ class Mission {
   private debugUntil = 0; // a rubber duck heard it all: the boss's weak points show
   private readonly haptics = hapticsOf({ allowed: () => !this.sound.muted && !reduced() });
   private targetsNow: readonly Target[] = []; // the weak points a blow was just tested against
-  private readonly theme: ReturnType<typeof themeOf>; // set from the site's data, in the constructor
-  private shift: Shift = "light"; // light: office hours; dark: the night shift
-  private readonly themeBtn = document.createElement("button");
+  // Light: office hours; dark: the night shift. Read once from the site, as the mission opens.
+  private readonly shift: Shift;
   private introduced = new Set<string>(); // foe names already called out on this map
   private slowUntil = 0; // a nit landed: the hero walks slower until then
   private busyUntil = 0; // a meeting invite landed: no shooting until then
@@ -524,8 +521,7 @@ class Mission {
     if (!first) throw new Error("No mission map");
     this.map = first;
     this.L = data.labels;
-    this.theme = themeOf(data.theme ?? { attribute: "theme", storageKey: "theme" });
-    this.shift = this.theme.read();
+    this.shift = themeOf(data.theme ?? { attribute: "theme", storageKey: "theme" }).read();
     this.ctx = paper(this.canvas);
     this.mount();
     this.resize();
@@ -618,12 +614,13 @@ class Mission {
     this.pauseBtn.innerHTML = ICONS.pause;
     this.pauseBtn.setAttribute("aria-label", L.keyPause.toLowerCase());
     this.pauseBtn.addEventListener("click", () => this.pause(!this.paused));
-    this.themeBtn.className = "op-btn op-icon";
-    this.themeBtn.dataset.look = "dark";
-    this.themeBtn.type = "button";
-    this.paintThemeBtn();
-    this.themeBtn.addEventListener("click", () => this.toggleShift());
-    tools.append(this.pauseBtn, this.themeBtn, mute, close);
+    tools.append(this.pauseBtn, mute, close);
+    // A tool clicked or tapped hands the keys back to the stage, so Space jumps instead of
+    // pressing it again; reached with Tab, it keeps focus, as a keyboard user expects.
+    tools.addEventListener(
+      "click",
+      (e) => e instanceof MouseEvent && e.detail > 0 && root.focus({ preventScroll: true }),
+    );
 
     end.className = "op-end";
     end.hidden = true;
@@ -672,11 +669,13 @@ class Mission {
       (e) => {
         const k = keyOf(e.key);
         if (k) this.release(k);
+        // Some browsers press a button as Space comes up: not a tool's, during a fight.
+        const onTool = closestTo({ target: e.target, selector: ".op-tools" });
+        if (e.key === " " && onTool && this.fighting()) e.preventDefault();
       },
       { signal },
     );
     window.addEventListener("blur", () => this.pause(true), { signal });
-    this.theme.watch({ changed: (shift) => shift !== this.shift && this.useShift(shift), signal });
     document.addEventListener("visibilitychange", () => document.hidden && this.pause(true), {
       signal,
     });
@@ -963,7 +962,10 @@ class Mission {
     }
     if (k === "tab") return this.trap(e);
     const onControl = closestTo({ target: e.target, selector: "button, a" });
-    if (onControl && (k === "enter" || k === " ")) return;
+    // Enter presses a focused control. Space does too, except on the tools over a fight: there
+    // it stays the game's, so a tool reached with Tab never toggles under a jump.
+    const onTool = closestTo({ target: e.target, selector: ".op-tools" });
+    if (onControl && (k === "enter" || (k === " " && !(onTool && this.fighting())))) return;
     if (k === "m") return this.toggleMute();
     const key = keyOf(e.key);
     if (!key) return;
@@ -1960,27 +1962,6 @@ class Mission {
     const named = !this.introduced.has(skin.name); // the first of its kind wears its name a moment
     this.introduced.add(skin.name);
     return { look: skin.look, trait: skin.trait, revived: false, named };
-  }
-
-  private toggleShift() {
-    const next: Shift = this.shift === "dark" ? "light" : "dark";
-    this.theme.write(next);
-    this.useShift(next);
-  }
-  private useShift(shift: Shift) {
-    this.shift = shift;
-    this.paintThemeBtn();
-    if (this.fighting())
-      this.banners.push({
-        title: shift === "dark" ? this.L.nightShift : this.L.officeHours,
-        t: 0,
-        dur: 1.6,
-      });
-  }
-  private paintThemeBtn() {
-    const dark = this.shift === "dark";
-    this.themeBtn.innerHTML = dark ? ICONS.sun : ICONS.moon;
-    this.themeBtn.setAttribute("aria-label", dark ? this.L.toLight : this.L.toDark);
   }
 
   // A nit: guarded, it is resolved; landed, the hero is slowed. An invite: no shooting for a while.

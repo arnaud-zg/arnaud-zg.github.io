@@ -13,21 +13,5 @@ export const themeOf = (place: ThemePlace) => {
     read: (): Shift =>
       asShift(root.getAttribute(name)) ??
       (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
-    write: (shift: Shift) => {
-      root.setAttribute(name, shift);
-      try {
-        localStorage.setItem(place.storageKey, shift);
-      } catch {
-        // storage refused (private mode): the page still switches
-      }
-    },
-    watch: ({ changed, signal }: { changed: (shift: Shift) => void; signal: AbortSignal }) => {
-      const observer = new MutationObserver(() => {
-        const shift = asShift(root.getAttribute(name));
-        if (shift) changed(shift);
-      });
-      observer.observe(root, { attributes: true, attributeFilter: [name] });
-      signal.addEventListener("abort", () => observer.disconnect());
-    },
   };
 };
