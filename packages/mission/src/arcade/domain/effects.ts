@@ -15,3 +15,19 @@ export const fadeOf = ({ life, max, now }: { life: number; max: number; now: num
   const shown = age < FADE.second || Math.floor(now * FADE.blink) % 2 === 0;
   return { steps, shrink: age >= 0.5, shown };
 };
+
+// Sparks fly away from the blow, in a cone rising off the side that was struck, never in a
+// random fountain. `r` is a random number from 0 to 1.
+export const SPARK = { spread: 1.3, lift: 0.45, bounce: 0.35, rest: 18 } as const;
+export const sprayAngle = ({ away, r }: { away: 1 | -1; r: number }) =>
+  (away === 1 ? -SPARK.lift : Math.PI + SPARK.lift) + (r - 0.5) * SPARK.spread;
+
+// A falling speck that meets the floor bounces once, lower each time, then lies still.
+export type Speck = { readonly y: number; readonly vx: number; readonly vy: number };
+export const landed = ({ speck, floor }: { speck: Speck; floor: number }): Speck => {
+  if (speck.y <= floor || speck.vy <= 0) return speck;
+  const vy = -speck.vy * SPARK.bounce;
+  return Math.abs(vy) < SPARK.rest
+    ? { y: floor, vx: 0, vy: 0 }
+    : { y: floor, vx: speck.vx * 0.5, vy };
+};
