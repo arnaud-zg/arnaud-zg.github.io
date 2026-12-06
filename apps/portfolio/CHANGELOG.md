@@ -1,5 +1,15 @@
 # portfolio
 
+## 0.13.1
+
+### Patch Changes
+
+- [#561](https://github.com/arnaud-zg/arnaud-zg.github.io/pull/561) [`24180c1`](https://github.com/arnaud-zg/arnaud-zg.github.io/commit/24180c12473e2997e0748b6122d92ed522438a38) Thanks [@arnaud-zg](https://github.com/arnaud-zg)! - The figures now name their period: contributions and releases in the last 12 months at a glance, and
+  each tool's releases and downloads in the month they cover, such as November 2026.
+
+- [#560](https://github.com/arnaud-zg/arnaud-zg.github.io/pull/560) [`94ce858`](https://github.com/arnaud-zg/arnaud-zg.github.io/commit/94ce858ec639b3fc04a4063f42803e6eb73576c4) Thanks [@arnaud-zg](https://github.com/arnaud-zg)! - In the secret mission, a clicked sound, pause or close button no longer keeps Space, so play goes
+  on, and the game now keeps the light or dark theme chosen on the site before it starts.
+
 ## 0.13.0
 
 ### Minor Changes
