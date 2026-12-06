@@ -31,6 +31,7 @@ export const deepDive: MissionMap = {
     debris: ["#3f9fd0", "#e8faff", "#8a4a2a", "#6b3fc4", "#cbb98e", "#9fb0c0"],
     plate: ["#46525e", "#9fb0c0", "#232b33"],
     menu: "#060a18",
+    weather: { kind: "rain", colors: ["#3a4a6e", "#8fa4c8"] },
   },
   music: { riff: [40, 0, 40, 43, 47, 0, 45, 43, 40, 0, 40, 38, 40, 0, 43, 47], step: 0.21 },
   platforms: [

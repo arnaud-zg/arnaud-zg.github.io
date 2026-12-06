@@ -32,6 +32,7 @@ export const shipIt: MissionMap = {
     debris: ["#6b3fc4", "#56642c", "#e8c37a", "#b5532c", "#9b72ee", "#b89a5a"],
     plate: ["#b89a5a", "#e8c37a", "#6e5631"],
     menu: "#1b1410",
+    weather: { kind: "sand", colors: ["#b89a5a", "#f6dea4"] },
   },
   music: { riff: [45, 0, 45, 48, 45, 0, 50, 0, 45, 0, 45, 52, 43, 0, 52, 50], step: 0.2 },
   platforms: [

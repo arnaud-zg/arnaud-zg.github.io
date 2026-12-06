@@ -2,7 +2,14 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { darker, INK } from "../src/arcade/adapters/canvas.sprites.ts";
-import { fadeOf, ghostOf, landed, poseOf, sprayAngle } from "../src/arcade/domain/effects.ts";
+import {
+  fadeOf,
+  flakesOf,
+  ghostOf,
+  landed,
+  poseOf,
+  sprayAngle,
+} from "../src/arcade/domain/effects.ts";
 
 test("a fresh speck keeps its colour and size, an old one steps down and shrinks", () => {
   assert.deepEqual(fadeOf({ life: 1, max: 1, now: 0 }), { steps: 0, shrink: false, shown: true });
@@ -59,4 +66,18 @@ test("an afterimage darkens as it ages, thins out last, then is gone", () => {
   assert.deepEqual(ghostOf(0.05), { shade: 1, thin: false });
   assert.deepEqual(ghostOf(0.1), { shade: 2, thin: true });
   assert.equal(ghostOf(0.12), undefined);
+});
+
+test("weather stays on the stage, moves with the clock, and rain splashes only at the ground", () => {
+  for (const kind of ["leaves", "rain", "sand"] as const) {
+    const now = flakesOf({ kind, t: 3, cam: 120, w: 320, h: 150 });
+    const later = flakesOf({ kind, t: 3.1, cam: 120, w: 320, h: 150 });
+    assert.equal(now.length, 36);
+    assert.ok(
+      now.every((f) => f.x >= -24 && f.x <= 344 && f.y >= 0 && f.y < 150),
+      kind,
+    );
+    assert.notDeepEqual(now, later, kind);
+    assert.ok(now.filter((f) => f.splash).every((f) => kind === "rain" && f.near && f.y > 146));
+  }
 });
