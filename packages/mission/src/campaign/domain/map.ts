@@ -110,6 +110,13 @@ export type Theme = {
   readonly debris: readonly string[]; // what the boss breaks into
   readonly plate: readonly [string, string, string]; // the title plate and the select cards: base, light, dark
   readonly menu: string; // the intro's own backdrop
+  readonly weather: Weather; // what drifts across the stage, in front of the scenery
+};
+
+// Light weather, two depths of it: leaves falling, rain slanting, sand blown along.
+export type Weather = {
+  readonly kind: "leaves" | "rain" | "sand";
+  readonly colors: readonly [string, string]; // far, near
 };
 
 export type MissionMap = {

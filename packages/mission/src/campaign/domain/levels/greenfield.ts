@@ -31,6 +31,7 @@ export const greenfield: MissionMap = {
     debris: ["#3c5222", "#8fb04a", "#a07040", "#6b3fc4", "#e8c37a", "#b9d65a"],
     plate: ["#56642c", "#8fa04a", "#2f3a18"],
     menu: "#0c160e",
+    weather: { kind: "leaves", colors: ["#3f6b2a", "#9cc14a"] },
   },
   music: { riff: [50, 0, 50, 53, 55, 0, 53, 50, 48, 0, 48, 52, 53, 0, 55, 57], step: 0.19 },
   platforms: [

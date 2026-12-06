@@ -1,3 +1,5 @@
+import type { Weather } from "../../campaign/domain/map.ts";
+
 // How the effects move and age, apart from the screen. Pixel art never fades through
 // transparency: a speck steps down its own palette, shrinks, then blinks out.
 export const FADE = { first: 0.45, second: 0.75, blink: 30 } as const; // shares of a life; blinks a second
@@ -62,4 +64,63 @@ export const ghostOf = (age: number): Ghost | undefined => {
   if (age < 0 || age >= GHOST.keep) return undefined;
   const shade = Math.min(GHOST.shades - 1, Math.floor((age / GHOST.keep) * GHOST.shades));
   return { shade, thin: shade === GHOST.shades - 1 };
+};
+
+// Weather needs no state: each flake's place is worked out from its number and the clock, so it
+// costs nothing to keep. Near flakes move faster and slide more with the camera than far ones.
+export const WEATHER = { count: 36, near: 1.6 } as const;
+const MOTION = {
+  leaves: { vx: -8, vy: 16, streak: 0, sway: 3 },
+  rain: { vx: -45, vy: 170, streak: 3, sway: 0 },
+  sand: { vx: -150, vy: 6, streak: 3, sway: 1 },
+} as const satisfies Record<Weather["kind"], Record<string, number>>;
+
+export type Flake = {
+  readonly x: number;
+  readonly y: number;
+  readonly near: boolean;
+  readonly dx: number; // the streak's length and slant, pixels; 0 for a dot
+  readonly dy: number;
+  readonly splash: boolean; // a near raindrop that has reached the ground
+};
+
+const seedOf = (i: number, salt: number) => {
+  const v = Math.sin(i * 12.9898 + salt * 78.233) * 43758.5453;
+  return v - Math.floor(v);
+};
+const wrap = (v: number, span: number) => ((v % span) + span) % span;
+
+// `w` and `h` the stage's width and the ground's height, `cam` the camera's left edge.
+export const flakesOf = ({
+  kind,
+  t,
+  cam,
+  w,
+  h,
+}: {
+  kind: Weather["kind"];
+  t: number;
+  cam: number;
+  w: number;
+  h: number;
+}): Flake[] => {
+  const m = MOTION[kind];
+  return Array.from({ length: WEATHER.count }, (_, i) => {
+    const near = i % 3 === 0;
+    const pace = (near ? WEATHER.near : 1) * (0.8 + seedOf(i, 3) * 0.4);
+    const [vx, vy] = [m.vx * pace, m.vy * pace];
+    const sway = m.sway * Math.sin(t * 2 + i);
+    const x = wrap(seedOf(i, 1) * (w + 40) + vx * t - cam * (near ? 0.6 : 0.3), w + 40) - 20 + sway;
+    const y = wrap(seedOf(i, 2) * h + vy * t, h);
+    const len = m.streak ? m.streak + (near ? 1 : 0) : 0;
+    const speed = Math.hypot(vx, vy) || 1;
+    return {
+      x,
+      y,
+      near,
+      dx: Math.round((vx / speed) * len),
+      dy: Math.round((vy / speed) * len),
+      splash: kind === "rain" && near && y > h - 4,
+    };
+  });
 };

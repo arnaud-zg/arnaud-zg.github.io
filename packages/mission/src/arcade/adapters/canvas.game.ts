@@ -58,7 +58,7 @@ import { deckOf, keyOf, playable, scaleOf, STRIP } from "../../input/domain/cont
 import { Combos, ENERGY, inputOf, MOVES } from "../../moves/domain/combos.ts";
 import { followGround, keptInLock, STRANDED } from "../../moves/domain/ground.ts";
 import { HITSTOP, JUMP, Jumper, pullToward, sideOf, stopFor } from "../../moves/domain/motion.ts";
-import { fadeOf, GHOST, ghostOf, landed, poseOf, sprayAngle } from "../domain/effects.ts";
+import { fadeOf, flakesOf, GHOST, ghostOf, landed, poseOf, sprayAngle } from "../domain/effects.ts";
 import { clipLine, column, fitText, heightOf, pagesOf, zonesOf } from "../domain/layout.ts";
 import { mechanicOf } from "./canvas.bosses.ts";
 import { Colleagues } from "./canvas.colleagues.ts";
@@ -3588,6 +3588,7 @@ class Mission {
         Math.round(rand(-this.shake, this.shake)),
       );
     this.drawWorld();
+    this.drawWeather();
     ctx.restore();
     if (this.fighting() || this.phase === "continue") {
       this.hud();
@@ -3663,6 +3664,24 @@ class Mission {
     for (const [k, l] of keys) {
       x += this.keycap(x, y, k) + 3;
       x += drawText(ctx, l, x, y + 1, 1, INK.sandLight) + 8;
+    }
+  }
+
+  // Leaves, rain or sand across the stage; none when motion is reduced.
+  private drawWeather() {
+    const { ctx, W, gy, t, map } = this;
+    if (reduced()) return;
+    const [far, near] = map.theme.weather.colors;
+    for (const f of flakesOf({ kind: map.theme.weather.kind, t, cam: this.camX, w: W, h: gy })) {
+      const color = f.near ? near : far;
+      if (f.splash) {
+        art.rect(ctx, f.x - 1, gy - 1, 1, 1, color);
+        art.rect(ctx, f.x + 1, gy - 2, 1, 1, color);
+        continue;
+      }
+      const steps = Math.max(Math.abs(f.dx), Math.abs(f.dy), 1);
+      for (let i = 0; i < steps; i++)
+        art.rect(ctx, f.x - (f.dx * i) / steps, f.y - (f.dy * i) / steps, 1, 1, color);
     }
   }
 
