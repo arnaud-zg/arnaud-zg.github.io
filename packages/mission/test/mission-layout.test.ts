@@ -4,9 +4,12 @@ import test from "node:test";
 import {
   clipLine,
   column,
+  columnsFor,
   fitText,
+  keepRows,
   linesOf,
   pagesOf,
+  STAT_COLUMN,
   widthOf,
   zonesOf,
 } from "../src/arcade/domain/layout.ts";
@@ -146,4 +149,15 @@ test("a line that must stay one line is cut to the width", () => {
   assert.equal(clipLine({ text: "SHORT", width: 60 }), "SHORT");
   const cut = clipLine({ text: "AT NODE_MODULES/SCHEDULER.JS:4", width: 100 });
   assert.ok(cut.endsWith("..") && widthOf({ text: cut }) <= 100, cut);
+});
+
+test("the end screen keeps to one page: the least needed rows go first, the rest keep order", () => {
+  assert.deepEqual(keepRows({ heights: [20, 20, 20], ranks: [0, 1, 3], room: 100 }), [0, 1, 2]);
+  assert.deepEqual(keepRows({ heights: [20, 20, 20, 20], ranks: [0, 3, 1, 3], room: 50 }), [0, 2]);
+  assert.deepEqual(keepRows({ heights: [60, 60], ranks: [0, 0], room: 50 }), [0, 1]);
+});
+
+test("facts sit two to a row only when both fit", () => {
+  assert.equal(columnsFor(STAT_COLUMN * 2 + 8), 2);
+  assert.equal(columnsFor(STAT_COLUMN * 2), 1);
 });

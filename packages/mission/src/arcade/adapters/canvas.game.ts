@@ -79,7 +79,16 @@ import {
 } from "../../moves/domain/strings.ts";
 import { heatOf } from "../../music/domain/song.ts";
 import { fadeOf, flakesOf, GHOST, ghostOf, landed, poseOf, sprayAngle } from "../domain/effects.ts";
-import { clipLine, column, fitText, heightOf, pagesOf, zonesOf } from "../domain/layout.ts";
+import {
+  clipLine,
+  column,
+  columnsFor,
+  fitText,
+  heightOf,
+  keepRows,
+  pagesOf,
+  zonesOf,
+} from "../domain/layout.ts";
 import { mechanicOf } from "./canvas.bosses.ts";
 import { Colleagues } from "./canvas.colleagues.ts";
 import * as art from "./canvas.draw.ts";
@@ -261,7 +270,9 @@ type Cube = Pt & { vx: number; vy: number; color: string; label?: string }; // l
 type Alert = { side: 1 | -1; t: number }; // a foe coming in from off screen
 type Board = { x: number; id: keyof typeof EXERCISES; used: boolean; kiosk?: boolean }; // a kiosk opens only while degraded
 type LoopZone = { from: number; to: number; loop: Loop; entered: boolean; done: boolean };
-type Row = { height: number; step: number; draw: (y: number) => void }; // a debrief line, shown once `revealed` passes `step`
+// A debrief line, shown once `revealed` passes `step`; `rank` says how soon it goes when the
+// end screen is short of room (0 never does).
+type Row = { height: number; step: number; draw: (y: number) => void; rank?: number };
 type Queued = {
   at: number;
   spawn?: FoeKind;
@@ -4795,46 +4806,181 @@ class Mission {
     });
   }
 
-  // The debrief: what was done, the rank, the chapter's skills (the missed ones dimmed), and
-  // what comes next. Rows come in pages when the stage is short; the end buttons stay clear.
+  // The end screen, on one page: the score and the rank first and large, the facts in one or
+  // two columns, then what can go when room runs short: the reviewer's words, the loadout.
   private debrief() {
     const { W, L } = this;
-    const bw = Math.min(W - 16, 270),
+    const bw = Math.min(W - 16, 300),
       bx = Math.round((W - bw) / 2);
     const inner = bw - 16;
-    const pickups = this.chapter().pickups;
     const edges = { left: bx + 8, right: bx + bw - 8 };
-    const facts = this.review.length ? this.reviewRows({ edges, inner }) : this.statRows(edges);
-    const loadout = this.flow(
+    const cols = columnsFor(inner);
+    const facts = this.review.length
+      ? this.reviewRows({ edges, inner, cols })
+      : this.gridRows({
+          cells: this.stats()
+            .filter(([key]) => key !== L.score)
+            .map(([key, value]) => ({ key, value })),
+          cols,
+          edges,
+          step: 1,
+          rank: 1,
+        });
+    const last = Math.max(1, ...facts.map((r) => r.step)) + 1;
+    const tail = this.failed ? "" : this.isLast() ? L.congratsLine : L.nextUnlocked;
+    const rows: Row[] = [
+      this.scoreRow({ step: 0, edges }),
+      ...facts,
+      ...(tail ? wrap(tail, inner) : []).map((text) => ({
+        ...this.textRow({ text, step: last, x: W / 2, ink: INK.gold, align: "center" }),
+        rank: 2,
+      })),
+      this.loadoutRow({ step: last, x: edges.left, inner }),
+    ];
+    const step = Math.floor(this.pt / 0.28);
+    if (step > this.revealed && this.revealed < last + 1) {
+      this.revealed = step;
+      this.sound.tick();
+    }
+    this.fittedBox({
+      box: { x: bx, w: bw },
+      head: this.headline(),
+      sub: clipLine({ text: `${this.map.title} · ${this.chapter().title}`, width: inner }),
+      rows,
+    });
+  }
+
+  // The score and the rank, large, side by side: what a player looks for first.
+  private scoreRow({ step, edges }: { step: number; edges: { left: number; right: number } }): Row {
+    return {
+      height: 10 + GLYPH_H * 2 + 6,
+      step,
+      draw: (y) => {
+        const { ctx, L } = this;
+        drawText(ctx, L.score, edges.left, y, 1, INK.sand);
+        drawText(ctx, String(this.score).padStart(7, "0"), edges.left, y + 10, 2, GOLD, {
+          outline: INK.soot,
+        });
+        drawText(ctx, L.rank, edges.right, y, 1, INK.sand, { align: "right" });
+        drawText(ctx, this.rank(), edges.right, y + 10, 2, GOLD, {
+          outline: INK.soot,
+          align: "right",
+        });
+      },
+    };
+  }
+
+  // Facts as key and value, in one or two columns; `on` brightens the one being talked about.
+  private gridRows({
+    cells,
+    cols,
+    edges,
+    step,
+    rank,
+  }: {
+    cells: { key: string; value: string; ink?: string; on?: () => boolean }[];
+    cols: number;
+    edges: { left: number; right: number };
+    step: number;
+    rank: number;
+  }): Row[] {
+    const width = (edges.right - edges.left - 8 * (cols - 1)) / cols;
+    const rows: Row[] = [];
+    for (let i = 0; i < cells.length; i += cols) {
+      const line = cells.slice(i, i + cols);
+      rows.push({
+        height: 10,
+        step: step + i / cols,
+        rank,
+        draw: (y) =>
+          line.forEach((cell, c) => {
+            const left = edges.left + c * (width + 8);
+            const lit = cell.on?.() ?? false;
+            if (lit) drawText(this.ctx, ">", left - 6, y, 1, INK.gold);
+            drawText(
+              this.ctx,
+              clipLine({ text: cell.key, width: width - textWidth(cell.value) - 6 }),
+              left,
+              y,
+              1,
+              lit ? INK.sandLight : INK.sand,
+            );
+            drawText(this.ctx, cell.value, left + width, y, 1, cell.ink ?? INK.goldLight, {
+              align: "right",
+            });
+          }),
+      });
+    }
+    return rows;
+  }
+
+  // The skills of this chapter, found ones bright: a whole block, the first to go when short.
+  private loadoutRow({ step, x, inner }: { step: number; x: number; inner: number }): Row {
+    const pickups = this.chapter().pickups;
+    const lines = this.flow(
       pickups.map((p, i) => ({
         text: p.name.toUpperCase() + (i < pickups.length - 1 ? " ·" : ""),
         on: this.got.includes(p),
       })),
       inner,
     );
-    const tail = this.failed ? "" : this.isLast() ? L.congratsLine : L.nextUnlocked;
-    const rows: Row[] = [
-      ...facts,
-      this.rankRow({ step: facts.length, ...edges }),
-      this.textRow({ text: L.loadout, step: facts.length + 1, x: bx + 8, ink: INK.khaki }),
-      ...loadout.map((line) => this.flowRow({ line, step: facts.length + 1, x: bx + 8 })),
-      ...(tail ? wrap(tail, inner) : []).map((text) =>
-        this.textRow({ text, step: facts.length + 1, x: W / 2, ink: INK.gold, align: "center" }),
-      ),
+    const rows = [
+      this.textRow({ text: this.L.loadout, step, x, ink: INK.khaki }),
+      ...lines.map((line) => this.flowRow({ line, step, x })),
     ];
-    const step = Math.floor(this.pt / 0.28);
-    if (step > this.revealed && this.revealed < facts.length + 2) {
-      this.revealed = step;
-      this.sound.tick();
-    }
-    this.pagedBox({
-      box: { x: bx, w: bw },
-      head: this.headline(),
-      sub: `${this.map.title} · ${this.chapter().title}`,
-      rows,
-    });
+    return {
+      height: 4 + rows.reduce((h, r) => h + r.height, 0),
+      step,
+      rank: 4,
+      draw: (y) => {
+        let at = y + 4;
+        for (const row of rows) {
+          row.draw(at);
+          at += row.height;
+        }
+      },
+    };
   }
 
+  // A framed box that keeps to one page: rows that do not fit go, the least needed first.
+  private fittedBox({
+    box,
+    head,
+    sub,
+    rows,
+  }: {
+    box: { x: number; w: number };
+    head: string;
+    sub: string;
+    rows: Row[];
+  }) {
+    const { ctx, W, H } = this;
+    const inner = box.w - 16;
+    const ts = fitScale(head, inner, 2);
+    const headHeight = 9 + GLYPH_H * ts + 6 + (sub ? 10 : 0) + 4;
+    const top = Math.max(6, Math.round(H * 0.04));
+    const room = H - this.endRoom - top - headHeight - 16;
+    const kept = keepRows({
+      heights: rows.map((r) => r.height),
+      ranks: rows.map((r) => r.rank ?? 0),
+      room,
+    });
+    const bh = headHeight + kept.reduce((n, i) => n + (rows.at(i)?.height ?? 0), 0) + 8;
+    this.frame3(box.x, top, box.w, bh);
+    drawText(ctx, head, W / 2, top + 9, ts, this.failed ? INK.rust : GOLD, {
+      outline: INK.soot,
+      align: "center",
+    });
+    if (sub)
+      drawText(ctx, sub, W / 2, top + 9 + GLYPH_H * ts + 6, 1, INK.khaki, { align: "center" });
+    let y = top + headHeight;
+    for (const i of kept) {
+      const row = rows.at(i);
+      if (!row) continue;
+      if (this.revealed > row.step) row.draw(y);
+      y += row.height;
+    }
+  }
   // Reduced motion: every chapter's skills, still, in pages when they do not fit.
   private loadout() {
     const { W } = this;
@@ -4915,145 +5061,65 @@ class Mission {
     return Math.floor(Math.max(0, this.pt - settled) / 4) % pages.length;
   }
 
-  // A failed map: what happened, plainly.
-  private statRows(edges: { left: number; right: number }) {
-    return this.stats().map(([key, value], step) => this.statRow({ key, value, step, box: edges }));
-  }
-
-  // A cleared map's review: rows, then the reviewer on one row at a time (marked), then totals.
-  private reviewRows({ edges, inner }: { edges: { left: number; right: number }; inner: number }) {
+  // A cleared map's review, short: each metric and its points, the reviewer's words on the
+  // one being talked about (dropped first when short of room), then the totals.
+  private reviewRows({
+    edges,
+    inner,
+    cols,
+  }: {
+    edges: { left: number; right: number };
+    inner: number;
+    cols: number;
+  }) {
     const signed = (n: number) => (n < 0 ? `${n}` : `+${n}`);
     const n = this.review.length;
-    const said = this.review.map((r) => this.reviewWords({ review: r, inner }));
     const spoken = () => this.spokenReview(n);
-    const rows = this.review.map((r, step) =>
-      this.verdictRow({
-        review: r,
-        step,
-        edges,
-        roomy: said[step]?.roomy ?? true,
-        spoken: () => spoken() === step,
-      }),
-    );
-    const tallest = Math.max(1, ...said.map((w) => w.lines.length));
-    // The rows and what the reviewer says about them stay on one page together.
-    const review: Row = {
-      height: rows.reduce((h, r) => h + r.height, 0) + 6 + tallest * 9 + 4,
-      step: 0,
+    const verdicts = this.gridRows({
+      cells: this.review.map((r, i) => ({
+        key: this.L[REVIEW_LABELS[r.id]],
+        value: signed(r.points),
+        ink: r.points < 0 ? INK.rust : INK.goldLight,
+        on: () => spoken() === i,
+      })),
+      cols,
+      edges,
+      step: 1,
+      rank: 1,
+    });
+    const said = this.review.map((r) => wrap(REVIEW[r.id][r.verdict], inner).slice(0, 2));
+    const tallest = Math.max(1, ...said.map((lines) => lines.length));
+    const after = Math.max(...verdicts.map((r) => r.step)) + 1;
+    const quote: Row = {
+      height: 6 + tallest * 9,
+      step: after,
+      rank: 3,
       draw: (y) => {
-        let at = y;
-        for (const row of rows) {
-          if (this.revealed > row.step) row.draw(at);
-          at += row.height;
-        }
-        art.rect(this.ctx, edges.left, at + 2, edges.right - edges.left, 1, INK.stoneDark);
-        const lines = said.at(spoken())?.lines ?? [];
-        lines.forEach((line, i) =>
-          drawText(this.ctx, line, edges.left, at + 6 + i * 9, 1, INK.sandLight),
+        art.rect(this.ctx, edges.left, y + 1, edges.right - edges.left, 1, INK.stoneDark);
+        (said.at(spoken()) ?? []).forEach((line, i) =>
+          drawText(this.ctx, line, edges.left, y + 5 + i * 9, 1, INK.sandLight),
         );
       },
     };
-    return [
-      review,
-      this.statRow({
-        key: this.L.reviewBonus,
-        value: signed(bonusOf(this.review)),
-        step: n,
-        box: edges,
-      }),
-      this.statRow({
-        key: this.L.score,
-        value: String(this.score).padStart(7, "0"),
-        step: n + 1,
-        box: edges,
-      }),
-      this.statRow({
-        key: this.L.secrets,
-        value: `${this.found.size}/${MOVES.length}`,
-        step: n + 2,
-        box: edges,
-      }),
-    ];
+    const totals = this.gridRows({
+      cells: [
+        { key: this.L.reviewBonus, value: signed(bonusOf(this.review)) },
+        { key: this.L.secrets, value: `${this.found.size}/${MOVES.length}` },
+      ],
+      cols,
+      edges,
+      step: after + 1,
+      rank: 2,
+    });
+    return [...verdicts, quote, ...totals];
   }
-
   // While the rows come in, the newest is spoken about; once all are in, each in turn.
   private spokenReview(n: number) {
     const settled = (n + 3) * 0.28 + 1.5;
     if (this.pt < settled) return Math.max(0, Math.min(this.revealed, n) - 1);
-    return Math.floor((this.pt - settled) / 2.4) % Math.max(1, n);
+    return Math.floor((this.pt - settled) / 3.5) % Math.max(1, n);
   }
 
-  // What the reviewer says about a row; in a narrow box, the row's detail moves into it.
-  private reviewWords({ review, inner }: { review: ReviewRow; inner: number }) {
-    const label = this.L[REVIEW_LABELS[review.id]];
-    const points = review.points < 0 ? String(review.points) : `+${review.points}`;
-    const roomy = textWidth(`${label} ${review.detail}`) + textWidth(points) + 12 <= inner;
-    const line = REVIEW[review.id][review.verdict];
-    return { roomy, lines: wrap(roomy ? line : `${review.detail} · ${line}`, inner) };
-  }
-
-  private verdictRow({
-    review,
-    step,
-    edges,
-    roomy,
-    spoken,
-  }: {
-    review: ReviewRow;
-    step: number;
-    edges: { left: number; right: number };
-    roomy: boolean;
-    spoken: () => boolean;
-  }): Row {
-    const label = this.L[REVIEW_LABELS[review.id]];
-    const points = review.points < 0 ? String(review.points) : `+${review.points}`;
-    const head = roomy ? `${label} ${review.detail}` : label;
-    const ink = review.points < 0 ? INK.rust : INK.goldLight;
-    return {
-      height: 10,
-      step,
-      draw: (y) => {
-        const on = spoken();
-        if (on) drawText(this.ctx, ">", edges.left - 6, y, 1, INK.gold);
-        drawText(this.ctx, head, edges.left, y, 1, on ? INK.sandLight : INK.sand);
-        drawText(this.ctx, points, edges.right, y, 1, ink, { align: "right" });
-      },
-    };
-  }
-
-  private statRow({
-    key,
-    value,
-    step,
-    box,
-  }: {
-    key: string;
-    value: string;
-    step: number;
-    box: { left: number; right: number };
-  }): Row {
-    return {
-      height: 10,
-      step,
-      draw: (y) => {
-        drawText(this.ctx, key, box.left, y, 1, INK.sand);
-        drawText(this.ctx, value, box.right, y, 1, INK.goldLight, { align: "right" });
-      },
-    };
-  }
-  private rankRow({ step, left, right }: { step: number; left: number; right: number }): Row {
-    return {
-      height: GLYPH_H * 2 + 10,
-      step,
-      draw: (y) => {
-        drawText(this.ctx, this.L.rank, left, y + 6, 1, INK.sand);
-        drawText(this.ctx, this.rank(), right, y + 2, 2, GOLD, {
-          outline: INK.soot,
-          align: "right",
-        });
-      },
-    };
-  }
   private textRow({
     text,
     step,
