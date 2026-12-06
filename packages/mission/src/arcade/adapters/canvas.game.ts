@@ -58,7 +58,7 @@ import { deckOf, keyOf, playable, scaleOf, STRIP } from "../../input/domain/cont
 import { Combos, ENERGY, inputOf, MOVES } from "../../moves/domain/combos.ts";
 import { followGround, keptInLock, STRANDED } from "../../moves/domain/ground.ts";
 import { HITSTOP, JUMP, Jumper, pullToward, sideOf, stopFor } from "../../moves/domain/motion.ts";
-import { fadeOf } from "../domain/effects.ts";
+import { fadeOf, landed, sprayAngle } from "../domain/effects.ts";
 import { clipLine, column, fitText, heightOf, pagesOf, zonesOf } from "../domain/layout.ts";
 import { mechanicOf } from "./canvas.bosses.ts";
 import { Colleagues } from "./canvas.colleagues.ts";
@@ -2533,14 +2533,14 @@ class Mission {
     if (tu && target === tu) {
       tu.hp -= dmg;
       tu.flash = 0.05;
-      this.burst(at.x, at.y, 3, [INK.goldLight, INK.stoneLight], 50);
+      this.burst(at.x, at.y, 4, [INK.goldLight, INK.stoneLight], 80, sideOf(at.x - this.hero.x));
       if (tu.hp <= 0) this.turretDown();
       return;
     }
     const weak = this.targetsNow.find((t) => t === target);
     if (weak) {
       weak.hit({ damage: dmg, blast: this.blasting });
-      this.burst(at.x, at.y, 3, [INK.goldLight, INK.gold], 40);
+      this.burst(at.x, at.y, 4, [INK.goldLight, INK.gold], 80, sideOf(at.x - this.hero.x));
       this.sound.hit();
       return this.bossFallen();
     }
@@ -2549,7 +2549,14 @@ class Mission {
       this.mechanic?.body({ damage: dmg, at, blast: this.blasting }); // every boss has one
       b.flash = 0.05;
       this.score += Math.round(dmg * POINTS.bossHit);
-      this.burst(at.x, at.y, 3, [INK.goldLight, ...this.map.theme.debris.slice(0, 2)], 50);
+      this.burst(
+        at.x,
+        at.y,
+        4,
+        [INK.goldLight, ...this.map.theme.debris.slice(0, 2)],
+        80,
+        sideOf(at.x - this.hero.x),
+      );
       this.sound.hit();
       this.bossFallen();
     }
@@ -2558,6 +2565,15 @@ class Mission {
   private hurtFoe(f: Foe, dmg: number, melee: boolean) {
     f.hp -= dmg;
     f.flash = 0.06;
+    const away = sideOf(f.x + f.w / 2 - (this.hero.x + 8));
+    this.burst(
+      f.x + f.w / 2 - away * 3,
+      f.y + f.h / 2,
+      melee ? 6 : 3,
+      [INK.white, INK.goldLight, INK.gold],
+      melee ? 110 : 80,
+      away,
+    );
     // A blow at close quarters knocks the foe back; a robot staggers.
     if (melee && f.kind !== "drone") {
       f.x += this.hero.facing * 12;
@@ -3307,7 +3323,7 @@ class Mission {
       p.vy += p.grav * dt;
       p.x += p.vx * dt;
       p.y += p.vy * dt;
-      if (p.y > gy && p.grav > 100) [p.y, p.vy, p.vx] = [gy, p.vy * -0.3, p.vx * 0.5];
+      if (p.grav > 100) Object.assign(p, landed({ speck: p, floor: gy }));
       p.life -= dt;
     }
     this.parts = this.parts.filter((p) => p.life > 0);
@@ -3332,9 +3348,17 @@ class Mission {
     else if (banner && this.banners.length > 1 && banner.t > 0.9) this.banners.shift();
   }
 
-  private burst(x: number, y: number, n: number, colors: readonly string[], speed = 70) {
+  // Specks thrown up from a point; with `away`, sparks flying off the side that was struck.
+  private burst(
+    x: number,
+    y: number,
+    n: number,
+    colors: readonly string[],
+    speed = 70,
+    away?: 1 | -1,
+  ) {
     for (let i = 0; i < n; i++) {
-      const a = rand(-Math.PI, 0),
+      const a = away ? sprayAngle({ away, r: Math.random() }) : rand(-Math.PI, 0),
         v = rand(speed * 0.3, speed);
       const max = rand(0.4, 0.9);
       this.parts.push({
