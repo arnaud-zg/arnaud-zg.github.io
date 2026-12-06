@@ -2324,7 +2324,7 @@ class Mission {
       color: INK.gold,
     });
     this.tracker.observe("block");
-    this.sound.shine();
+    this.sound.parry();
   }
 
   // The run attack: the dash's rush, shorter, and every foe it crosses is knocked off its feet.
@@ -2743,6 +2743,7 @@ class Mission {
       f.kind === "bug" ? HITSTOP.kill : HITSTOP.heavy * (melee ? 1.3 : 1),
     );
     this.chain = chainAfter(this.chain, this.t - this.lastKill);
+    if (this.chain >= 2) this.sound.chain(this.chain);
     this.here.bestChain = Math.max(this.here.bestChain, this.chain);
     this.lastKill = this.t;
     const boost = this.t < this.boostUntil ? 2 : 1; // a fixed incident: double points for a while

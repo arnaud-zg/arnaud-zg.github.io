@@ -1,14 +1,33 @@
 // Every sound of the mission is made here, live, with the Web Audio API: square, triangle and
 // saw waves and filtered noise. No recording, no sample, no borrowed tune: every melody is ours.
+import { chainNote } from "../../music/domain/song.ts";
+
 const MUTED = "mission-muted";
 const note = (n: number) => 440 * 2 ** ((n - 69) / 12); // MIDI number to hertz
 
-type Tone = { type?: OscillatorType; vol?: number; to?: number; at?: number };
-type Noise = { vol?: number; from?: number; to?: number; at?: number };
+// `vary` nudges the pitch by up to that share, so a sound repeated a hundred times never grates;
+// `bus` sends it to the music, which the loudest blasts duck under.
+type Tone = {
+  type?: OscillatorType;
+  vol?: number;
+  to?: number;
+  at?: number;
+  vary?: number;
+  bus?: "fx" | "music";
+};
+type Noise = {
+  vol?: number;
+  from?: number;
+  to?: number;
+  at?: number;
+  pass?: BiquadFilterType;
+  bus?: "fx" | "music";
+};
 
 export class Sound {
   private ctx: AudioContext | undefined;
   private master: GainNode | undefined;
+  private musicBus: GainNode | undefined;
   private noiseBuf: AudioBuffer | undefined;
   private loop: number | undefined;
   private step = 0;
@@ -27,7 +46,13 @@ export class Sound {
     this.ctx = new AudioContext();
     this.master = this.ctx.createGain();
     this.master.gain.value = this.muted ? 0 : 0.5;
-    this.master.connect(this.ctx.destination);
+    // A gentle compressor keeps a pile of blasts from clipping.
+    const squeeze = this.ctx.createDynamicsCompressor();
+    squeeze.threshold.value = -14;
+    squeeze.ratio.value = 4;
+    this.master.connect(squeeze).connect(this.ctx.destination);
+    this.musicBus = this.ctx.createGain();
+    this.musicBus.connect(this.master);
     const buf = this.ctx.createBuffer(1, this.ctx.sampleRate, this.ctx.sampleRate);
     const data = buf.getChannelData(0);
     for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
@@ -56,39 +81,61 @@ export class Sound {
   private tone(
     freq: number,
     dur: number,
-    { type = "square", vol = 0.12, to = freq, at = 0 }: Tone = {},
+    { type = "square", vol = 0.12, to = freq, at = 0, vary = 0, bus = "fx" }: Tone = {},
   ) {
-    const { ctx, master } = this;
-    if (!ctx || !master) return;
+    const { ctx } = this;
+    const out = this.out(bus);
+    if (!ctx || !out) return;
     const t = ctx.currentTime + at;
+    const nudge = 1 + (Math.random() - 0.5) * 2 * vary;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = type;
-    osc.frequency.setValueAtTime(freq, t);
-    osc.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + dur);
-    gain.gain.setValueAtTime(vol, t);
+    osc.frequency.setValueAtTime(freq * nudge, t);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(20, to * nudge), t + dur);
+    // A 5 ms rise: no click at the start of a note.
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(vol, t + 0.005);
     gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    osc.connect(gain).connect(master);
+    osc.connect(gain).connect(out);
     osc.start(t);
     osc.stop(t + dur + 0.02);
   }
 
-  private noise(dur: number, { vol = 0.2, from = 2000, to = 200, at = 0 }: Noise = {}) {
-    const { ctx, master, noiseBuf } = this;
-    if (!ctx || !master || !noiseBuf) return;
+  private noise(
+    dur: number,
+    { vol = 0.2, from = 2000, to = 200, at = 0, pass = "lowpass", bus = "fx" }: Noise = {},
+  ) {
+    const { ctx, noiseBuf } = this;
+    const out = this.out(bus);
+    if (!ctx || !out || !noiseBuf) return;
     const t = ctx.currentTime + at;
     const src = ctx.createBufferSource();
     src.buffer = noiseBuf;
     const filter = ctx.createBiquadFilter();
-    filter.type = "lowpass";
+    filter.type = pass;
     filter.frequency.setValueAtTime(from, t);
     filter.frequency.exponentialRampToValueAtTime(Math.max(40, to), t + dur);
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(vol, t);
     gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    src.connect(filter).connect(gain).connect(master);
+    src.connect(filter).connect(gain).connect(out);
     src.start(t, Math.random() * 0.5);
     src.stop(t + dur + 0.02);
+  }
+
+  private out(bus: "fx" | "music") {
+    return bus === "music" ? this.musicBus : this.master;
+  }
+
+  // The music steps back for a big blast, then comes back over half a second.
+  private duck() {
+    const { ctx, musicBus } = this;
+    if (!ctx || !musicBus) return;
+    const t = ctx.currentTime;
+    musicBus.gain.cancelScheduledValues(t);
+    musicBus.gain.setValueAtTime(0.35, t);
+    musicBus.gain.linearRampToValueAtTime(1, t + 0.45);
   }
 
   // ── The intro ───────────────────────────────────────────────────────────────────────────
@@ -119,7 +166,7 @@ export class Sound {
 
   // ── The fight ───────────────────────────────────────────────────────────────────────────
   shoot(heavy = false) {
-    this.tone(heavy ? 620 : 980, 0.07, { to: 200, vol: 0.055 });
+    this.tone(heavy ? 620 : 980, 0.07, { to: 200, vol: 0.055, vary: 0.04 });
     this.noise(0.04, { vol: 0.05, from: 6000, to: 2000 });
   }
   pellets() {
@@ -132,23 +179,43 @@ export class Sound {
   flame() {
     this.noise(0.06, { vol: 0.06, from: 1800, to: 900 });
   }
+  // A swish, a bite, and a low thump under it, so a blow is felt.
   slash() {
-    this.noise(0.08, { vol: 0.14, from: 7000, to: 3000 });
-    this.tone(1400, 0.06, { to: 500, vol: 0.05 });
+    this.noise(0.07, { vol: 0.16, from: 9000, to: 2500, pass: "highpass" });
+    this.tone(1500, 0.05, { to: 420, vol: 0.05, vary: 0.05 });
+    this.tone(110, 0.09, { type: "sine", to: 55, vol: 0.3, vary: 0.05 });
   }
   empty() {
     this.tone(220, 0.05, { vol: 0.06 });
     this.tone(180, 0.05, { vol: 0.06, at: 0.07 });
   }
   hit() {
-    this.noise(0.08, { vol: 0.12, from: 2600, to: 600 });
+    this.noise(0.08, { vol: 0.12, from: 3200, to: 600 });
+    this.tone(180, 0.06, { type: "triangle", to: 90, vol: 0.1, vary: 0.06 });
+  }
+  // A kill in a chain: a note up the scale for each, so a streak sings.
+  chain(n: number) {
+    const note0 = chainNote(n);
+    this.tone(note(note0), 0.12, { vol: 0.05 });
+    this.tone(note(note0 + 12), 0.08, { type: "triangle", vol: 0.04, at: 0.03 });
+  }
+  // A parry: a bright bell and a crack of air.
+  parry() {
+    this.tone(note(96), 0.5, { type: "sine", vol: 0.12 });
+    this.tone(note(103), 0.35, { type: "triangle", vol: 0.06 });
+    this.noise(0.04, { vol: 0.2, from: 12000, to: 6000, pass: "highpass" });
   }
   crate() {
     this.noise(0.22, { vol: 0.22, from: 3000, to: 300 });
     this.tone(220, 0.16, { to: 70, vol: 0.1 });
   }
+  // A quick climb up the C major chord with a sparkle on top.
   pickup() {
-    [72, 76, 79, 84].forEach((n, i) => this.tone(note(n), 0.09, { vol: 0.08, at: i * 0.06 }));
+    [72, 76, 79, 84, 88].forEach((n, i) => {
+      this.tone(note(n), 0.1, { vol: 0.07, at: i * 0.045 });
+      this.tone(note(n + 12), 0.06, { type: "triangle", vol: 0.04, at: i * 0.045 + 0.02 });
+    });
+    this.tone(note(96), 0.4, { type: "sine", vol: 0.03, at: 0.22 });
   }
   oneUp() {
     [76, 79, 88, 84, 86, 91].forEach((n, i) =>
@@ -161,7 +228,7 @@ export class Sound {
     );
   }
   squash() {
-    this.tone(320, 0.12, { to: 60, vol: 0.1 });
+    this.tone(320, 0.12, { to: 60, vol: 0.1, vary: 0.08 });
   }
   enemyShot() {
     this.tone(520, 0.08, { to: 300, vol: 0.04 });
@@ -175,9 +242,12 @@ export class Sound {
   toss() {
     this.tone(500, 0.12, { to: 900, vol: 0.04, type: "triangle" });
   }
+  // A crack, a roar and a deep body; a big one ducks the music.
   boom(big = false) {
-    this.noise(big ? 1.1 : 0.5, { vol: big ? 0.4 : 0.26, from: 2400, to: 80 });
-    this.tone(big ? 90 : 120, big ? 0.8 : 0.35, { type: "sine", to: 30, vol: 0.3 });
+    this.noise(0.02, { vol: 0.3, from: 12000, to: 4000, pass: "highpass" });
+    this.noise(big ? 1.1 : 0.55, { vol: big ? 0.4 : 0.28, from: 2600, to: 60 });
+    this.tone(big ? 85 : 110, big ? 0.8 : 0.45, { type: "sine", to: 28, vol: 0.42, vary: 0.05 });
+    if (big) this.duck();
   }
   thud() {
     this.tone(110, 0.2, { type: "sine", to: 40, vol: 0.28 });
@@ -253,12 +323,15 @@ export class Sound {
       while (this.ctx && this.nextAt < this.ctx.currentTime + 0.12) {
         const at = this.nextAt - this.ctx.currentTime;
         const n = riff.riff.at(this.step % riff.riff.length) ?? 0;
-        if (n) this.tone(note(n), stepDur * 0.9, { type: "triangle", vol: 0.16, at });
-        if (this.step % 4 === 0) this.tone(140, 0.12, { type: "sine", to: 45, vol: 0.22, at });
-        if (this.step % 2 === 1) this.noise(0.03, { vol: 0.035, from: 9000, to: 5000, at });
-        if (boss && this.step % 8 === 4) this.noise(0.1, { vol: 0.08, from: 3000, to: 800, at });
+        if (n) this.tone(note(n), stepDur * 0.9, { type: "triangle", vol: 0.16, at, bus: "music" });
+        if (this.step % 4 === 0)
+          this.tone(140, 0.12, { type: "sine", to: 45, vol: 0.22, at, bus: "music" });
+        if (this.step % 2 === 1)
+          this.noise(0.03, { vol: 0.035, from: 9000, to: 5000, at, bus: "music" });
+        if (boss && this.step % 8 === 4)
+          this.noise(0.1, { vol: 0.08, from: 3000, to: 800, at, bus: "music" });
         if (boss && n && this.step % 4 === 2)
-          this.tone(note(n + 24), stepDur * 0.5, { vol: 0.025, at });
+          this.tone(note(n + 24), stepDur * 0.5, { vol: 0.025, at, bus: "music" });
         this.step++;
         this.nextAt += stepDur;
       }
