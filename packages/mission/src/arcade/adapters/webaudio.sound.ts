@@ -1,6 +1,7 @@
 // Every sound of the mission is made here, live, with the Web Audio API: square, triangle and
 // saw waves and filtered noise. No recording, no sample, no borrowed tune: every melody is ours.
-import { chainNote } from "../../music/domain/song.ts";
+import type { Heat, Hit, Tune } from "../../music/domain/song.ts";
+import { BAR, chainNote, hitsAt } from "../../music/domain/song.ts";
 
 const MUTED = "mission-muted";
 const note = (n: number) => 440 * 2 ** ((n - 69) / 12); // MIDI number to hertz
@@ -31,6 +32,8 @@ export class Sound {
   private noiseBuf: AudioBuffer | undefined;
   private loop: number | undefined;
   private step = 0;
+  private boss = false;
+  private wanted: Heat = 0; // how hot the fight is, as the game last said
   private nextAt = 0;
   // A browser that blocks storage still plays, unmuted, and forgets the choice.
   muted = (() => {
@@ -308,33 +311,73 @@ export class Sound {
     }
   }
 
-  // The map's bass loop, scheduled a little ahead so it never stumbles; quicker for the boss.
-  music(
-    riff: { readonly riff: readonly number[]; readonly step: number } | undefined,
-    boss = false,
-  ) {
+  // The map's song, scheduled a little ahead so it never stumbles. How hot the fight is changes
+  // what plays, from the next bar on; the boss is always the hottest, and a little faster.
+  music(tune: Tune | undefined, boss = false) {
     if (this.loop !== undefined) clearInterval(this.loop);
     this.loop = undefined;
     const { ctx } = this;
-    if (!riff || !ctx) return;
-    const stepDur = riff.step * (boss ? 0.8 : 1);
+    if (!tune || !ctx) return;
+    this.boss = boss;
+    this.step = 0;
     this.nextAt = ctx.currentTime + 0.05;
+    let playing: Heat = boss ? 3 : this.wanted;
     this.loop = window.setInterval(() => {
       while (this.ctx && this.nextAt < this.ctx.currentTime + 0.12) {
+        if (this.step % BAR === 0) playing = this.boss ? 3 : this.wanted;
         const at = this.nextAt - this.ctx.currentTime;
-        const n = riff.riff.at(this.step % riff.riff.length) ?? 0;
-        if (n) this.tone(note(n), stepDur * 0.9, { type: "triangle", vol: 0.16, at, bus: "music" });
-        if (this.step % 4 === 0)
-          this.tone(140, 0.12, { type: "sine", to: 45, vol: 0.22, at, bus: "music" });
-        if (this.step % 2 === 1)
-          this.noise(0.03, { vol: 0.035, from: 9000, to: 5000, at, bus: "music" });
-        if (boss && this.step % 8 === 4)
-          this.noise(0.1, { vol: 0.08, from: 3000, to: 800, at, bus: "music" });
-        if (boss && n && this.step % 4 === 2)
-          this.tone(note(n + 24), stepDur * 0.5, { vol: 0.025, at, bus: "music" });
+        const stepDur = tune.step * (playing === 3 ? 0.85 : 1);
+        for (const hit of hitsAt({ tune, step: this.step, heat: playing }))
+          this.voice({ hit, at, stepDur, hot: playing === 3 });
         this.step++;
         this.nextAt += stepDur;
       }
     }, 25);
+  }
+
+  // How hot the fight is, from the game, each frame; heard from the next bar.
+  heat(heat: Heat) {
+    this.wanted = heat;
+  }
+
+  private voice({
+    hit,
+    at,
+    stepDur,
+    hot,
+  }: {
+    hit: Hit;
+    at: number;
+    stepDur: number;
+    hot: boolean;
+  }) {
+    const bus = "music";
+    const ring = stepDur * hit.steps;
+    const play = {
+      bass: () =>
+        this.tone(note(hit.note), stepDur * 0.9, {
+          type: hot ? "sawtooth" : "triangle",
+          vol: hot ? 0.1 : 0.2,
+          at,
+          bus,
+        }),
+      lead: () => this.tone(note(hit.note), ring * 0.95, { vol: 0.05 * hit.vol, at, bus }),
+      echo: () =>
+        this.tone(note(hit.note), ring * 0.9, {
+          type: "triangle",
+          vol: 0.07 * hit.vol,
+          at: at + stepDur * 0.5,
+          bus,
+        }),
+      arp: () => this.tone(note(hit.note), stepDur * 0.5, { vol: 0.022 * hit.vol, at, bus }),
+      kick: () => this.tone(150, 0.14, { type: "sine", to: 42, vol: 0.36 * hit.vol, at, bus }),
+      snare: () => {
+        this.noise(0.12, { vol: 0.15 * hit.vol, from: 5000, to: 1200, at, pass: "bandpass", bus });
+        this.tone(200, 0.06, { type: "triangle", to: 120, vol: 0.08 * hit.vol, at, bus });
+      },
+      hat: () =>
+        this.noise(0.03, { vol: 0.045 * hit.vol, from: 9000, to: 6000, at, pass: "highpass", bus }),
+    } as const satisfies Record<Hit["voice"], () => void>;
+    play[hit.voice]();
   }
 }

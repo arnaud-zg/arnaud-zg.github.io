@@ -33,7 +33,19 @@ export const greenfield: MissionMap = {
     menu: "#0c160e",
     weather: { kind: "leaves", colors: ["#3f6b2a", "#9cc14a"] },
   },
-  music: { riff: [50, 0, 50, 53, 55, 0, 53, 50, 48, 0, 48, 52, 53, 0, 55, 57], step: 0.19 },
+  // Over C, G, Am, F, a hopeful morning walk: the bass groove, the verse, then the chorus.
+  music: {
+    step: 0.19,
+    groove: [1, 0, 1, 5, 1, 0, 5, 8],
+    verse: [
+      72, 0, 76, 0, 79, 0, 76, 74, 74, 0, 71, 0, 67, 0, 71, 0, 72, 0, 76, 0, 81, 0, 79, 76, 77, 0,
+      76, 0, 74, 0, 72, 0,
+    ],
+    chorus: [
+      79, 0, 79, 81, 79, 0, 76, 0, 74, 0, 74, 76, 74, 0, 71, 0, 76, 0, 76, 79, 81, 0, 84, 0, 81, 0,
+      79, 77, 76, 0, 74, 0,
+    ],
+  },
   platforms: [
     { x: 430, h: 16, w: 64 },
     { x: 520, h: 30, w: 34 },

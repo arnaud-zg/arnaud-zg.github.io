@@ -5,6 +5,7 @@
 
 import type { Mechanic } from "../../combat/domain/bosses.ts";
 import type { WeaponId } from "../../combat/domain/weapons.ts";
+import type { Tune } from "../../music/domain/song.ts";
 import type { ColleagueId } from "./levels/catalog/colleagues.ts";
 import type { ExerciseId } from "./levels/catalog/exercises.ts";
 import type { INCIDENTS } from "./levels/catalog/incidents.ts";
@@ -131,7 +132,7 @@ export type MissionMap = {
   // The weapons this map unlocks, handed out in turn by its crates, one per skill.
   readonly loot: readonly WeaponId[];
   readonly theme: Theme;
-  readonly music: { readonly riff: readonly number[]; readonly step: number }; // MIDI notes, 0 rests
+  readonly music: Tune; // its groove and melodies over C, G, Am, F (music/domain/song.ts)
   readonly platforms: readonly { readonly x: number; readonly h: number; readonly w: number }[];
   readonly props: readonly { readonly kind: PropKind; readonly x: number }[];
   readonly turret: { readonly name: string; readonly hp: number };
