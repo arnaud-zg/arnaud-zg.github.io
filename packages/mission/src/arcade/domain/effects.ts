@@ -31,3 +31,25 @@ export const landed = ({ speck, floor }: { speck: Speck; floor: number }): Speck
     ? { y: floor, vx: 0, vy: 0 }
     : { y: floor, vx: speck.vx * 0.5, vy };
 };
+
+// The hero's body gives a little: tall and thin as it leaves the ground, short and wide as it
+// lands, the harder the landing the flatter. Whole pixels, so the sprite stays crisp.
+export const STRETCH = { takeoff: 0.12, land: 0.12, hard: 300, most: 3 } as const;
+export type Pose = { readonly dw: number; readonly dh: number }; // pixels wider, pixels taller
+export const poseOf = ({
+  sinceJump,
+  sinceLand,
+  impact,
+}: {
+  sinceJump: number;
+  sinceLand: number;
+  impact: number; // the fall speed on landing, stage pixels a second
+}): Pose => {
+  if (sinceLand >= 0 && sinceLand < STRETCH.land) {
+    const hard = 1 + (STRETCH.most - 1) * Math.min(1, impact / STRETCH.hard);
+    const k = Math.round(hard * (1 - sinceLand / STRETCH.land));
+    if (k > 0) return { dw: k, dh: -k };
+  }
+  if (sinceJump >= 0 && sinceJump < STRETCH.takeoff) return { dw: -2, dh: 2 };
+  return { dw: 0, dh: 0 };
+};
