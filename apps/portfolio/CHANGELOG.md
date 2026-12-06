@@ -1,5 +1,50 @@
 # portfolio
 
+## 0.13.0
+
+### Minor Changes
+
+- [#551](https://github.com/arnaud-zg/arnaud-zg.github.io/pull/551) [`1b92908`](https://github.com/arnaud-zg/arnaud-zg.github.io/commit/1b92908573e4762dcd485d7ad78bf155830c5261) Thanks [@arnaud-zg](https://github.com/arnaud-zg)! - In the secret game, a foe knocked into the air can now be hit again and pops back up, a little less
+  each time.
+
+- [#548](https://github.com/arnaud-zg/arnaud-zg.github.io/pull/548) [`ef1d887`](https://github.com/arnaud-zg/arnaud-zg.github.io/commit/ef1d887124e9101fb4dff2535c8cfac330542054) Thanks [@arnaud-zg](https://github.com/arnaud-zg)! - In the secret game, each map now has its own light weather: falling leaves at dawn, rain on the
+  night beach, blown sand in the desert.
+
+- [#545](https://github.com/arnaud-zg/arnaud-zg.github.io/pull/545) [`5e3ac84`](https://github.com/arnaud-zg/arnaud-zg.github.io/commit/5e3ac84de1261bc084b56b8b1992046b3b6b0a5a) Thanks [@arnaud-zg](https://github.com/arnaud-zg)! - In the secret game, a hit now throws sparks away from the blow, which bounce once, settle and blink
+  out.
+
+- [#549](https://github.com/arnaud-zg/arnaud-zg.github.io/pull/549) [`451a188`](https://github.com/arnaud-zg/arnaud-zg.github.io/commit/451a1885bad89fdb33362c859d382edd63391d81) Thanks [@arnaud-zg](https://github.com/arnaud-zg)! - In the secret game, fire up close now strings jab, jab and a launcher that throws the foe into the
+  air, with a hit counter on screen.
+
+- [#544](https://github.com/arnaud-zg/arnaud-zg.github.io/pull/544) [`6fd6edc`](https://github.com/arnaud-zg/arnaud-zg.github.io/commit/6fd6edcdf6d875b9d8dcc24f9ca542905a59d265) Thanks [@arnaud-zg](https://github.com/arnaud-zg)! - The secret game's sparks and debris now darken through their own colours and blink out, the way
+  pixel art fades, instead of turning see-through.
+
+- [#556](https://github.com/arnaud-zg/arnaud-zg.github.io/pull/556) [`643cc25`](https://github.com/arnaud-zg/arnaud-zg.github.io/commit/643cc253c2998d9c132b3de430e1de8de144c616) Thanks [@arnaud-zg](https://github.com/arnaud-zg)! - In the secret game, the end screen now fits on one page: the score and rank large on top, the facts
+  in two columns where there is room, and on a small screen the least needed details step aside.
+
+- [#550](https://github.com/arnaud-zg/arnaud-zg.github.io/pull/550) [`b4fb5da`](https://github.com/arnaud-zg/arnaud-zg.github.io/commit/b4fb5dac22b2777b3e0304d9f9c7b139c28bee3d) Thanks [@arnaud-zg](https://github.com/arnaud-zg)! - In the secret game, firing while running now becomes a shoulder rush that knocks foes off their
+  feet.
+
+- [#552](https://github.com/arnaud-zg/arnaud-zg.github.io/pull/552) [`7faab8e`](https://github.com/arnaud-zg/arnaud-zg.github.io/commit/7faab8eed74aa57d717b48b39fdb0a31ff8d2387) Thanks [@arnaud-zg](https://github.com/arnaud-zg)! - In the secret game, a guard pressed just before a shot lands now parries it: the shot flies back,
+  nearby foes stagger and the hero gains energy.
+
+- [#557](https://github.com/arnaud-zg/arnaud-zg.github.io/pull/557) [`ad2e062`](https://github.com/arnaud-zg/arnaud-zg.github.io/commit/ad2e06298565ca48c3db81c29e3427c9fac8d169) Thanks [@arnaud-zg](https://github.com/arnaud-zg)! - In the secret game, a beaten boss now caves into a dark core that swallows its debris, flashes and
+  bursts with a shockwave, and the hero burns with a flickering outline when a special move is ready.
+
+- [#546](https://github.com/arnaud-zg/arnaud-zg.github.io/pull/546) [`8723f5c`](https://github.com/arnaud-zg/arnaud-zg.github.io/commit/8723f5ccc20f5cc2a8f724e3a466d3dd546087b7) Thanks [@arnaud-zg](https://github.com/arnaud-zg)! - In the secret game, the hero now stretches as they jump and squashes as they land, kicking up dust
+  on a hard fall.
+
+- [#555](https://github.com/arnaud-zg/arnaud-zg.github.io/pull/555) [`e5f3e6d`](https://github.com/arnaud-zg/arnaud-zg.github.io/commit/e5f3e6d7bfb349648f9c4b951d47c909fb2c3079) Thanks [@arnaud-zg](https://github.com/arnaud-zg)! - In the secret game, each map now has its own catchy song over C, G, Am and F, which grows from a
+  calm melody while exploring to full drums and a soaring chorus in a fight and at the boss.
+
+- [#553](https://github.com/arnaud-zg/arnaud-zg.github.io/pull/553) [`33c88b2`](https://github.com/arnaud-zg/arnaud-zg.github.io/commit/33c88b21fecc46c4f9652c19b1f0ac2f67162aba) Thanks [@arnaud-zg](https://github.com/arnaud-zg)! - In the secret game, a fire press made a moment before the hero is ready now waits and fires, so
+  blows flow at the player's pace.
+
+- [#547](https://github.com/arnaud-zg/arnaud-zg.github.io/pull/547) [`0b5a3f1`](https://github.com/arnaud-zg/arnaud-zg.github.io/commit/0b5a3f19674964146f6be38b67de828bef7a5e14) Thanks [@arnaud-zg](https://github.com/arnaud-zg)! - In the secret game, a dash or a roll now leaves violet afterimages of the hero behind.
+
+- [#554](https://github.com/arnaud-zg/arnaud-zg.github.io/pull/554) [`1ae2218`](https://github.com/arnaud-zg/arnaud-zg.github.io/commit/1ae2218600f9395203941ca92b392dadeb3933ac) Thanks [@arnaud-zg](https://github.com/arnaud-zg)! - In the secret game, blows, hits and blasts now sound fuller and never quite repeat, a kill streak
+  climbs a scale, a parry rings, and big blasts briefly duck the music.
+
 ## 0.12.5
 
 ### Patch Changes

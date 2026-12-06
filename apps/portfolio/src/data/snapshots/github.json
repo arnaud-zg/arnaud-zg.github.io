@@ -49,9 +49,9 @@
       "date": "2019-11-17T06:51:41Z"
     },
     {
-      "repo": "Cero-Studio/ReactNativeWheelPicker",
+      "repo": "romantseg/ReactNativeWheelPicker",
       "title": "feat(date-picker): display a custom date format for date picker",
-      "url": "https://github.com/Cero-Studio/ReactNativeWheelPicker/pull/103",
+      "url": "https://github.com/romantseg/ReactNativeWheelPicker/pull/103",
       "date": "2020-02-25T14:34:22Z"
     },
     {
@@ -62,6 +62,12 @@
     }
   ],
   "open": [
+    {
+      "repo": "web-infra-dev/rspack",
+      "title": "fix(mf): report the container library type in mf-manifest",
+      "url": "https://github.com/web-infra-dev/rspack/pull/17068",
+      "date": "2026-12-03T14:35:38Z"
+    },
     {
       "repo": "web-infra-dev/rspack",
       "title": "fix(mf): provide a shared package that declares no version",
@@ -97,6 +103,9 @@
     "https://github.com/web-infra-dev/rspack/pull/16663": [
       "https://github.com/web-infra-dev/rspack/issues/16662"
     ],
+    "https://github.com/web-infra-dev/rspack/pull/17068": [
+      "https://github.com/web-infra-dev/rspack/issues/17067"
+    ],
     "https://github.com/web-infra-dev/rspack/pull/16754": [
       "https://github.com/web-infra-dev/rspack/issues/16753"
     ]
@@ -120,7 +129,7 @@
     "supasate/connected-react-router": {
       "about": "A Redux binding for React Router v4"
     },
-    "Cero-Studio/ReactNativeWheelPicker": {
+    "romantseg/ReactNativeWheelPicker": {
       "about": ""
     },
     "DefinitelyTyped/DefinitelyTyped": {
@@ -166,13 +175,17 @@
       0,
       1
     ],
-    "https://github.com/Cero-Studio/ReactNativeWheelPicker/pull/103": [
+    "https://github.com/romantseg/ReactNativeWheelPicker/pull/103": [
       10,
       6
     ],
     "https://github.com/DefinitelyTyped/DefinitelyTyped/pull/38356": [
       12,
       3
+    ],
+    "https://github.com/web-infra-dev/rspack/pull/17068": [
+      92,
+      6
     ],
     "https://github.com/web-infra-dev/rspack/pull/16900": [
       85,
@@ -196,7 +209,7 @@
     ]
   },
   "contributions": {
-    "total": 10856,
-    "asOf": "2026-12-03"
+    "total": 11120,
+    "asOf": "2026-12-06"
   }
 }
