@@ -18,8 +18,9 @@ const MISSION = {
   director: [],
   input: [],
   moves: ["input"],
+  music: [],
   campaign: ["combat", "challenge"],
-  arcade: ["combat", "challenge", "director", "input", "moves", "campaign"],
+  arcade: ["combat", "challenge", "director", "input", "moves", "campaign", "music"],
 };
 
 for (const file of globSync("packages/{analytics,mission,profile}/src/**/*.ts")) {
