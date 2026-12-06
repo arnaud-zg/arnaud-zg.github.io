@@ -58,7 +58,7 @@ import { deckOf, keyOf, playable, scaleOf, STRIP } from "../../input/domain/cont
 import { Combos, ENERGY, inputOf, MOVES } from "../../moves/domain/combos.ts";
 import { followGround, keptInLock, STRANDED } from "../../moves/domain/ground.ts";
 import { HITSTOP, JUMP, Jumper, pullToward, sideOf, stopFor } from "../../moves/domain/motion.ts";
-import { fadeOf, landed, sprayAngle } from "../domain/effects.ts";
+import { fadeOf, landed, poseOf, sprayAngle } from "../domain/effects.ts";
 import { clipLine, column, fitText, heightOf, pagesOf, zonesOf } from "../domain/layout.ts";
 import { mechanicOf } from "./canvas.bosses.ts";
 import { Colleagues } from "./canvas.colleagues.ts";
@@ -143,6 +143,9 @@ type Hero = {
   guard: boolean;
   running: boolean;
   dashed: Set<object>;
+  jumped: number; // when the hero last left the ground on a jump, game seconds
+  landedAt: number; // when the hero last landed
+  impact: number; // how fast the hero was falling then
 };
 type Shot = {
   kind: "shot" | "pellet" | "rocket" | "flame" | "bomb" | "wave" | "prop";
@@ -516,6 +519,9 @@ class Mission {
       guard: false,
       running: false,
       dashed: new Set<object>(),
+      jumped: -9,
+      landedAt: -9,
+      impact: 0,
     };
   }
 
@@ -2052,6 +2058,7 @@ class Mission {
     }
     hero.vy = -JUMP.speed;
     hero.ground = false;
+    hero.jumped = this.t;
     this.sound.jump();
   }
 
@@ -2119,6 +2126,8 @@ class Mission {
       hero.feet += hero.vy * dt;
       const floor = hero.vy >= 0 ? this.floorUnder(hero.x + 8, before, hero.feet) : undefined;
       if (floor !== undefined) {
+        [hero.landedAt, hero.impact] = [this.t, hero.vy];
+        if (hero.vy > 150) this.dust(hero.x + 8, floor);
         hero.feet = floor;
         hero.vy = 0;
         hero.ground = true;
@@ -3348,6 +3357,23 @@ class Mission {
     else if (banner && this.banners.length > 1 && banner.t > 0.9) this.banners.shift();
   }
 
+  // A puff of dust either side of the feet, on a hard landing.
+  private dust(x: number, feet: number) {
+    for (const side of [-1, 1])
+      for (let i = 0; i < 3; i++)
+        this.parts.push({
+          x: x + side * (4 + i * 2),
+          y: feet - 1 - (i % 2),
+          vx: side * rand(25, 45),
+          vy: -rand(5, 15),
+          life: 0.3,
+          max: 0.3,
+          color: this.map.theme.ground.light,
+          size: i ? 1 : 2,
+          grav: 30,
+        });
+  }
+
   // Specks thrown up from a point; with `away`, sparks flying off the side that was struck.
   private burst(
     x: number,
@@ -3740,10 +3766,26 @@ class Mission {
       ctx.restore();
       return;
     }
-    this.blit(sheet.img, x, y, hero.facing === -1);
+    // Squashed or stretched from the feet up, in whole pixels.
+    const pose = poseOf({
+      sinceJump: t - hero.jumped,
+      sinceLand: t - hero.landedAt,
+      impact: hero.impact,
+    });
+    const [w, h] = [sheet.img.width + pose.dw, sheet.img.height + pose.dh];
+    const px = x - Math.round(pose.dw / 2),
+      py = y - pose.dh;
+    if (hero.facing === 1) ctx.drawImage(sheet.img, px, py, w, h);
+    else {
+      ctx.save();
+      ctx.translate(px + w, py);
+      ctx.scale(-1, 1);
+      ctx.drawImage(sheet.img, 0, 0, w, h);
+      ctx.restore();
+    }
     const s = this.shoulder();
     const sx = s.x + back,
-      sy = s.y;
+      sy = s.y - Math.round(pose.dh * 0.6); // the arm rides the squashed shoulder
     const dx = Math.cos(hero.angle),
       dy = Math.sin(hero.angle);
     ctx.fillStyle = INK.soot;

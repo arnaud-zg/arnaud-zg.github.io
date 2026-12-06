@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { darker, INK } from "../src/arcade/adapters/canvas.sprites.ts";
-import { fadeOf, landed, sprayAngle } from "../src/arcade/domain/effects.ts";
+import { fadeOf, landed, poseOf, sprayAngle } from "../src/arcade/domain/effects.ts";
 
 test("a fresh speck keeps its colour and size, an old one steps down and shrinks", () => {
   assert.deepEqual(fadeOf({ life: 1, max: 1, now: 0 }), { steps: 0, shrink: false, shown: true });
@@ -41,4 +41,15 @@ test("a spark bounces lower off the floor, then lies still", () => {
   });
   const flying = { y: 50, vx: 10, vy: 60 };
   assert.equal(landed({ speck: flying, floor: 100 }), flying);
+});
+
+test("the hero stretches as it leaves the ground and squashes harder the harder it lands", () => {
+  const far = { sinceJump: 9, sinceLand: 9, impact: 0 };
+  assert.deepEqual(poseOf(far), { dw: 0, dh: 0 });
+  assert.deepEqual(poseOf({ ...far, sinceJump: 0.02 }), { dw: -2, dh: 2 });
+  const soft = poseOf({ ...far, sinceLand: 0, impact: 60 });
+  const hard = poseOf({ ...far, sinceLand: 0, impact: 300 });
+  assert.ok(hard.dh < soft.dh && soft.dh < 0);
+  assert.deepEqual(hard, { dw: 3, dh: -3 });
+  assert.deepEqual(poseOf({ ...far, sinceLand: 0.115, impact: 300 }), { dw: 0, dh: 0 });
 });
