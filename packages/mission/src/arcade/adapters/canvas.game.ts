@@ -63,6 +63,8 @@ import {
   HITS,
   hitsAfter,
   nextBlow,
+  parries,
+  PARRY,
   popOf,
   RUSH,
   rushes,
@@ -966,6 +968,7 @@ class Mission {
     if (key === "pause") return this.pause(true);
     if (this.special(key)) return;
     if (key === "guard" && this.carried) return this.useCarried();
+    if (key === "guard") this.guardedAt = this.t;
     this.tap(key);
     if (key === "fire") return this.fire(false);
     if (key === "jump") return this.jump();
@@ -2269,6 +2272,52 @@ class Mission {
     this.shake = Math.max(this.shake, 2);
   }
 
+  // A parry: the shot goes back where it came from, faster; foes near stagger; energy for the nerve.
+  private guardedAt = -9;
+  private parry(h: Hostile) {
+    const { hero } = this;
+    this.shots.push({
+      kind: "shot",
+      x: h.x,
+      y: h.y,
+      vx: hero.facing * PARRY.speed,
+      vy: 0,
+      dmg: PARRY.damage,
+      life: 1.2,
+      hits: new Set(),
+      bounces: 0,
+    });
+    for (const f of this.foes)
+      if (f.state !== "fall" && Math.abs(f.x + f.w / 2 - (hero.x + 8)) < PARRY.reach)
+        f.dazed = Math.max(f.dazed, PARRY.daze);
+    this.energy = Math.min(ENERGY.max, this.energy + PARRY.energy);
+    this.stop = stopFor(this.stop, HITSTOP.heavy);
+    this.guardedAt = -9; // one parry per press
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      this.parts.push({
+        x: h.x,
+        y: h.y,
+        vx: Math.cos(a) * 90,
+        vy: Math.sin(a) * 90,
+        life: 0.22,
+        max: 0.22,
+        color: INK.white,
+        size: 1,
+        grav: 0,
+      });
+    }
+    this.notes.push({
+      x: hero.x + 8,
+      y: hero.feet - 30,
+      text: this.L.parry,
+      t: 0,
+      color: INK.gold,
+    });
+    this.tracker.observe("block");
+    this.sound.shine();
+  }
+
   // The run attack: the dash's rush, shorter, and every foe it crosses is knocked off its feet.
   private rushUntil = -9;
   private rush() {
@@ -3319,7 +3368,14 @@ class Mission {
       }
       if (hero.dead <= 0 && overlap(hb, { x: h.x - 1.5, y: h.y - 1.5, w: 3, h: 3 })) {
         const front = Math.sign(h.vx) === -hero.facing;
-        if (hero.guard && front && h.kind !== "shell" && h.kind !== "bomb") {
+        if (
+          hero.guard &&
+          front &&
+          h.kind !== "bomb" &&
+          parries({ pressed: this.guardedAt, now: this.t })
+        )
+          this.parry(h);
+        else if (hero.guard && front && h.kind !== "shell" && h.kind !== "bomb") {
           this.burst(h.x, h.y, 5, [INK.white, "#a8e4ff"], 60); // blocked
           this.tracker.observe("block");
           this.sound.hit();

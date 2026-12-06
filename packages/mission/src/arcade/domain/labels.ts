@@ -146,6 +146,7 @@ export const missionLabels = {
   revert: "GIT REVERT",
   reverted: "REVERTED",
   hits: "HITS", // the counter of blows landed close together
+  parry: "PARRY", // a shot sent back by a guard timed just right
   // Technical debt, carried from map to map; a continue is a hotfix shipped in a hurry.
   debt: "DEBT",
   hotfix: "HOTFIX IN PROD: DEBT +1",
