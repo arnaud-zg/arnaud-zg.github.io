@@ -53,3 +53,13 @@ export const poseOf = ({
   if (sinceJump >= 0 && sinceJump < STRETCH.takeoff) return { dw: -2, dh: 2 };
   return { dw: 0, dh: 0 };
 };
+
+// A fast move leaves copies of the hero behind, a shade darker the older they are: whole
+// silhouettes, never see-through. The oldest draws every other row, to thin it out.
+export const GHOST = { every: 0.03, keep: 0.12, shades: 3 } as const;
+export type Ghost = { readonly shade: number; readonly thin: boolean };
+export const ghostOf = (age: number): Ghost | undefined => {
+  if (age < 0 || age >= GHOST.keep) return undefined;
+  const shade = Math.min(GHOST.shades - 1, Math.floor((age / GHOST.keep) * GHOST.shades));
+  return { shade, thin: shade === GHOST.shades - 1 };
+};

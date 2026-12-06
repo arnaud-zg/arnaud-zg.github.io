@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { darker, INK } from "../src/arcade/adapters/canvas.sprites.ts";
-import { fadeOf, landed, poseOf, sprayAngle } from "../src/arcade/domain/effects.ts";
+import { fadeOf, ghostOf, landed, poseOf, sprayAngle } from "../src/arcade/domain/effects.ts";
 
 test("a fresh speck keeps its colour and size, an old one steps down and shrinks", () => {
   assert.deepEqual(fadeOf({ life: 1, max: 1, now: 0 }), { steps: 0, shrink: false, shown: true });
@@ -52,4 +52,11 @@ test("the hero stretches as it leaves the ground and squashes harder the harder 
   assert.ok(hard.dh < soft.dh && soft.dh < 0);
   assert.deepEqual(hard, { dw: 3, dh: -3 });
   assert.deepEqual(poseOf({ ...far, sinceLand: 0.115, impact: 300 }), { dw: 0, dh: 0 });
+});
+
+test("an afterimage darkens as it ages, thins out last, then is gone", () => {
+  assert.deepEqual(ghostOf(0), { shade: 0, thin: false });
+  assert.deepEqual(ghostOf(0.05), { shade: 1, thin: false });
+  assert.deepEqual(ghostOf(0.1), { shade: 2, thin: true });
+  assert.equal(ghostOf(0.12), undefined);
 });
