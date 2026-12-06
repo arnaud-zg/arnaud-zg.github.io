@@ -79,6 +79,7 @@ import {
 } from "../../moves/domain/strings.ts";
 import { heatOf } from "../../music/domain/song.ts";
 import { fadeOf, flakesOf, GHOST, ghostOf, landed, poseOf, sprayAngle } from "../domain/effects.ts";
+import { beatOf, FINALE, flameOf, outlineOf, spiralAt } from "../domain/finale.ts";
 import {
   clipLine,
   column,
@@ -301,6 +302,9 @@ const visibleArea = () => {
   return { left: view.offsetLeft, top: view.offsetTop, width: view.width, height: view.height };
 };
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+// The boss's finale starts so that its implosion ends as the boss bursts, 1.5 s into its fall.
+const VORTEX_AT = 1.5 - FINALE.pull - FINALE.feed - FINALE.implode;
+const RING = { time: 0.5, reach: 120 } as const;
 const touch = () => matchMedia("(pointer: coarse)").matches;
 
 let open = false;
@@ -416,6 +420,8 @@ class Mission {
   private shots: Shot[] = [];
   private hostiles: Hostile[] = [];
   private parts: Part[] = [];
+  private rings: (Pt & { t: number })[] = []; // shockwaves, after the boss bursts
+  private outlines = new WeakMap<HTMLCanvasElement, { x: number; y: number }[]>();
   private blow = { index: -1, at: -9 }; // the last blow of the string, and when
   private hits = { count: 0, at: -9 }; // blows landed close together
   // Where the hero was, a moment ago, on a dash or a roll: the afterimages.
@@ -3093,7 +3099,12 @@ class Mission {
   private updateBoss(dt: number) {
     const b = this.boss;
     if (this.phase === "fall") {
-      if (b && this.pt < 1.5 && Math.random() < dt * 10) {
+      // The finale: the boss caves in on itself before it bursts (drawVortex).
+      const since = this.pt - VORTEX_AT;
+      if (b && since >= 0 && since - dt < 0) this.sound.charge();
+      if (b && since > 0 && beatOf(since).beat === "pull")
+        this.shake = Math.max(this.shake, 1 + since * 2);
+      if (b && this.pt < VORTEX_AT && Math.random() < dt * 10) {
         this.boomAt(b.x + rand(4, BOSS.w - 4), this.gy - rand(4, BOSS.h - 4), rand(7, 12), 0.55);
         this.shake = Math.max(this.shake, 3);
         this.sound.boom();
@@ -3276,6 +3287,7 @@ class Mission {
         color: colors.at(i % colors.length) ?? INK.violet,
       });
     this.banners.push({ title: this.map.boss.split, t: 0, dur: 2.6 });
+    this.rings.push({ x: cx, y: cy, t: 0 });
     this.shake = 8;
     this.sound.boom(true);
     this.say(this.map.boss.split);
@@ -3522,6 +3534,8 @@ class Mission {
       }
     }
     for (const b of this.booms) b.t += dt;
+    for (const r of this.rings) r.t += dt;
+    this.rings = this.rings.filter((r) => r.t < RING.time);
     this.booms = this.booms.filter((b) => b.t < b.dur);
     for (const n of this.notes) n.t += dt;
     const live = this.notes.filter((n) => n.t < 0.9);
@@ -3942,6 +3956,8 @@ class Mission {
       art.rect(ctx, p.x, p.y, size, size, darker(p.color, fade.steps));
     }
     for (const b of this.booms) this.drawBoom(b);
+    for (const r of this.rings) this.drawRing(r);
+    if (this.phase === "fall" && this.boss) this.drawVortex(this.boss);
     // A note stays on the stage, whole, even when it pops up near an edge.
     for (const n of this.notes) {
       const text = clipLine({ text: n.text, width: this.W - 8 });
@@ -4020,6 +4036,7 @@ class Mission {
       ctx.restore();
       return;
     }
+    if (this.energy >= Math.max(...MOVES.map((m) => m.cost))) this.drawAura(sheet.img, x, y);
     // Squashed or stretched from the feet up, in whole pixels.
     const pose = poseOf({
       sinceJump: t - hero.jumped,
@@ -4167,6 +4184,79 @@ class Mission {
     for (let x = to; x < from; x += 7)
       art.rect(ctx, x + (Math.floor(this.t * 40) % 7), sw.y - 4 + (x % 3), 2, 1, core);
     art.disc(ctx, from, sw.y, 5, core);
+  }
+
+  // The boss caves in: debris winds into a dark core ringed in light, which shrinks to a burning
+  // point, flashes white, and bursts (split). Whole pixels in the palette, as everything else.
+  private drawVortex(b: Boss) {
+    const since = this.pt - VORTEX_AT;
+    if (since < 0) return;
+    const { ctx } = this;
+    const { beat, k } = beatOf(since);
+    const cx = b.x + BOSS.w / 2,
+      cy = this.gy - BOSS.h / 2;
+    const colors = this.map.theme.debris;
+    if (beat === "pull") {
+      for (let i = 0; i < 28; i++) {
+        const p = spiralAt({ i, n: 28, k, r: 60 });
+        art.rect(
+          ctx,
+          cx + p.x,
+          cy + p.y,
+          i % 3 ? 1 : 2,
+          1,
+          colors.at(i % colors.length) ?? INK.gold,
+        );
+      }
+      const core = 3 + k * 7;
+      art.disc(ctx, cx, cy, core + 2, Math.floor(this.t * 20) % 2 ? INK.violetLight : INK.violet);
+      art.disc(ctx, cx, cy, core, INK.soot);
+      return;
+    }
+    if (beat === "feed") {
+      const core = 10 * (1 - k) + 1;
+      art.disc(ctx, cx, cy, core + 2, k < 0.5 ? INK.gold : INK.goldLight);
+      art.disc(ctx, cx, cy, core, k < 0.6 ? INK.soot : INK.white);
+      return;
+    }
+    if (beat === "implode") art.disc(ctx, cx, cy, 40, INK.white);
+  }
+
+  // A shockwave: a ring of pixels racing out, stepping down the palette as it goes.
+  private drawRing(r: Pt & { t: number }) {
+    const k = r.t / RING.time;
+    const radius = 6 + k * RING.reach;
+    const color = darker(INK.goldLight, Math.floor(k * 3));
+    const steps = Math.ceil(radius * 2.5);
+    for (let i = 0; i < steps; i++) {
+      const a = (i / steps) * Math.PI * 2;
+      art.rect(this.ctx, r.x + Math.cos(a) * radius, r.y + Math.sin(a) * radius * 0.6, 1, 1, color);
+    }
+  }
+
+  // The outline of a sprite, worked out once from its pixels.
+  private outline(img: HTMLCanvasElement) {
+    const kept = this.outlines.get(img);
+    if (kept) return kept;
+    const data = img.getContext("2d")?.getImageData(0, 0, img.width, img.height).data;
+    const filled = Array.from({ length: img.height }, (_, y) =>
+      Array.from({ length: img.width }, (_, x) => (data?.[(y * img.width + x) * 4 + 3] ?? 0) > 0),
+    );
+    const edge = outlineOf(filled);
+    this.outlines.set(img, edge);
+    return edge;
+  }
+
+  // Energy enough for every special: the hero burns, a flame licking up their own outline.
+  private drawAura(img: HTMLCanvasElement, x: number, y: number) {
+    const { hero, t } = this;
+    this.outline(img).forEach((p, i) => {
+      const flame = flameOf({ i, t });
+      if (!flame.lit) return;
+      const px = hero.facing === 1 ? x + p.x : x + img.width - 1 - p.x;
+      const color = flame.hot ? INK.goldLight : i % 3 ? INK.gold : INK.ember;
+      art.rect(this.ctx, px, y + p.y - flame.lick, 1, 1, color);
+    });
   }
 
   private drawBoom(b: Boom) {
