@@ -3,7 +3,8 @@
 // Returns rectangles in percent of the box, in the input order.
 
 export type Rect = { x: number; y: number; w: number; h: number };
-// What a Treemap shows. `downloads` and `monthlyReleases` cover one month, named in `month`.
+// What a Treemap shows. `downloads` and `monthlyReleases` cover one month, named in `month` and
+// in their labels, so a month is never read as the last 30 days.
 export type Tool = {
   name: string;
   line: string;
@@ -23,9 +24,9 @@ export type Tile = {
 };
 export type Group = { name: string; emoji: string; rect: Rect; tiles: Tile[] };
 export type ToolLabels = {
-  monthlyReleases: string;
+  monthlyReleases: (month: string) => string;
   plugins: string;
-  monthlyDownloads: string;
+  monthlyDownloads: (month: string) => string;
   viewOnNpm: string;
   showDetails: (name: string) => string;
 };
