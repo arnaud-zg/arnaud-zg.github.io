@@ -45,3 +45,16 @@ export const popOf = ({ juggles, melee }: { juggles: number; melee: boolean }) =
   juggles >= JUGGLE.most
     ? 0
     : Math.round((melee ? JUGGLE.blow : JUGGLE.shot) * JUGGLE.fade ** juggles);
+
+// Guard pressed just before a shot lands, from the front: a parry, as in the monster fighters.
+// The shot flies back, foes near stagger, and the hero earns energy for the risk.
+export const PARRY = {
+  window: 0.15,
+  energy: 15,
+  daze: 0.6,
+  reach: 70,
+  speed: 260,
+  damage: 4,
+} as const;
+export const parries = ({ pressed, now }: { pressed: number; now: number }) =>
+  now - pressed >= 0 && now - pressed <= PARRY.window;

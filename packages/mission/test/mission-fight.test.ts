@@ -6,6 +6,7 @@ import {
   BLOWS,
   hitsAfter,
   nextBlow,
+  parries,
   popOf,
   rushes,
   STRING,
@@ -47,4 +48,10 @@ test("a juggled foe pops up less each time, a blow more than a bullet, and the j
   assert.ok(pops.slice(0, 5).every((p, i) => i === 0 || p < (pops[i - 1] ?? 0)));
   assert.equal(pops[5], 0);
   assert.ok(popOf({ juggles: 0, melee: true }) > popOf({ juggles: 0, melee: false }));
+});
+
+test("a guard pressed just before the shot parries; too early or after it only blocks", () => {
+  assert.equal(parries({ pressed: 1, now: 1.1 }), true);
+  assert.equal(parries({ pressed: 1, now: 1.3 }), false);
+  assert.equal(parries({ pressed: 1.2, now: 1.1 }), false);
 });
