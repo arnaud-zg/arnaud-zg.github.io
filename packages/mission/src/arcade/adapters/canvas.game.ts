@@ -58,7 +58,7 @@ import { deckOf, keyOf, playable, scaleOf, STRIP } from "../../input/domain/cont
 import { Combos, ENERGY, inputOf, MOVES } from "../../moves/domain/combos.ts";
 import { followGround, keptInLock, STRANDED } from "../../moves/domain/ground.ts";
 import { HITSTOP, JUMP, Jumper, pullToward, sideOf, stopFor } from "../../moves/domain/motion.ts";
-import { blowAt, HITS, hitsAfter, nextBlow } from "../../moves/domain/strings.ts";
+import { blowAt, HITS, hitsAfter, nextBlow, RUSH, rushes } from "../../moves/domain/strings.ts";
 import { fadeOf, flakesOf, GHOST, ghostOf, landed, poseOf, sprayAngle } from "../domain/effects.ts";
 import { clipLine, column, fitText, heightOf, pagesOf, zonesOf } from "../domain/layout.ts";
 import { mechanicOf } from "./canvas.bosses.ts";
@@ -2181,6 +2181,7 @@ class Mission {
     const { hero } = this;
     if (hero.dead > 0 || hero.cooldown > 0 || this.t < this.busyUntil) return;
     if (this.grabOrThrow()) return;
+    if (rushes({ running: hero.running, ground: hero.ground, held })) return this.rush();
     const reach: Box = {
       x: hero.facing === 1 ? hero.x + 10 : hero.x - 8,
       y: hero.feet - 18,
@@ -2256,6 +2257,20 @@ class Mission {
     this.launch(f, blow.lift);
     this.stop = stopFor(this.stop, HITSTOP.heavy);
     this.shake = Math.max(this.shake, 2);
+  }
+
+  // The run attack: the dash's rush, shorter, and every foe it crosses is knocked off its feet.
+  private rushUntil = -9;
+  private rush() {
+    const { hero } = this;
+    hero.running = false;
+    hero.dash = RUSH.time;
+    hero.dashed = new Set();
+    hero.cooldown = RUSH.recover;
+    hero.slash = RUSH.time;
+    hero.reach = 9;
+    this.rushUntil = this.t + RUSH.time;
+    this.sound.slash();
   }
 
   private launch(f: Foe, speed: number) {
@@ -2431,6 +2446,7 @@ class Mission {
       if (!hero.dashed.has(f) && f.state !== "fall" && overlap(path, f)) {
         hero.dashed.add(f);
         this.hurtFoe(f, 4, true);
+        if (this.t < this.rushUntil && f.hp > 0 && f.kind !== "drone") this.launch(f, RUSH.lift);
       }
     this.parts.push({
       x: hero.x + 8 - hero.facing * 8,

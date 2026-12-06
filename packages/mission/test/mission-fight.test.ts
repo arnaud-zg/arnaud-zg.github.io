@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { blowAt, BLOWS, hitsAfter, nextBlow, STRING } from "../src/moves/domain/strings.ts";
+import { blowAt, BLOWS, hitsAfter, nextBlow, rushes, STRING } from "../src/moves/domain/strings.ts";
 
 test("fire close up strings jab, jab, launcher, then starts over", () => {
   let last = -1;
@@ -25,4 +25,11 @@ test("the launcher hits harder and pushes further than a jab", () => {
 test("blows close together count up, a gap resets the counter", () => {
   assert.equal(hitsAfter({ hits: 4, since: 0.3 }), 5);
   assert.equal(hitsAfter({ hits: 4, since: 2 }), 1);
+});
+
+test("only a fresh press while running on the ground becomes a run attack", () => {
+  assert.equal(rushes({ running: true, ground: true, held: false }), true);
+  assert.equal(rushes({ running: true, ground: true, held: true }), false);
+  assert.equal(rushes({ running: true, ground: false, held: false }), false);
+  assert.equal(rushes({ running: false, ground: true, held: false }), false);
 });
