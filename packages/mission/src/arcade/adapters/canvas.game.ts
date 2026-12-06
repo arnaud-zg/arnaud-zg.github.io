@@ -58,7 +58,7 @@ import { deckOf, keyOf, playable, scaleOf, STRIP } from "../../input/domain/cont
 import { Combos, ENERGY, inputOf, MOVES } from "../../moves/domain/combos.ts";
 import { followGround, keptInLock, STRANDED } from "../../moves/domain/ground.ts";
 import { HITSTOP, JUMP, Jumper, pullToward, sideOf, stopFor } from "../../moves/domain/motion.ts";
-import { fadeOf, landed, poseOf, sprayAngle } from "../domain/effects.ts";
+import { fadeOf, GHOST, ghostOf, landed, poseOf, sprayAngle } from "../domain/effects.ts";
 import { clipLine, column, fitText, heightOf, pagesOf, zonesOf } from "../domain/layout.ts";
 import { mechanicOf } from "./canvas.bosses.ts";
 import { Colleagues } from "./canvas.colleagues.ts";
@@ -382,6 +382,9 @@ class Mission {
   private shots: Shot[] = [];
   private hostiles: Hostile[] = [];
   private parts: Part[] = [];
+  // Where the hero was, a moment ago, on a dash or a roll: the afterimages.
+  private trail: { x: number; y: number; at: number; flip: boolean; img: HTMLCanvasElement }[] = [];
+  private tints = new WeakMap<HTMLCanvasElement, Map<string, HTMLCanvasElement>>(); // silhouettes
   private booms: Boom[] = [];
   private notes: Note[] = [];
   private banners: Banner[] = [];
@@ -2112,6 +2115,7 @@ class Mission {
         });
     }
     if (hero.dash > 0) this.dashing(dt);
+    this.leaveTrail();
     hero.x = Math.max(this.camX + 2, Math.min(this.camX + this.W - 16, hero.x));
     // The turret and the boss are solid: no walking through them.
     if (this.turret && hero.x > this.turret.x - 14 && hero.x < this.turret.x + 30)
@@ -3357,6 +3361,64 @@ class Mission {
     else if (banner && this.banners.length > 1 && banner.t > 0.9) this.banners.shift();
   }
 
+  // A dash or a roll drops a copy of the hero every few frames; old copies fall away.
+  private leaveTrail() {
+    const { hero, t } = this;
+    this.trail = this.trail.filter((g) => t - g.at < GHOST.keep);
+    const fast = hero.dash > 0 || hero.roll > 0;
+    const last = this.trail.at(-1);
+    if (!fast || (last && t - last.at < GHOST.every)) return;
+    const sheet = hero.crouch ? this.sp.crouch : this.sp.hero.at(3);
+    if (!sheet) return;
+    this.trail.push({
+      x: Math.round(hero.x),
+      y: Math.round(hero.feet - sheet.h + 2),
+      at: t,
+      flip: hero.facing === -1,
+      img: sheet.flash,
+    });
+  }
+
+  // A sprite filled with one colour, made once per sprite and colour.
+  private tinted(img: HTMLCanvasElement, color: string) {
+    const byColor = this.tints.get(img) ?? new Map<string, HTMLCanvasElement>();
+    this.tints.set(img, byColor);
+    const kept = byColor.get(color);
+    if (kept) return kept;
+    const c = document.createElement("canvas");
+    [c.width, c.height] = [img.width, img.height];
+    const g = c.getContext("2d");
+    if (!g) return img;
+    g.drawImage(img, 0, 0);
+    g.globalCompositeOperation = "source-in";
+    g.fillStyle = color;
+    g.fillRect(0, 0, c.width, c.height);
+    byColor.set(color, c);
+    return c;
+  }
+
+  private drawTrail() {
+    const { ctx, t } = this;
+    const shades = [INK.violetLight, INK.violet, INK.mortar];
+    for (const g of this.trail) {
+      const ghost = ghostOf(t - g.at);
+      if (!ghost) continue;
+      const img = this.tinted(g.img, shades.at(ghost.shade) ?? INK.mortar);
+      if (!ghost.thin) {
+        this.blit(img, g.x, g.y, g.flip);
+        continue;
+      }
+      for (let row = 0; row < img.height; row += 2) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(g.x, g.y + row, img.width, 1);
+        ctx.clip();
+        this.blit(img, g.x, g.y, g.flip);
+        ctx.restore();
+      }
+    }
+  }
+
   // A puff of dust either side of the feet, on a hard landing.
   private dust(x: number, feet: number) {
     for (const side of [-1, 1])
@@ -3746,6 +3808,7 @@ class Mission {
 
   private drawHero() {
     const { ctx, hero, t } = this;
+    this.drawTrail();
     if (hero.inv > 0 && Math.floor(t * 16) % 2 === 0 && hero.dead <= 0) return;
     const sheet = hero.crouch
       ? this.sp.crouch
