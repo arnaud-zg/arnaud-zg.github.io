@@ -152,6 +152,35 @@ export const pagesOf = ({ heights, room }: { heights: readonly number[]; room: n
   return pages;
 };
 
+// The end screen keeps to one page. Each row has a rank, 0 for what must stay; while the rows
+// do not fit, the least needed go, the lowest of them first. What is left keeps its order.
+export const keepRows = ({
+  heights,
+  ranks,
+  room,
+}: {
+  heights: readonly number[];
+  ranks: readonly number[];
+  room: number;
+}) => {
+  const kept = new Set(heights.map((_, i) => i));
+  let used = heights.reduce((sum, h) => sum + h, 0);
+  const droppable = heights
+    .map((_, i) => i)
+    .filter((i) => (ranks.at(i) ?? 0) > 0)
+    .sort((a, b) => (ranks.at(b) ?? 0) - (ranks.at(a) ?? 0) || b - a);
+  for (const i of droppable) {
+    if (used <= room) break;
+    kept.delete(i);
+    used -= heights.at(i) ?? 0;
+  }
+  return [...kept];
+};
+
+// Facts sit two to a row when the box is wide enough for two keys and their values.
+export const STAT_COLUMN = 104; // stage pixels a key and its value need
+export const columnsFor = (inner: number) => (inner >= STAT_COLUMN * 2 + 8 ? 2 : 1);
+
 // The boss's bar beside the HUD when it fits, else under it; banners always below the bar.
 export type Zones = {
   readonly bar: {
