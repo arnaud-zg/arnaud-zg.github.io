@@ -39,7 +39,14 @@ import { resultOf } from "../../challenge/domain/exercise.ts";
 import { Ledger } from "../../challenge/domain/ledger.ts";
 import { faster, shotOf, skipTests, stageOf } from "../../challenge/domain/loop.ts";
 import { falls, healthAfter } from "../../combat/domain/bosses.ts";
-import { bonusOf, chainAfter, multiplierOf, rankOf, reviewOf } from "../../combat/domain/score.ts";
+import {
+  bonusOf,
+  CHAIN,
+  chainAfter,
+  multiplierOf,
+  rankOf,
+  reviewOf,
+} from "../../combat/domain/score.ts";
 import { weaponOf, WEAPONS } from "../../combat/domain/weapons.ts";
 import {
   afterDeath,
@@ -70,6 +77,7 @@ import {
   rushes,
   waiting,
 } from "../../moves/domain/strings.ts";
+import { heatOf } from "../../music/domain/song.ts";
 import { fadeOf, flakesOf, GHOST, ghostOf, landed, poseOf, sprayAngle } from "../domain/effects.ts";
 import { clipLine, column, fitText, heightOf, pagesOf, zonesOf } from "../domain/layout.ts";
 import { mechanicOf } from "./canvas.bosses.ts";
@@ -1302,6 +1310,10 @@ class Mission {
     this.pt += dt;
     this.shake = Math.max(0, this.shake - dt * 18);
     this.nope = Math.max(0, this.nope - dt);
+    // The music grows with the fight: foes in sight, a streak going, the boss.
+    const inSight = this.foes.filter((f) => f.x > this.camX - 8 && f.x < this.camX + this.W).length;
+    const streak = this.t - this.lastKill <= CHAIN ? this.chain : 0;
+    this.sound.heat(heatOf({ boss: Boolean(this.boss), foes: inSight, chain: streak }));
     switch (this.phase) {
       case "boot":
         return this.updateBoot(dt);

@@ -34,7 +34,19 @@ export const shipIt: MissionMap = {
     menu: "#1b1410",
     weather: { kind: "sand", colors: ["#b89a5a", "#f6dea4"] },
   },
-  music: { riff: [45, 0, 45, 48, 45, 0, 50, 0, 45, 0, 45, 52, 43, 0, 52, 50], step: 0.2 },
+  // Over C, G, Am, F, punchy and syncopated, in the heat: the bass groove, the verse, then the chorus.
+  music: {
+    step: 0.2,
+    groove: [1, 1, 0, 1, 0, 5, 1, 8],
+    verse: [
+      72, 72, 0, 76, 0, 79, 0, 72, 71, 71, 0, 74, 0, 79, 0, 71, 69, 72, 0, 76, 0, 81, 0, 79, 77, 0,
+      76, 0, 74, 0, 72, 74,
+    ],
+    chorus: [
+      76, 0, 79, 0, 84, 0, 79, 0, 83, 0, 79, 0, 74, 0, 79, 0, 81, 0, 84, 0, 88, 0, 84, 0, 84, 0, 81,
+      0, 77, 0, 79, 0,
+    ],
+  },
   platforms: [
     { x: 380, h: 18, w: 40 },
     { x: 470, h: 34, w: 34 },

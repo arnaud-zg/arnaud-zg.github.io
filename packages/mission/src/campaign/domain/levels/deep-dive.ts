@@ -33,7 +33,19 @@ export const deepDive: MissionMap = {
     menu: "#060a18",
     weather: { kind: "rain", colors: ["#3a4a6e", "#8fa4c8"] },
   },
-  music: { riff: [40, 0, 40, 43, 47, 0, 45, 43, 40, 0, 40, 38, 40, 0, 43, 47], step: 0.21 },
+  // Over C, G, Am, F, slow and wistful, under the moon: the bass groove, the verse, then the chorus.
+  music: {
+    step: 0.21,
+    groove: [1, 0, 0, 0, 5, 0, 0, 0],
+    verse: [
+      76, 0, 0, 0, 79, 0, 0, 76, 74, 0, 0, 0, 71, 0, 0, 0, 72, 0, 0, 0, 76, 0, 0, 79, 77, 0, 76, 0,
+      72, 0, 0, 0,
+    ],
+    chorus: [
+      84, 0, 83, 0, 79, 0, 76, 0, 79, 0, 0, 0, 74, 0, 0, 0, 76, 0, 79, 0, 81, 0, 84, 0, 81, 0, 79,
+      0, 77, 0, 76, 0,
+    ],
+  },
   platforms: [
     { x: 300, h: 20, w: 70 },
     { x: 640, h: 18, w: 90 },

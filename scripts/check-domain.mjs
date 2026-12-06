@@ -19,7 +19,7 @@ const MISSION = {
   input: [],
   moves: ["input"],
   music: [],
-  campaign: ["combat", "challenge"],
+  campaign: ["combat", "challenge", "music"],
   arcade: ["combat", "challenge", "director", "input", "moves", "campaign", "music"],
 };
 
