@@ -68,6 +68,7 @@ import {
   popOf,
   RUSH,
   rushes,
+  waiting,
 } from "../../moves/domain/strings.ts";
 import { fadeOf, flakesOf, GHOST, ghostOf, landed, poseOf, sprayAngle } from "../domain/effects.ts";
 import { clipLine, column, fitText, heightOf, pagesOf, zonesOf } from "../domain/layout.ts";
@@ -2165,7 +2166,8 @@ class Mission {
         : hero.facing === 1
           ? 0
           : Math.PI;
-    if (held.has("fire")) this.fire(true);
+    if (hero.cooldown <= 0 && waiting({ pressed: this.firedEarly, now: this.t })) this.fire(false);
+    else if (held.has("fire")) this.fire(true);
   }
 
   private shoulder(): Pt {
@@ -2192,7 +2194,12 @@ class Mission {
   // A press fires once; holding fires on: the pistol slowly, the pickups at their own pace.
   private fire(held: boolean) {
     const { hero } = this;
-    if (hero.dead > 0 || hero.cooldown > 0 || this.t < this.busyUntil) return;
+    if (hero.dead > 0) return;
+    if (hero.cooldown > 0 || this.t < this.busyUntil) {
+      if (!held) this.firedEarly = this.t; // a fresh press waits for the hero to be ready
+      return;
+    }
+    this.firedEarly = -9;
     if (this.grabOrThrow()) return;
     if (rushes({ running: hero.running, ground: hero.ground, held })) return this.rush();
     const reach: Box = {
@@ -2254,6 +2261,8 @@ class Mission {
       this.sound.empty();
     }
   }
+
+  private firedEarly = -9; // a press made before the hero was ready, kept for BUFFER.window
 
   // A blow of the string: jab, jab, launcher.
   private strike(f: Foe) {

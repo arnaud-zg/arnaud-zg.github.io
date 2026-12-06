@@ -10,6 +10,7 @@ import {
   popOf,
   rushes,
   STRING,
+  waiting,
 } from "../src/moves/domain/strings.ts";
 
 test("fire close up strings jab, jab, launcher, then starts over", () => {
@@ -54,4 +55,9 @@ test("a guard pressed just before the shot parries; too early or after it only b
   assert.equal(parries({ pressed: 1, now: 1.1 }), true);
   assert.equal(parries({ pressed: 1, now: 1.3 }), false);
   assert.equal(parries({ pressed: 1.2, now: 1.1 }), false);
+});
+
+test("a press made just before the hero is ready waits; an old one is dropped", () => {
+  assert.equal(waiting({ pressed: 1, now: 1.1 }), true);
+  assert.equal(waiting({ pressed: 1, now: 1.2 }), false);
 });

@@ -58,3 +58,9 @@ export const PARRY = {
 } as const;
 export const parries = ({ pressed, now }: { pressed: number; now: number }) =>
   now - pressed >= 0 && now - pressed <= PARRY.window;
+
+// A press made a moment before the hero is ready waits for it instead of being lost, so a
+// string of blows flows at the pace the player taps.
+export const BUFFER = { window: 0.15 } as const;
+export const waiting = ({ pressed, now }: { pressed: number; now: number }) =>
+  now - pressed >= 0 && now - pressed <= BUFFER.window;
