@@ -1,0 +1,25 @@
+# Runs `pnpm verify`, then builds the whole site, on every pull request: the same commands as on
+# your machine, so main only gets what passed. Required before merge by the branch rule on main.
+name: Check
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+# A new push to the same pull request replaces the run still going.
+concurrency:
+  group: check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Verify and build
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: arnaud-zg/js-packages/.github/actions/setup-node-project@16db33483a0c5e60c2ac770f6f97842d5be1949c # shiplane@0.6.0-rc.6
+      - run: pnpm verify
+      # Builds from the saved data, so it needs no secret; without POSTHOG_KEY it has no analytics.
+      - run: pnpm build
