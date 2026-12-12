@@ -1,16 +1,17 @@
-# Runs `pnpm verify`, then builds the whole site, on every pull request: the same commands as on
-# your machine, so main only gets what passed. Required before merge by the branch rule on main.
+# Runs `pnpm verify`, then builds the whole site: the same commands as on your machine. Manual only,
+# to save CI minutes: Run workflow on GitHub, or `gh workflow run check.yml --ref <branch>`. The
+# branch rule on main requires it, so a pull request merges only once it ran green on its last commit.
 name: Check
 
 on:
-  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
-# A new push to the same pull request replaces the run still going.
+# A new run on the same branch replaces the one still going.
 concurrency:
-  group: check-${{ github.event.pull_request.number }}
+  group: check-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
