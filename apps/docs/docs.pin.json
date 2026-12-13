@@ -1,7 +1,7 @@
 {
   "arnaud-zg/js-packages": {
-    "ref": "main",
-    "commit": "4ef8710bf1e691a2b5d3cec0a718a6a65364e369"
+    "ref": "agent-context-budget@0.1.3",
+    "commit": "025eecdac2eb82fdd1c6cc86a0410f161e121028"
   },
   "arnaud-zg/migration-preflight": {
     "ref": "migration-preflight@0.4.0",
