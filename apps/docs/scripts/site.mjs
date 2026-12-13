@@ -99,14 +99,14 @@ const assemble = async (kind, { line, repos }) => {
   fs.rmSync(content, { recursive: true, force: true });
   fs.mkdirSync(content, { recursive: true });
   const sidebar = [];
-  for (const { repo, only, source = "github" } of repos) {
+  for (const { repo, only, source = "github", options } of repos) {
     const pin = pinned[repo] ?? stop(`${repo} is not pinned yet`, `run pnpm docs:pin ${repo}`);
     const root = download(repo, pin);
     const staged = path.join(here, ".cache/import", kind, repo);
     // The repository comes from this config, so its package.json need not name it.
     const { source: open } = await import(`@starlight-importer/${source}`);
     const imported = importDocs({
-      source: open({ root, ref: pin.commit, repo }),
+      source: open({ ...options, root, ref: pin.commit, repo }),
       base,
       ...(only ? { only } : {}),
     });

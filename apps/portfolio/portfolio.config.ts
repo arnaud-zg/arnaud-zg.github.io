@@ -33,9 +33,15 @@ export type Station = {
 const home = process.env.BASE_PATH ?? "/";
 
 // One repository whose docs the site serves. `only` names the docs to publish, each getting a Docs
-// link beside "View on npm"; unset, every doc of the repository is published. `source` reads its
-// layout: `github`, a doc-compass repository, unless set.
-export type DocsRepo = { repo: string; only?: string[]; source?: string };
+// link beside "View on npm"; unset, every doc of the repository is published. `source` reads it:
+// `github` unless set, and `options` go to that source, such as `{ layout: "single" }` for
+// @starlight-importer/github when its detection is not enough.
+export type DocsRepo = {
+  repo: string;
+  only?: string[];
+  source?: string;
+  options?: Record<string, unknown>;
+};
 // A kind of docs, served under its own prefix: /packages/<name>/, /apps/<name>/.
 export type DocsKind = { line: string; repos: DocsRepo[] };
 

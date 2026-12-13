@@ -261,11 +261,11 @@ importers:
         version: 7.4.13(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)
     devDependencies:
       '@starlight-importer/github':
-        specifier: 0.1.0-nightly.0
-        version: 0.1.0-nightly.0(starlight-importer@0.1.0-nightly.0)
+        specifier: 0.1.0-nightly.1
+        version: 0.1.0-nightly.1(starlight-importer@0.1.0-nightly.1)
       starlight-importer:
-        specifier: 0.1.0-nightly.0
-        version: 0.1.0-nightly.0
+        specifier: 0.1.0-nightly.1
+        version: 0.1.0-nightly.1
 
   apps/portfolio:
     dependencies:
@@ -1620,11 +1620,11 @@ packages:
     resolution: {integrity: sha512-fCTuZK4QBa+39Oz9l4OGfJfz+GpwCp3AqO7Zch3to99xHPgstVsRFpeQ8LNd2o1Gv8raL2mCFwiaHh7bFSp5DQ==}
     engines: {node: '>=22'}
 
-  '@starlight-importer/github@0.1.0-nightly.0':
-    resolution: {integrity: sha512-myGCFo7Wp9MIM/N90x4r/qew19rDir35V/LEjBO6SVvCyzUehTABWKb95Qd9iNUUDgq1ZUoCYt3w1rKWn9KUMA==}
+  '@starlight-importer/github@0.1.0-nightly.1':
+    resolution: {integrity: sha512-Wr045UXZDEMFtbRz0l0fRx1jQCtfXMJI52mGQ4SeHfkQr3yUZTRJcfYynfJoqvD7qeUviUtRoP3o6WKWzq5fKw==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
-      starlight-importer: 0.1.0-nightly.0
+      starlight-importer: 0.1.0-nightly.1
 
   '@tybys/wasm-util@0.10.5':
     resolution: {integrity: sha512-dOGOPxlaNV+G046mZzN+9C0dAcQZeSKcXiVaM0TYy/LM4ttTmgSBDxYfovcYI8Em3+eAbiAYpvWLOv8+ZVRJKA==}
@@ -3732,8 +3732,8 @@ packages:
   spdx-license-ids@3.0.24:
     resolution: {integrity: sha512-cLS9TtWkIQFyLkJ3/5aFQAOHOSKTlOs/7WDut/XPSdjom1fJhUdkepeJAKXa9Y05+FabHd0sti+Et559vDtkpQ==}
 
-  starlight-importer@0.1.0-nightly.0:
-    resolution: {integrity: sha512-sh8TLFEBB8BKrKgsHhxqYqfRA+Viyir0w9YmJYZ7cFsNDLv6wZPollI9HyRDvc+L0wKI33eslQf9/QoP9Sqq0g==}
+  starlight-importer@0.1.0-nightly.1:
+    resolution: {integrity: sha512-WD7bq8ToK4dQu5GQ3XChEzybMn2jC88vtrQFsfxlXi2tuO0l4PJg+rXluiwz6anHObRJEx6y8QENvasO3XI9xQ==}
     engines: {node: '>=22.12.0'}
     hasBin: true
 
@@ -5466,9 +5466,9 @@ snapshots:
 
   '@simple-libs/stream-utils@2.0.0': {}
 
-  '@starlight-importer/github@0.1.0-nightly.0(starlight-importer@0.1.0-nightly.0)':
+  '@starlight-importer/github@0.1.0-nightly.1(starlight-importer@0.1.0-nightly.1)':
     dependencies:
-      starlight-importer: 0.1.0-nightly.0
+      starlight-importer: 0.1.0-nightly.1
 
   '@tybys/wasm-util@0.10.5':
     dependencies:
@@ -8112,7 +8112,7 @@ snapshots:
 
   spdx-license-ids@3.0.24: {}
 
-  starlight-importer@0.1.0-nightly.0: {}
+  starlight-importer@0.1.0-nightly.1: {}
 
   std-env@4.3.0: {}
 
