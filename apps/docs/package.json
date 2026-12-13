@@ -16,7 +16,7 @@
     "mermaid": "^12.4.1"
   },
   "devDependencies": {
-    "@starlight-importer/github": "0.1.0-nightly.1",
-    "starlight-importer": "0.1.0-nightly.1"
+    "@starlight-importer/github": "0.1.0-nightly.2",
+    "starlight-importer": "0.1.0-nightly.2"
   }
 }
