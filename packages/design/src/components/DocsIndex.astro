@@ -38,7 +38,7 @@ const { items, labels } = Astro.props;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
   gap: 16px;
-  margin: 0;
+  margin: 32px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -101,8 +101,13 @@ const { items, labels } = Astro.props;
   color: var(--ink-lo);
   line-height: 1.6;
 }
+/* The command fits the card: its text takes the room left, the copy button stays beside it. */
 .docs-entry .command {
+  flex-wrap: nowrap;
   margin-top: 4px;
+}
+.docs-entry .command code {
+  flex: 1 1 0;
 }
 .docs-entry-guides {
   display: flex;
