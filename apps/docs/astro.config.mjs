@@ -6,8 +6,8 @@ import { defineConfig } from "astro/config";
 import starlightChangelogs, { makeChangelogsSidebarLinks } from "starlight-changelogs";
 import starlightLinksValidator from "starlight-links-validator";
 import starlightLlmsTxt from "starlight-llms-txt";
-import starlightPageActions from "starlight-page-actions";
 import starlightSidebarTopics from "starlight-sidebar-topics";
+import starlightViewModes from "starlight-view-modes";
 
 import pkg from "../portfolio/package.json" with { type: "json" };
 import config from "../portfolio/portfolio.config.ts";
@@ -44,6 +44,8 @@ const topicPages = Object.fromEntries(topics.map(({ id }) => [id, [`/${id}/**/*`
 const github = config.links.find((l) => l.icon === "github")?.href;
 // The pages of a package's older versions, such as migration-preflight/v0.3/how-to.
 const OLDER_VERSIONS = ["*/v[0-9]*", "*/v[0-9]*/**"];
+// No view modes on the docs home, nor on older versions: readers there only pass through.
+const VIEW_MODES_EXCLUDE = ["index", ...OLDER_VERSIONS];
 
 // Served on the portfolio's origin, inside its build: arnaud-zg.github.io/<prefix>/.
 export default defineConfig({
@@ -68,9 +70,17 @@ export default defineConfig({
           demote: OLDER_VERSIONS,
           exclude: OLDER_VERSIONS,
         }),
-        starlightSidebarTopics(topics, { topics: topicPages, exclude: ["/"] }),
-        // Under each title: copy the page as Markdown, or open it in Claude or ChatGPT.
-        starlightPageActions({ actions: { markdown: true, claude: true, chatgpt: true } }),
+        starlightSidebarTopics(topics, {
+          topics: topicPages,
+          // Zen and presentation modes show no sidebar.
+          exclude: ["/", "/zen-mode/**/*", "/presentation-mode/**/*"],
+        }),
+        // Each package's docs read without the frame (zen) or as slides (presentation); the docs
+        // home and older versions keep the plain page.
+        starlightViewModes({
+          zenModeSettings: { exclude: VIEW_MODES_EXCLUDE },
+          presentationModeSettings: { exclude: VIEW_MODES_EXCLUDE, splitHeadingLevel: 2 },
+        }),
         starlightChangelogs(),
         design({
           site: {
