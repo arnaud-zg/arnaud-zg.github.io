@@ -1,17 +1,17 @@
-// Who this sub-site is, and its pages. Everything visual comes from @arnaud-zg/design.
+// Who this docs site is, and its pages. Everything visual comes from @arnaud-zg/design.
 export const repo = "https://github.com/arnaud-zg/arnaud-zg.github.io";
 
 // Keep `sites` in step with the portfolio's portfolio.config.ts.
 export const info = {
-  id: "sub-site",
+  id: "docs",
   brand: "arnaud-zg",
   sites: [
     { id: "home", label: "arnaud-zg", path: "/", line: "Portfolio", live: true },
     {
-      id: "sub-site",
-      label: "sub-site",
-      path: "/sub-site/",
-      line: "An example sub-site",
+      id: "docs",
+      label: "docs",
+      path: "/docs/",
+      line: "An example docs site",
       live: false,
     },
   ],

@@ -6,7 +6,7 @@ export default defineConfig({
   preset: "recommended",
   styles: {
     source: "packages/design/src",
-    sites: ["apps/portfolio/src", "apps/docs/src", "templates/sub-site/src"],
+    sites: ["apps/portfolio/src", "apps/docs/src", "templates/docs/src"],
     // Document-wide states: the theme, a view transition, Starlight's page.
     globalStates: [
       "html",

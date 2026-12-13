@@ -13,7 +13,7 @@ Page            | Gzipped |  Budget | Change
 ----------------|---------|---------|--------
 portfolio:/     | 12.4 KB | 12.4 KB | +0.6 %
 portfolio:/cv/  |  9.1 KB |  8.9 KB | +2.3 %
-sub-site:/      |  6.0 KB |       - |    new
+docs:/          |  6.0 KB |       - |    new
 ----------------|---------|---------|--------
 ✗ CSS budget: 1 of 3 pages over, 1 new: record it with --update
 ERROR: portfolio:/cv/ ships 9.1 KB of CSS, 0.2 KB over its budget of 8.9 KB (8.8 KB + 1 %): cut it, or record it with `css-guard budget --update`

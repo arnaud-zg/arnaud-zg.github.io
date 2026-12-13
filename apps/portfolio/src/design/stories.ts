@@ -20,7 +20,7 @@ export const frames = [
     id: "hero-banner",
     level: "Organisms",
     name: "Hero, banner",
-    use: "A short photo, for the portfolio's own inner pages. Sub-sites have no hero.",
+    use: "A short photo, for the portfolio's own inner pages. Docs sites have no hero.",
     height: 380,
     code: '<Hero site={site} title="js-packages" tagline="…" />',
   },

@@ -11,7 +11,7 @@
   "access": "restricted",
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
-  "ignore": ["docs-site", "sub-site-template"],
+  "ignore": ["docs-site", "docs-template"],
   "privatePackages": {
     "version": true,
     "tag": false

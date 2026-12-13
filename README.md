@@ -57,14 +57,14 @@ as `type(scope): subject`. Switching branch pulls it.
 | `packages/analytics` | consent, tracking plan, providers     |
 | `packages/profile`   | career, tools, contributions, writing |
 | `apps/docs`          | docs of other repos, built into it    |
-| `templates/sub-site` | an example sub-site, to copy          |
+| `templates/docs`     | an example docs site, to copy         |
 
 ## Shared design
 
 [`packages/design`](./packages/design) holds what every site here shares; this portfolio is its
 first user. [`apps/docs`](./apps/docs) builds the docs of other repositories with it, and
-[`templates/sub-site`](./templates/sub-site) is an example sub-site to copy. `pnpm preview:sites`
-runs them all together.
+[`templates/docs`](./templates/docs) is an example docs site to copy. `pnpm preview:sites` runs them
+all together.
 
 ## Analytics
 

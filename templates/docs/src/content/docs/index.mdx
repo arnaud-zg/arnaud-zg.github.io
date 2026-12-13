@@ -1,0 +1,21 @@
+---
+title: Example
+description: "An example docs site: pages written by hand, dressed by the shared design. Copy it to start one."
+template: splash
+prev: false
+next: false
+---
+
+import { CardGrid, LinkCard } from "@astrojs/starlight/components";
+
+An example docs site: pages written by hand in `src/content/docs`, dressed by the shared design.
+Copy this folder to start one.
+
+## Pages
+
+<CardGrid>
+  <LinkCard href="/docs/getting-started/" title="Getting started" description="Copy the template, name the site, write a first page" />
+  <LinkCard href="/docs/guides/write-a-page/" title="Write a page" description="Frontmatter, headings, links and code" />
+  <LinkCard href="/docs/guides/components/" title="Components" description="Asides, tabs, cards and steps from Starlight" />
+  <LinkCard href="/docs/reference/" title="Reference" description="Every file of the template and what it holds" />
+</CardGrid>

@@ -1,11 +1,11 @@
 {
-  "name": "sub-site-template",
+  "name": "docs-template",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "astro build",
     "dev": "astro dev",
-    "preview:build": "PREVIEW_SITES=1 astro build --outDir ../../.preview/sub-site",
+    "preview:build": "PREVIEW_SITES=1 astro build --outDir ../../.preview/docs",
     "typecheck": "astro sync && astro-check"
   },
   "dependencies": {

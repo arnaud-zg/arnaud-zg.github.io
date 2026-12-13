@@ -7,7 +7,7 @@ const part = (name) => `@arnaud-zg/design/starlight/${name}.astro`;
 
 /**
  * @param {{ site: { id: string, brand: string, sites: readonly { id: string, label: string, path: string, line: string, live: boolean }[], version?: string, source?: string } }} options
- *   Who the site is. No photo: sub-sites have no hero.
+ *   Who the site is. No photo: docs sites have no hero.
  * @returns {import("@astrojs/starlight/types").StarlightPlugin}
  */
 export default function design({ site }) {
@@ -16,7 +16,7 @@ export default function design({ site }) {
     hooks: {
       "config:setup"({ config, updateConfig, addIntegration, addRouteMiddleware }) {
         addRouteMiddleware({ entrypoint: "@arnaud-zg/design/starlight/head.ts" });
-        // Sub-sites have no hero: pages start with their title.
+        // Docs sites have no hero: pages start with their title.
         updateConfig({
           customCss: ["@arnaud-zg/design/styles/starlight.css", ...(config.customCss ?? [])],
           // A site's own overrides win.

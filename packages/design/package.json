@@ -2,7 +2,7 @@
   "name": "@arnaud-zg/design",
   "version": "0.1.0",
   "private": true,
-  "description": "A shared design for a site and its sub-sites: tokens, styles, layout and components for Astro.",
+  "description": "A shared design for a site and its docs sites: tokens, styles, layout and components for Astro.",
   "type": "module",
   "exports": {
     "./Site.astro": "./src/layouts/Site.astro",

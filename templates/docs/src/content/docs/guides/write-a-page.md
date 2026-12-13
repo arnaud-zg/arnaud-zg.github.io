@@ -20,7 +20,7 @@ the page's table of contents.
 
 ## Links
 
-Link other pages by their address, under the site's base: [components](/sub-site/guides/components/).
+Link other pages by their address, under the site's base: [components](/docs/guides/components/).
 Links that leave the site open in a new tab.
 
 ## Code
