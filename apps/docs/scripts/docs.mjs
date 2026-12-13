@@ -4,15 +4,17 @@ import fs from "node:fs";
 
 import config from "../../portfolio/portfolio.config.ts";
 
-/** `[kind, { line, repos }]` for every kind with at least one repository. */
-export const kinds = Object.entries(config.docs).filter(([, { repos }]) => repos.length > 0);
+/** `[prefix, repos]` for every prefix with at least one repository. */
+export const kinds = Object.entries(config.docs).filter(([, repos]) => repos.length > 0);
 
-/** Every repository of every kind, once. */
-export const repos = [...new Set(kinds.flatMap(([, { repos }]) => repos.map((r) => r.repo)))];
+/** Every repository of every prefix, once. */
+export const repos = [...new Set(kinds.flatMap(([, list]) => list.map((r) => r.repo)))];
+
+/** A prefix's site, from the portfolio's sites: its path and its menu line. */
+export const siteOf = (kind) => config.sites.find((s) => s.id === kind);
 
 /** Where a kind is served, without the trailing slash: `/packages`, `/preview/packages`. */
-export const baseOf = (kind) =>
-  (config.sites.find((s) => s.id === kind)?.path ?? `/${kind}/`).replace(/\/$/, "");
+export const baseOf = (kind) => (siteOf(kind)?.path ?? `/${kind}/`).replace(/\/$/, "");
 
 export const urlOf = (repo) => `https://github.com/${repo}`;
 

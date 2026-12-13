@@ -33,30 +33,23 @@ export type Station = {
 const home = process.env.BASE_PATH ?? "/";
 
 // One repository whose docs the site serves. `only` names the docs to publish, each getting a Docs
-// link beside "View on npm"; unset, every doc of the repository is published. `source` reads it:
-// `github` unless set, and `options` go to that source, such as `{ layout: "single" }` for
-// @starlight-importer/github when its detection is not enough.
-export type DocsRepo = {
-  repo: string;
-  only?: string[];
-  source?: string;
-  options?: Record<string, unknown>;
-};
-// A kind of docs, served under its own prefix: /packages/<name>/, /apps/<name>/.
-export type DocsKind = { line: string; repos: DocsRepo[] };
+// link beside "View on npm"; unset, all of them. `options` go to @starlight-importer/github, such as
+// `{ layout: "single" }` when its detection is not enough.
+export type DocsRepo = { repo: string; only?: string[]; options?: Record<string, unknown> };
 
-// Docs fetched from other repositories when the site builds. A kind with no repository has no
-// site, no menu entry and nothing to download.
-const docs: Record<string, DocsKind> = {
-  packages: {
-    line: "TypeScript tools for monorepos",
-    repos: [
-      { repo: "arnaud-zg/js-packages", only: ["expo-native-guard"] },
-      { repo: "arnaud-zg/migration-preflight", only: ["migration-preflight"] },
-    ],
-  },
-  apps: { line: "Apps and their guides", repos: [] },
+// Docs of other repositories, served at /<prefix>/<name>/ and fetched when the site builds. A new
+// prefix is a new site, with its menu entry; none, no docs site and nothing downloaded.
+const docs: Record<string, DocsRepo[]> = {
+  packages: [
+    { repo: "arnaud-zg/js-packages", only: ["expo-native-guard"] },
+    { repo: "arnaud-zg/migration-preflight", only: ["migration-preflight"] },
+  ],
+  // skills: [{ repo: "arnaud-zg/skills" }], once @starlight-importer/github reads its layout
 };
+
+// What a prefix's site holds, for its menu line: the docs it publishes, by name.
+const lineOf = (repos: DocsRepo[]) =>
+  repos.flatMap(({ repo, only }) => only ?? [repo.split("/")[1]]).join(", ");
 
 export default {
   // ─── Site ──────────────────────────────────────────────────────────────────────────────────
@@ -86,12 +79,12 @@ export default {
       line: "Portfolio",
       live: true,
     },
-    ...Object.entries(docs).map(([kind, { line, repos }]) => ({
-      id: kind,
-      label: kind,
-      path: `${home}${kind}/`,
-      line,
-      live: repos.length > 0,
+    ...Object.entries(docs).map(([prefix, repos]) => ({
+      id: prefix,
+      label: prefix,
+      path: `${home}${prefix}/`,
+      line: lineOf(repos),
+      live: true,
     })),
   ],
 

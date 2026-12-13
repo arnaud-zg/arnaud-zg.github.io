@@ -130,7 +130,7 @@ const icons = ["github", "linkedin", "substack", "star", "arrow", "pr", "bird"] 
 
         <section id="molecules" class="ws-level">
           <SectionHead title="Molecules" lede="Atoms that do one job together." />
-          <Story name="LinkCard" use="A card that is one link. Leaving the origin opens a new tab." code={'<LinkCard href="/js-packages/shiplane/" name="shiplane" text="…" />'}>
+          <Story name="LinkCard" use="A card that is one link. Leaving the origin opens a new tab." code={'<LinkCard href="/packages/expo-native-guard/" name="expo-native-guard" text="…" />'}>
             <CardGrid><li><LinkCard href="#molecules" name="shiplane" text="Stays on this site: the page transition runs" /></li><li><LinkCard href={config.links[0].href} name={config.links[0].label} text="Leaves this site: a new tab opens" /></li><li><LinkCard href={config.links[0].href} name="/a-skill" text="Opens a dialog; its corner arrow is the link" opens="ws-md" openLabel="a-skill: why it works" linkLabel="a-skill on GitHub" /></li></CardGrid>
           </Story>
           <Story name="SectionHead" use="Title, lede, then figures." code={'<SectionHead title="Packages" lede="…" />'}><SectionHead title="Packages" lede="Each card opens its own page." /></Story>

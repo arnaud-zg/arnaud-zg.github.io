@@ -1,5 +1,5 @@
 // node scripts/site.mjs build [--outRoot <folder>] | dev [kind]
-// For each kind of docs (packages, apps...): download every repository's pinned docs (docs only,
+// For each prefix of docs (packages, skills...): download every repository's pinned docs (docs only,
 // kept until the pin moves), import them with starlight-importer, put them together under
 // /<kind>/<name>/ with a home page listing them, and build one Starlight site into
 // <outRoot>/<kind>/. A kind with no repository has no site.
@@ -9,7 +9,7 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { importDocs, report, writeImport } from "starlight-importer";
 
-import { baseOf, kinds, pins, urlOf } from "./docs.mjs";
+import { baseOf, kinds, pins, siteOf, urlOf } from "./docs.mjs";
 
 const here = path.resolve(import.meta.dirname, "..");
 const content = path.join(here, "src/content/docs");
@@ -93,18 +93,18 @@ const descriptionOf = (file) =>
     : '""';
 
 /** Every repository of `kind`, imported and put together in Starlight's content folder. */
-const assemble = async (kind, { line, repos }) => {
+const assemble = async (kind, repos) => {
   const base = baseOf(kind);
   const pinned = pins();
   fs.rmSync(content, { recursive: true, force: true });
   fs.mkdirSync(content, { recursive: true });
   const sidebar = [];
-  for (const { repo, only, source = "github", options } of repos) {
+  for (const { repo, only, options } of repos) {
     const pin = pinned[repo] ?? stop(`${repo} is not pinned yet`, `run pnpm docs:pin ${repo}`);
     const root = download(repo, pin);
     const staged = path.join(here, ".cache/import", kind, repo);
     // The repository comes from this config, so its package.json need not name it.
-    const { source: open } = await import(`@starlight-importer/${source}`);
+    const { source: open } = await import("@starlight-importer/github");
     const imported = importDocs({
       source: open({ ...options, root, ref: pin.commit, repo }),
       base,
@@ -133,7 +133,7 @@ const assemble = async (kind, { line, repos }) => {
     [
       "---",
       `title: ${JSON.stringify(title)}`,
-      `description: ${JSON.stringify(line)}`,
+      `description: ${JSON.stringify(siteOf(kind)?.line ?? "")}`,
       "---",
       "",
       ...list,
