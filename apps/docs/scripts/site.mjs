@@ -12,7 +12,7 @@ import { parseArgs } from "node:util";
 import { source } from "@starlight-importer/github";
 import { importDocs, report } from "starlight-importer";
 
-import { baseOf, fail, pins, prefixes, say, urlOf } from "./docs.mjs";
+import { baseOf, fail, pins, prefixes, say, siteOf, urlOf } from "./docs.mjs";
 
 const here = path.resolve(import.meta.dirname, "..");
 const content = path.join(here, "src/content/docs");
@@ -92,6 +92,31 @@ const download = (repo, { ref, commit }, folder = path.join(here, ".cache/repos"
     fs.writeFileSync(full, "");
   }
   return folder;
+};
+
+/** The Starlight site's title, as the tab shows it after each page's: `packages`. */
+let siteTitle = "";
+
+/**
+ * A page's title in the browser tab and in search results names its package: "🚀 Tutorial" reads
+ * "Tutorial · migration-preflight", "Tutorial · migration-preflight v0.3" for an older version. The
+ * heading on the page keeps its own title, and a latest page whose title names its package keeps it.
+ */
+const named = (text, name, version) => {
+  const title = text.match(/^title: (".*")$/m)?.[1];
+  if (!title) return text;
+  const plainTitle = JSON.parse(title)
+    .replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u, "")
+    .trim();
+  const known = plainTitle.includes(name);
+  if (known && !version) return text;
+  const tab = [plainTitle, ...(known ? [] : [name])].join(" · ") + (version ? ` ${version}` : "");
+  const head = [
+    "head:",
+    "  - tag: title",
+    `    content: ${JSON.stringify(`${tab} | ${siteTitle}`)}`,
+  ];
+  return text.replace(/^title: .*$/m, (line) => [line, ...head].join("\n"));
 };
 
 /** Writes `text` at `out` in Starlight's content folder. */
@@ -277,6 +302,7 @@ const olderVersions = (group, versions, { repo, options, base, latest, changelog
 /** Every repository of `prefix`, imported and put together in Starlight's content folder. */
 const assemble = (prefix, repos) => {
   const base = baseOf(prefix);
+  siteTitle = siteOf(prefix)?.label ?? prefix;
   const pinned = pins();
   prune(pinned);
   fs.rmSync(content, { recursive: true, force: true });
@@ -304,7 +330,7 @@ const assemble = (prefix, repos) => {
         fail(`${owners.get(name)} and ${repo} both publish ${base}/${name}/`, "keep one in only");
       }
       owners.set(name, repo);
-      write(out, text);
+      write(out, named(text, name));
     }
     // An importer older than versions returns no changelogs: it cannot place older versions either.
     const found = imported.changelogs ?? new Map();
@@ -330,8 +356,8 @@ const assemble = (prefix, repos) => {
         latest,
         changelog,
       });
-      for (const { pages } of older) {
-        for (const [out, text] of pages) write(out, text);
+      for (const { name: version, pages } of older) {
+        for (const [out, text] of pages) write(out, named(text, name, version));
       }
       // The versions come after the guides: the latest docs are what most readers want.
       if (older.length > 0) {
