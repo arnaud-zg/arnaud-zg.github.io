@@ -4,6 +4,9 @@ import starlight from "@astrojs/starlight";
 import mermaid from "astro-mermaid";
 import { defineConfig } from "astro/config";
 import starlightChangelogs, { makeChangelogsSidebarLinks } from "starlight-changelogs";
+import starlightLinksValidator from "starlight-links-validator";
+import starlightLlmsTxt from "starlight-llms-txt";
+import starlightSidebarTopics from "starlight-sidebar-topics";
 
 import pkg from "../portfolio/package.json" with { type: "json" };
 import config from "../portfolio/portfolio.config.ts";
@@ -28,7 +31,18 @@ const sidebar = read(sidebarFile).map((group) => {
   const rest = group.items.filter((item) => !older.includes(item));
   return { ...group, items: [...rest, ...link, ...older] };
 });
+// One sidebar per package: a reader in one package's docs sees its pages, and switches package at
+// the top. Its changelog and older versions, not listed page by page, stay in its sidebar too.
+const topics = sidebar.map((group) => ({
+  label: group.label,
+  link: `/${group.label}/`,
+  id: group.label,
+  items: group.items,
+}));
+const topicPages = Object.fromEntries(topics.map(({ id }) => [id, [`/${id}/**/*`]]));
 const github = config.links.find((l) => l.icon === "github")?.href;
+// The pages of a package's older versions, such as migration-preflight/v0.3/how-to.
+const OLDER_VERSIONS = ["*/v[0-9]*", "*/v[0-9]*/**"];
 
 // Served on the portfolio's origin, inside its build: arnaud-zg.github.io/<prefix>/.
 export default defineConfig({
@@ -42,8 +56,18 @@ export default defineConfig({
       title: site?.label ?? prefix,
       description: site?.line,
       social: github ? [{ icon: "github", label: "GitHub", href: github }] : [],
-      sidebar,
       plugins: [
+        // A link to a page or #anchor that is not there fails the build.
+        starlightLinksValidator(),
+        // /llms.txt and its full text, so coding agents read the docs.
+        // Older versions come last in the full text and stay out of the small one.
+        starlightLlmsTxt({
+          projectName: site?.label ?? prefix,
+          description: site?.line,
+          demote: OLDER_VERSIONS,
+          exclude: OLDER_VERSIONS,
+        }),
+        starlightSidebarTopics(topics, { topics: topicPages, exclude: ["/"] }),
         starlightChangelogs(),
         design({
           site: {

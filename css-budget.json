@@ -44,20 +44,20 @@
     "gzip": 20455
   },
   "portfolio:/packages/": {
-    "raw": 87256,
-    "gzip": 17635
+    "raw": 88862,
+    "gzip": 17904
   },
   "portfolio:/packages/404.html": {
-    "raw": 83376,
-    "gzip": 16872
+    "raw": 84654,
+    "gzip": 17041
   },
   "portfolio:/packages/expo-native-guard/": {
     "raw": 101003,
     "gzip": 20285
   },
   "portfolio:/packages/expo-native-guard/explanation/": {
-    "raw": 83376,
-    "gzip": 16872
+    "raw": 84654,
+    "gzip": 17041
   },
   "portfolio:/packages/expo-native-guard/how-to/": {
     "raw": 101003,
@@ -76,8 +76,8 @@
     "gzip": 20285
   },
   "portfolio:/packages/migration-preflight/explanation/": {
-    "raw": 83376,
-    "gzip": 16872
+    "raw": 84654,
+    "gzip": 17041
   },
   "portfolio:/packages/migration-preflight/how-to/": {
     "raw": 101003,
