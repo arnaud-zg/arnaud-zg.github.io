@@ -1,10 +1,8 @@
 ---
-// The end of every page: the last words, the profiles, and the other sites.
+// The end of the home page: the last words and the profiles.
 import Icon from "./Icon.astro";
-import SiteLinks from "./SiteLinks.astro";
-import type { SiteLinksInfo } from "../site";
-interface Props { site: SiteLinksInfo; title: string; line: string; links: readonly { label: string; href: string; icon: "github" | "linkedin" | "substack" }[] }
-const { site, title, line, links } = Astro.props;
+interface Props { title: string; line: string; links: readonly { label: string; href: string; icon: "github" | "linkedin" | "substack" }[] }
+const { title, line, links } = Astro.props;
 import "./parts/press.css";
 ---
 <footer id="contact" class="ending">
@@ -13,7 +11,6 @@ import "./parts/press.css";
   <ul class="end-links">
     {links.map((l) => <li><a href={l.href} target="_blank" rel="noopener noreferrer"><Icon name={l.icon} size={17} /> {l.label}</a></li>)}
   </ul>
-  <SiteLinks site={site} />
   <slot />
 </footer>
 

@@ -36,9 +36,9 @@ export const frames = [
     id: "ending",
     level: "Organisms",
     name: "Ending",
-    use: "Closes every page: last words, profiles, then the other live sites.",
+    use: "Closes the home page: last words, then profiles.",
     height: 450,
-    code: '<Ending site={site} title="…" line="…" links={links} />',
+    code: '<Ending title="…" line="…" links={links} />',
   },
   {
     id: "home",
