@@ -270,11 +270,11 @@ importers:
         version: 0.7.2(@astrojs/starlight@0.43.1(astro@7.4.13(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))(supports-color@9.4.0)(typescript@6.0.3))(astro@7.4.13(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))(supports-color@9.4.0)
     devDependencies:
       '@starlight-importer/github':
-        specifier: 0.1.0-nightly.2
-        version: 0.1.0-nightly.2(starlight-importer@0.1.0-nightly.2)
+        specifier: 0.1.0-nightly.3
+        version: 0.1.0-nightly.3(starlight-importer@0.1.0-nightly.3)
       starlight-importer:
-        specifier: 0.1.0-nightly.2
-        version: 0.1.0-nightly.2
+        specifier: 0.1.0-nightly.3
+        version: 0.1.0-nightly.3
 
   apps/portfolio:
     dependencies:
@@ -1652,11 +1652,11 @@ packages:
     resolution: {integrity: sha512-fCTuZK4QBa+39Oz9l4OGfJfz+GpwCp3AqO7Zch3to99xHPgstVsRFpeQ8LNd2o1Gv8raL2mCFwiaHh7bFSp5DQ==}
     engines: {node: '>=22'}
 
-  '@starlight-importer/github@0.1.0-nightly.2':
-    resolution: {integrity: sha512-Ad8BLXPhWsDYJ8ZDmze9X24kV46MaHm1MYADSA7FrsWKR8DilOP9tHcmfDYevGC9Z05b39MIxqt6wVguXTpvmQ==}
+  '@starlight-importer/github@0.1.0-nightly.3':
+    resolution: {integrity: sha512-fBBdtXZuc32a5CWaPCHYKqMdvhdl3MDoxDtIkcP/jiF2/3pWuLKuq1iYavXDRjQk4ePC8ZnbEgbxMBHqQvSfxw==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
-      starlight-importer: 0.1.0-nightly.2
+      starlight-importer: 0.1.0-nightly.3
 
   '@tybys/wasm-util@0.10.5':
     resolution: {integrity: sha512-dOGOPxlaNV+G046mZzN+9C0dAcQZeSKcXiVaM0TYy/LM4ttTmgSBDxYfovcYI8Em3+eAbiAYpvWLOv8+ZVRJKA==}
@@ -3783,8 +3783,8 @@ packages:
     peerDependencies:
       '@astrojs/starlight': '>=0.38.0'
 
-  starlight-importer@0.1.0-nightly.2:
-    resolution: {integrity: sha512-O4lpmI+6jgDS5prstqh7IrAwEwI0agKC/JmPXcy/tDa6g5CfNkOOjNOZcpp0sbzglI84BIaZEt+vrLrkVq8Kgg==}
+  starlight-importer@0.1.0-nightly.3:
+    resolution: {integrity: sha512-7Sbtp5xUH7BTZhWCJb8hvYHbXmHZkmZ8AxYmdgU6VQ/joqRwcybkt1Bus+tXCSiuw4c65yzUwlDyHxkw5r5m6w==}
     engines: {node: '>=22.12.0'}
     hasBin: true
 
@@ -5521,9 +5521,9 @@ snapshots:
 
   '@simple-libs/stream-utils@2.0.0': {}
 
-  '@starlight-importer/github@0.1.0-nightly.2(starlight-importer@0.1.0-nightly.2)':
+  '@starlight-importer/github@0.1.0-nightly.3(starlight-importer@0.1.0-nightly.3)':
     dependencies:
-      starlight-importer: 0.1.0-nightly.2
+      starlight-importer: 0.1.0-nightly.3
 
   '@tybys/wasm-util@0.10.5':
     dependencies:
@@ -8214,7 +8214,7 @@ snapshots:
       - astro
       - supports-color
 
-  starlight-importer@0.1.0-nightly.2: {}
+  starlight-importer@0.1.0-nightly.3: {}
 
   std-env@4.3.0: {}
 
