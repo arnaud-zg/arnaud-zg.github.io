@@ -2,6 +2,24 @@
   "prs": [
     {
       "repo": "web-infra-dev/rspack",
+      "title": "fix(mf): provide a shared package that declares no version",
+      "url": "https://github.com/web-infra-dev/rspack/pull/16900",
+      "date": "2026-12-07T11:14:03Z"
+    },
+    {
+      "repo": "web-infra-dev/rspack",
+      "title": "fix(mf): skip internal entries when numbering remote fallbacks",
+      "url": "https://github.com/web-infra-dev/rspack/pull/16822",
+      "date": "2026-12-10T04:43:21Z"
+    },
+    {
+      "repo": "web-infra-dev/rspack",
+      "title": "test(mf): cover expose aliases in mf-manifest",
+      "url": "https://github.com/web-infra-dev/rspack/pull/16754",
+      "date": "2026-12-10T04:44:06Z"
+    },
+    {
+      "repo": "web-infra-dev/rspack",
       "title": "fix(mf): match short caret and tilde ranges in the consume runtime",
       "url": "https://github.com/web-infra-dev/rspack/pull/16663",
       "date": "2026-11-19T07:39:33Z"
@@ -64,27 +82,15 @@
   "open": [
     {
       "repo": "web-infra-dev/rspack",
+      "title": "fix(mf): drop provided shared modules no longer imported in watch mode",
+      "url": "https://github.com/web-infra-dev/rspack/pull/17165",
+      "date": "2026-12-08T09:06:58Z"
+    },
+    {
+      "repo": "web-infra-dev/rspack",
       "title": "fix(mf): report the container library type in mf-manifest",
       "url": "https://github.com/web-infra-dev/rspack/pull/17068",
       "date": "2026-12-03T14:35:38Z"
-    },
-    {
-      "repo": "web-infra-dev/rspack",
-      "title": "fix(mf): provide a shared package that declares no version",
-      "url": "https://github.com/web-infra-dev/rspack/pull/16900",
-      "date": "2026-11-26T20:57:24Z"
-    },
-    {
-      "repo": "web-infra-dev/rspack",
-      "title": "fix(mf): skip internal entries when numbering remote fallbacks",
-      "url": "https://github.com/web-infra-dev/rspack/pull/16822",
-      "date": "2026-11-23T07:25:37Z"
-    },
-    {
-      "repo": "web-infra-dev/rspack",
-      "title": "fix(mf): keep expose aliases in mf-manifest",
-      "url": "https://github.com/web-infra-dev/rspack/pull/16754",
-      "date": "2026-11-19T16:19:31Z"
     },
     {
       "repo": "iamkun/dayjs",
@@ -100,14 +106,14 @@
     }
   ],
   "closes": {
+    "https://github.com/web-infra-dev/rspack/pull/16754": [
+      "https://github.com/web-infra-dev/rspack/issues/16753"
+    ],
     "https://github.com/web-infra-dev/rspack/pull/16663": [
       "https://github.com/web-infra-dev/rspack/issues/16662"
     ],
     "https://github.com/web-infra-dev/rspack/pull/17068": [
       "https://github.com/web-infra-dev/rspack/issues/17067"
-    ],
-    "https://github.com/web-infra-dev/rspack/pull/16754": [
-      "https://github.com/web-infra-dev/rspack/issues/16753"
     ]
   },
   "repos": {
@@ -143,6 +149,18 @@
     }
   },
   "lines": {
+    "https://github.com/web-infra-dev/rspack/pull/16900": [
+      85,
+      37
+    ],
+    "https://github.com/web-infra-dev/rspack/pull/16822": [
+      33,
+      5
+    ],
+    "https://github.com/web-infra-dev/rspack/pull/16754": [
+      34,
+      0
+    ],
     "https://github.com/web-infra-dev/rspack/pull/16663": [
       52,
       9
@@ -183,21 +201,13 @@
       12,
       3
     ],
-    "https://github.com/web-infra-dev/rspack/pull/17068": [
-      92,
-      6
-    ],
-    "https://github.com/web-infra-dev/rspack/pull/16900": [
-      85,
-      37
-    ],
-    "https://github.com/web-infra-dev/rspack/pull/16822": [
-      33,
-      5
-    ],
-    "https://github.com/web-infra-dev/rspack/pull/16754": [
-      47,
+    "https://github.com/web-infra-dev/rspack/pull/17165": [
+      58,
       1
+    ],
+    "https://github.com/web-infra-dev/rspack/pull/17068": [
+      159,
+      6
     ],
     "https://github.com/iamkun/dayjs/pull/3369": [
       37,
@@ -209,7 +219,7 @@
     ]
   },
   "contributions": {
-    "total": 11127,
-    "asOf": "2026-12-06"
+    "total": 12077,
+    "asOf": "2026-12-13"
   }
 }

@@ -1,5 +1,16 @@
 # portfolio
 
+## 0.14.0
+
+### Minor Changes
+
+- [#566](https://github.com/arnaud-zg/arnaud-zg.github.io/pull/566) [`45f4322`](https://github.com/arnaud-zg/arnaud-zg.github.io/commit/45f43229773786fc64b4631ee2c627faf8b42d81) Thanks [@arnaud-zg](https://github.com/arnaud-zg)! - The expo-native-guard and migration-preflight docs are now on the site, at /packages/, with a Docs
+  link beside "View on npm".
+
+### Patch Changes
+
+- [#563](https://github.com/arnaud-zg/arnaud-zg.github.io/pull/563) [`13a1308`](https://github.com/arnaud-zg/arnaud-zg.github.io/commit/13a1308ccf0063cac4c85a699ec07e1e1b4af0c0) Thanks [@arnaud-zg](https://github.com/arnaud-zg)! - Ship with shiplane 0.6.0-rc.6.
+
 ## 0.13.1
 
 ### Patch Changes
