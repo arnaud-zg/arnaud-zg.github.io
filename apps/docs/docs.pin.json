@@ -1,10 +1,202 @@
 {
   "arnaud-zg/js-packages": {
     "ref": "agent-context-budget@0.1.3",
-    "commit": "025eecdac2eb82fdd1c6cc86a0410f161e121028"
+    "commit": "025eecdac2eb82fdd1c6cc86a0410f161e121028",
+    "versions": {
+      "expo-native-guard": [
+        {
+          "name": "v0.1",
+          "ref": "expo-native-guard@0.1.4",
+          "commit": "cf9027d4baa12517afb3d3c8597f34385f52e1e5"
+        }
+      ],
+      "shiplane-changesets": [
+        {
+          "name": "v0.4",
+          "ref": "shiplane-changesets@0.4.2",
+          "commit": "013960f98765f6a7fa2cfdd7d62177c2a4b0a7c7"
+        },
+        {
+          "name": "v0.3",
+          "ref": "shiplane-changesets@0.3.0",
+          "commit": "5be394eadca430896f2d6a44ca9a36e70b56a3fd"
+        },
+        {
+          "name": "v0.1",
+          "ref": "shiplane-changesets@0.1.1",
+          "commit": "d8f065e503fcf723a3f8ce0759d0e9a17859828b"
+        }
+      ],
+      "shiplane-cloudflare-pages": [
+        {
+          "name": "v0.4",
+          "ref": "shiplane-cloudflare-pages@0.4.2",
+          "commit": "013960f98765f6a7fa2cfdd7d62177c2a4b0a7c7"
+        },
+        {
+          "name": "v0.3",
+          "ref": "shiplane-cloudflare-pages@0.3.0",
+          "commit": "5be394eadca430896f2d6a44ca9a36e70b56a3fd"
+        },
+        {
+          "name": "v0.1",
+          "ref": "shiplane-cloudflare-pages@0.1.1",
+          "commit": "d8f065e503fcf723a3f8ce0759d0e9a17859828b"
+        }
+      ],
+      "shiplane-eas": [
+        {
+          "name": "v0.4",
+          "ref": "shiplane-eas@0.4.2",
+          "commit": "013960f98765f6a7fa2cfdd7d62177c2a4b0a7c7"
+        },
+        {
+          "name": "v0.3",
+          "ref": "shiplane-eas@0.3.0",
+          "commit": "5be394eadca430896f2d6a44ca9a36e70b56a3fd"
+        },
+        {
+          "name": "v0.1",
+          "ref": "shiplane-eas@0.1.1",
+          "commit": "d8f065e503fcf723a3f8ce0759d0e9a17859828b"
+        }
+      ],
+      "shiplane-fly": [
+        {
+          "name": "v0.4",
+          "ref": "shiplane-fly@0.4.2",
+          "commit": "013960f98765f6a7fa2cfdd7d62177c2a4b0a7c7"
+        },
+        {
+          "name": "v0.3",
+          "ref": "shiplane-fly@0.3.0",
+          "commit": "5be394eadca430896f2d6a44ca9a36e70b56a3fd"
+        },
+        {
+          "name": "v0.1",
+          "ref": "shiplane-fly@0.1.1",
+          "commit": "d8f065e503fcf723a3f8ce0759d0e9a17859828b"
+        }
+      ],
+      "shiplane-git": [
+        {
+          "name": "v0.4",
+          "ref": "shiplane-git@0.4.2",
+          "commit": "013960f98765f6a7fa2cfdd7d62177c2a4b0a7c7"
+        },
+        {
+          "name": "v0.3",
+          "ref": "shiplane-git@0.3.0",
+          "commit": "5be394eadca430896f2d6a44ca9a36e70b56a3fd"
+        },
+        {
+          "name": "v0.1",
+          "ref": "shiplane-git@0.1.1",
+          "commit": "d8f065e503fcf723a3f8ce0759d0e9a17859828b"
+        }
+      ],
+      "shiplane-github": [
+        {
+          "name": "v0.4",
+          "ref": "shiplane-github@0.4.2",
+          "commit": "013960f98765f6a7fa2cfdd7d62177c2a4b0a7c7"
+        },
+        {
+          "name": "v0.3",
+          "ref": "shiplane-github@0.3.0",
+          "commit": "5be394eadca430896f2d6a44ca9a36e70b56a3fd"
+        },
+        {
+          "name": "v0.2",
+          "ref": "shiplane-github@0.2.0",
+          "commit": "d8f065e503fcf723a3f8ce0759d0e9a17859828b"
+        }
+      ],
+      "shiplane-npm": [
+        {
+          "name": "v0.4",
+          "ref": "shiplane-npm@0.4.2",
+          "commit": "013960f98765f6a7fa2cfdd7d62177c2a4b0a7c7"
+        },
+        {
+          "name": "v0.3",
+          "ref": "shiplane-npm@0.3.0",
+          "commit": "5be394eadca430896f2d6a44ca9a36e70b56a3fd"
+        },
+        {
+          "name": "v0.1",
+          "ref": "shiplane-npm@0.1.1",
+          "commit": "d8f065e503fcf723a3f8ce0759d0e9a17859828b"
+        }
+      ],
+      "shiplane": [
+        {
+          "name": "v0.4",
+          "ref": "shiplane@0.4.2",
+          "commit": "013960f98765f6a7fa2cfdd7d62177c2a4b0a7c7"
+        },
+        {
+          "name": "v0.3",
+          "ref": "shiplane@0.3.0",
+          "commit": "5be394eadca430896f2d6a44ca9a36e70b56a3fd"
+        },
+        {
+          "name": "v0.2",
+          "ref": "shiplane@0.2.0",
+          "commit": "d8f065e503fcf723a3f8ce0759d0e9a17859828b"
+        }
+      ]
+    }
   },
   "arnaud-zg/migration-preflight": {
-    "ref": "migration-preflight@0.4.0",
-    "commit": "62350fa20f6e908ba8b0f941e3c7037bcd931cc3"
+    "ref": "migration-preflight@0.4.1",
+    "commit": "4a7a752e29a9754433026502302fbf3565ceee7f",
+    "versions": {
+      "@migration-preflight/adapters-postgres": [
+        {
+          "name": "v0.1",
+          "ref": "@migration-preflight/adapters-postgres@0.1.0",
+          "commit": "116d51455c6494377be200def0650282d0b84252"
+        }
+      ],
+      "@migration-preflight/adapters-sqlite": [
+        {
+          "name": "v0.1",
+          "ref": "@migration-preflight/adapters-sqlite@0.1.0",
+          "commit": "116d51455c6494377be200def0650282d0b84252"
+        }
+      ],
+      "migration-preflight-postgres": [
+        {
+          "name": "v0.3",
+          "ref": "migration-preflight-postgres@0.3.5",
+          "commit": "b83177c0f78075707ffe56f3cd77dc316d836b97"
+        }
+      ],
+      "migration-preflight-sqlite": [
+        {
+          "name": "v0.3",
+          "ref": "migration-preflight-sqlite@0.3.5",
+          "commit": "b83177c0f78075707ffe56f3cd77dc316d836b97"
+        }
+      ],
+      "migration-preflight": [
+        {
+          "name": "v0.3",
+          "ref": "migration-preflight@0.3.5",
+          "commit": "b83177c0f78075707ffe56f3cd77dc316d836b97"
+        },
+        {
+          "name": "v0.2",
+          "ref": "migration-preflight@0.2.4",
+          "commit": "935b9dbe3c510d3792e3dd20371be00643486455"
+        },
+        {
+          "name": "v0.1",
+          "ref": "migration-preflight@0.1.0",
+          "commit": "116d51455c6494377be200def0650282d0b84252"
+        }
+      ]
+    }
   }
 }

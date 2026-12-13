@@ -1,5 +1,25 @@
 # portfolio
 
+## 0.15.0
+
+### Minor Changes
+
+- [#572](https://github.com/arnaud-zg/arnaud-zg.github.io/pull/572) [`9aa48f8`](https://github.com/arnaud-zg/arnaud-zg.github.io/commit/9aa48f8440320116c7e95c384d57e25e40df9935) Thanks [@arnaud-zg](https://github.com/arnaud-zg)! - Each package's docs gain a changelog page, and the docs of its older release lines, each with a
+  banner leading to the latest.
+
+- [#574](https://github.com/arnaud-zg/arnaud-zg.github.io/pull/574) [`c1ba2a9`](https://github.com/arnaud-zg/arnaud-zg.github.io/commit/c1ba2a9b3ef921ac73b873410add56e2f08d90f1) Thanks [@arnaud-zg](https://github.com/arnaud-zg)! - Each docs page can be copied as Markdown or opened in Claude or ChatGPT, and every code block opens
+  full screen.
+
+- [#573](https://github.com/arnaud-zg/arnaud-zg.github.io/pull/573) [`f683277`](https://github.com/arnaud-zg/arnaud-zg.github.io/commit/f68327705318f226fff09bb556fc02e483eb0d46) Thanks [@arnaud-zg](https://github.com/arnaud-zg)! - Each package's docs get their own sidebar, browser titles that name the package, and an llms.txt for
+  coding agents.
+
+- [#570](https://github.com/arnaud-zg/arnaud-zg.github.io/pull/570) [`3c4318c`](https://github.com/arnaud-zg/arnaud-zg.github.io/commit/3c4318cc09e8c36d906b7dbb2d4e18fbfdb14dd3) Thanks [@arnaud-zg](https://github.com/arnaud-zg)! - The packages docs home shows a card per package: what it does, its version, how to install it, its
+  guides, and its npm and GitHub pages.
+
+### Patch Changes
+
+- [#569](https://github.com/arnaud-zg/arnaud-zg.github.io/pull/569) [`88ccb40`](https://github.com/arnaud-zg/arnaud-zg.github.io/commit/88ccb4016cc35082e061d6fec33503c634e73b31) Thanks [@arnaud-zg](https://github.com/arnaud-zg)! - The home page footer no longer lists the docs site; its packages keep their Docs links.
+
 ## 0.14.0
 
 ### Minor Changes
