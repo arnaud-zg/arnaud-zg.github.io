@@ -14,6 +14,6 @@ minimumReleaseAgeExclude:
 allowBuilds:
   # Its install script only adds the git hooks, which `pnpm install` does through `prepare`.
   lefthook: false
-  # A dependency of the Vite that starlight-page-actions brings; the binary comes from its
-  # per-platform package, so its install script is not needed.
+  # A dependency of Astro's Vite; its binary comes from its per-platform package, so its install
+  # script is not needed.
   esbuild: false
