@@ -6,6 +6,7 @@ import { defineConfig } from "astro/config";
 import starlightChangelogs, { makeChangelogsSidebarLinks } from "starlight-changelogs";
 import starlightLinksValidator from "starlight-links-validator";
 import starlightLlmsTxt from "starlight-llms-txt";
+import starlightPageActions from "starlight-page-actions";
 import starlightSidebarTopics from "starlight-sidebar-topics";
 
 import pkg from "../portfolio/package.json" with { type: "json" };
@@ -68,6 +69,8 @@ export default defineConfig({
           exclude: OLDER_VERSIONS,
         }),
         starlightSidebarTopics(topics, { topics: topicPages, exclude: ["/"] }),
+        // Under each title: copy the page as Markdown, or open it in Claude or ChatGPT.
+        starlightPageActions({ actions: { markdown: true, claude: true, chatgpt: true } }),
         starlightChangelogs(),
         design({
           site: {
