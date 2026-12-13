@@ -46,10 +46,8 @@ import "../../styles/workshop.css";
 const levels = ["Tokens", "Atoms", "Molecules", "Sections", "Organisms", "Templates", "Starlight"];
 const id = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 const nav = levels.map((l) => ({ href: `#${id(l)}`, label: l }));
-// A docs page the site serves, from portfolio.config.ts: the first doc of the first prefix.
-const [docsPrefix, docsRepos] = Object.entries(config.docs)[0] ?? ["packages", []];
-const docsName = docsRepos[0]?.only?.[0] ?? docsRepos[0]?.repo.split("/")[1] ?? "a-package";
-const docsHref = `${config.sites.find((s) => s.id === docsPrefix)?.path ?? `/${docsPrefix}/`}${docsName}/`;
+// The first docs page portfolio.config.ts serves, else a stand-in.
+const { name: docsName, href: docsHref } = config.docsPages[0] ?? { name: "a-package", href: "#molecules" };
 const colors = [["--bg", "Page"], ["--bg-deep", "Page, end of the gradient"], ["--surface", "Card"], ["--surface-hi", "Card, raised"], ["--ink", "Text"], ["--ink-lo", "Secondary text"], ["--line", "Hairline"], ["--accent", "Accent"], ["--accent-soft", "Accent, tint"]];
 const type = [["--fs-h2", "Section title", 300], ["--fs-h3", "Card title", 400], ["--fs-body", "Body text", 400], ["--fs-small", "Secondary text", 400], ["--fs-label", "Label", 400]] as const;
 const spaces = [["--edge", "Page edge"], ["--section", "Between sections"], ["--head", "Under a section head"], ["--radius", "Corner"]];

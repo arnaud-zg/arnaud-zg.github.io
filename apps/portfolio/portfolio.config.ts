@@ -47,6 +47,13 @@ const docs: Record<string, DocsRepo[]> = {
   // skills: [{ repo: "arnaud-zg/skills" }], once @starlight-importer/github reads its layout
 };
 
+// Every docs page `only` names, with its address: what gets a Docs link, read from `docs` alone.
+const docsPages = Object.entries(docs).flatMap(([prefix, repos]) =>
+  repos.flatMap(({ only = [] }) =>
+    only.map((name) => ({ name, href: `${home}${prefix}/${name}/` })),
+  ),
+);
+
 // What a prefix's site holds, for its menu line: the docs it publishes, by name.
 const lineOf = (repos: DocsRepo[]) =>
   repos.flatMap(({ repo, only }) => only ?? [repo.split("/")[1]]).join(", ");
@@ -87,6 +94,7 @@ export default {
       live: true,
     })),
   ],
+  docsPages,
 
   // ─── Hero ──────────────────────────────────────────────────────────────────────────────────
   name: "Arnaud Zheng",
