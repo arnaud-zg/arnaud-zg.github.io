@@ -9,3 +9,6 @@ pnpm-lock.yaml
 apps/portfolio/src/data/snapshots
 # Starlight asides (:::note): Prettier would break them.
 **/src/content/docs
+# The js-packages docs app: the download, and the sidebar it writes.
+**/.cache
+apps/js-packages/sidebar.json

@@ -20,7 +20,10 @@ const box = (r: Rect, p = "") => `--${p}x:${r.x}%;--${p}y:${r.y}%;--${p}w:${r.w}
               <button class="tm-open" type="button" aria-expanded="false" aria-label={labels.showDetails(t.tool.name)}><span aria-hidden="true"></span></button>
               <span class="tm-line">{t.tool.line}</span>
               <ToolStats class="tm-stats" tool={t.tool} labels={labels} />
-              <a class="tm-go" href={t.tool.href} {...external}>{labels.viewOnNpm} <span aria-hidden="true">↗</span></a>
+              <span class="tm-actions">
+                <a class="tm-go" href={t.tool.href} {...external}>{labels.viewOnNpm} <span aria-hidden="true">↗</span></a>
+                {t.tool.docs && <a class="tm-go" href={t.tool.docs}>{labels.docs} <span aria-hidden="true">→</span></a>}
+              </span>
             </div>
           </li>
         ))}
@@ -41,6 +44,7 @@ const box = (r: Rect, p = "") => `--${p}x:${r.x}%;--${p}y:${r.y}%;--${p}w:${r.w}
               <span class="sq-line">{q.line}</span>
               <ToolStats class="sq-stats" tool={q} labels={labels} />
             </a>
+            {q.docs && <a class="sq-docs" href={q.docs}>{labels.docs} <span aria-hidden="true">→</span></a>}
           </li>
         ))}
       </ul>
@@ -386,10 +390,17 @@ const box = (r: Rect, p = "") => `--${p}x:${r.x}%;--${p}y:${r.y}%;--${p}w:${r.w}
 .tm-link {
   position: relative;
 }
-.tm-go {
+.tm-actions {
   display: none;
+  flex-wrap: wrap;
+  gap: 4px 20px;
   align-self: flex-start;
   margin-top: 14px;
+}
+.tm-tile.is-focus .tm-actions {
+  display: flex;
+}
+.tm-go {
   font: 400 var(--fs-label)/1.6 var(--mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -398,9 +409,6 @@ const box = (r: Rect, p = "") => `--${p}x:${r.x}%;--${p}y:${r.y}%;--${p}w:${r.w}
 .tm-go:hover {
   text-decoration: underline;
   text-underline-offset: 0.25em;
-}
-.tm-tile.is-focus .tm-go {
-  display: inline-block;
 }
 .tm-tile.is-focus .tm-tile.is-focus .tm-link {
   flex-direction: column;
@@ -483,6 +491,14 @@ const box = (r: Rect, p = "") => `--${p}x:${r.x}%;--${p}y:${r.y}%;--${p}w:${r.w}
 }
 .sq-card:active {
   border-color: var(--accent);
+}
+.sq-docs {
+  justify-self: start;
+  padding: 2px 4px;
+  font: 400 var(--fs-label)/1.6 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
 }
 .sq-card.is-target {
   border-color: var(--accent);

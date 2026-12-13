@@ -9,6 +9,7 @@
     "css:budget": "css-guard budget",
     "data:refresh": "pnpm --filter portfolio data:refresh",
     "dev": "pnpm --filter portfolio dev",
+    "docs:pin": "pnpm --filter js-packages-site docs:pin",
     "format": "prettier --write . --cache --cache-location .cache/.prettiercache",
     "format:check": "prettier --check . --cache --cache-location .cache/.prettiercache",
     "lint": "eslint . --cache --cache-location .cache/.eslintcache",

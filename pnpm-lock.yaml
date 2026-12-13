@@ -248,6 +248,25 @@ importers:
         specifier: ^8.74.0
         version: 8.74.0(eslint@9.39.5(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3)
 
+  apps/js-packages:
+    dependencies:
+      '@arnaud-zg/design':
+        specifier: workspace:*
+        version: link:../../packages/design
+      '@astrojs/starlight':
+        specifier: ^0.43.1
+        version: 0.43.1(astro@7.4.13(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))(supports-color@9.4.0)(typescript@6.0.3)
+      astro:
+        specifier: ^7.4.13
+        version: 7.4.13(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)
+    devDependencies:
+      '@starlight-importer/github':
+        specifier: 0.1.0-nightly.0
+        version: 0.1.0-nightly.0(starlight-importer@0.1.0-nightly.0)
+      starlight-importer:
+        specifier: 0.1.0-nightly.0
+        version: 0.1.0-nightly.0
+
   apps/portfolio:
     dependencies:
       '@arnaud-zg/analytics':
@@ -335,18 +354,6 @@ importers:
       zod:
         specifier: ^4.6.7
         version: 4.6.7
-
-  templates/sub-site:
-    dependencies:
-      '@arnaud-zg/design':
-        specifier: workspace:*
-        version: link:../../packages/design
-      '@astrojs/starlight':
-        specifier: ^0.43.1
-        version: 0.43.1(astro@7.4.13(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))(supports-color@9.4.0)(typescript@6.0.3)
-      astro:
-        specifier: ^7.4.13
-        version: 7.4.13(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)
 
 packages:
 
@@ -1612,6 +1619,12 @@ packages:
   '@simple-libs/stream-utils@2.0.0':
     resolution: {integrity: sha512-fCTuZK4QBa+39Oz9l4OGfJfz+GpwCp3AqO7Zch3to99xHPgstVsRFpeQ8LNd2o1Gv8raL2mCFwiaHh7bFSp5DQ==}
     engines: {node: '>=22'}
+
+  '@starlight-importer/github@0.1.0-nightly.0':
+    resolution: {integrity: sha512-myGCFo7Wp9MIM/N90x4r/qew19rDir35V/LEjBO6SVvCyzUehTABWKb95Qd9iNUUDgq1ZUoCYt3w1rKWn9KUMA==}
+    engines: {node: '>=22.12.0'}
+    peerDependencies:
+      starlight-importer: 0.1.0-nightly.0
 
   '@tybys/wasm-util@0.10.5':
     resolution: {integrity: sha512-dOGOPxlaNV+G046mZzN+9C0dAcQZeSKcXiVaM0TYy/LM4ttTmgSBDxYfovcYI8Em3+eAbiAYpvWLOv8+ZVRJKA==}
@@ -3719,6 +3732,11 @@ packages:
   spdx-license-ids@3.0.24:
     resolution: {integrity: sha512-cLS9TtWkIQFyLkJ3/5aFQAOHOSKTlOs/7WDut/XPSdjom1fJhUdkepeJAKXa9Y05+FabHd0sti+Et559vDtkpQ==}
 
+  starlight-importer@0.1.0-nightly.0:
+    resolution: {integrity: sha512-sh8TLFEBB8BKrKgsHhxqYqfRA+Viyir0w9YmJYZ7cFsNDLv6wZPollI9HyRDvc+L0wKI33eslQf9/QoP9Sqq0g==}
+    engines: {node: '>=22.12.0'}
+    hasBin: true
+
   std-env@4.3.0:
     resolution: {integrity: sha512-OtU/EgQ1kIm5KwqQpBC6ZEMXrZRui11w8zgfTWp8cdO9B8OaPsbA8bTHO2P+HNo1VlUTGMVBwPhydu6poeXiag==}
 
@@ -5448,6 +5466,10 @@ snapshots:
 
   '@simple-libs/stream-utils@2.0.0': {}
 
+  '@starlight-importer/github@0.1.0-nightly.0(starlight-importer@0.1.0-nightly.0)':
+    dependencies:
+      starlight-importer: 0.1.0-nightly.0
+
   '@tybys/wasm-util@0.10.5':
     dependencies:
       tslib: 2.9.1
@@ -6961,8 +6983,8 @@ snapshots:
 
   magicast@0.5.5:
     dependencies:
-      '@babel/parser': 7.29.14
-      '@babel/types': 7.29.14
+      '@babel/parser': 7.29.15
+      '@babel/types': 7.29.15
       source-map-js: 1.2.4
 
   markdown-extensions@2.0.0: {}
@@ -8089,6 +8111,8 @@ snapshots:
       spdx-license-ids: 3.0.24
 
   spdx-license-ids@3.0.24: {}
+
+  starlight-importer@0.1.0-nightly.0: {}
 
   std-env@4.3.0: {}
 

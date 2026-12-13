@@ -29,6 +29,12 @@ export type Station = {
   milestones?: { at: string; label: string; title?: string }[];
 };
 
+// Where the site is served: `/`, or a preview's folder.
+const home = process.env.BASE_PATH ?? "/";
+
+// The js-packages packages whose docs the site serves, by package name.
+const jsPackagesDocs: string[] = ["expo-native-guard"];
+
 export default {
   // ─── Site ──────────────────────────────────────────────────────────────────────────────────
   site: {
@@ -45,22 +51,26 @@ export default {
       "Arnaud Zheng, software engineer working on platform at Doctolib, previously senior engineer at PayFit. Open-source tools for monorepos, Expo and Vite, agent skills, and contributions to rspack and Module Federation.",
   },
 
-  // Sites under the same address. Home follows BASE_PATH, which a preview ship sets, linked from the header and the footer. Turn `live` on once a
-  // site is deployed: until then nothing links to it. Sub-sites keep the same list.
+  // Sites under the same address, linked from the header and the footer. Home follows BASE_PATH,
+  // which a preview ship sets. Docs sites sit under one prefix per kind: /packages/, later
+  // /skills/. The js-packages docs app reads this list too.
   sites: [
     {
       id: "home",
       label: "arnaud-zg",
-      path: process.env.BASE_PATH ?? "/",
+      path: home,
       line: "Portfolio",
       live: true,
     },
     {
       id: "js-packages",
-      label: "js-packages",
-      path: "/js-packages/",
+      label: "packages",
+      path: `${home}packages/`,
       line: "TypeScript tools for monorepos",
-      live: false,
+      // The packages with docs on the site. Each gets a Docs link beside "View on npm". Empty: no
+      // docs site, no links, nothing downloaded.
+      docs: jsPackagesDocs,
+      live: jsPackagesDocs.length > 0,
     },
   ],
 
@@ -151,6 +161,7 @@ export default {
     monthlyReleases: (month: string) => `releases in ${month}`,
     inMonth: (month: string) => `In ${month}`,
     viewOnNpm: "View on npm",
+    docs: "Docs",
     onNpm: (name: string) => `${name} on npm`,
     showDetails: (name: string) => `${name}: show details`,
     earlier: (n: number, from: string, to: string) => `See ${n} earlier libraries · ${from}–${to}`,

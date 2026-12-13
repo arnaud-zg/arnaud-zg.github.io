@@ -7,3 +7,7 @@ dist/
 .env
 .cache/
 *.tsbuildinfo
+
+# Written by the js-packages docs app from the pinned docs.
+apps/js-packages/src/content/docs/
+apps/js-packages/sidebar.json

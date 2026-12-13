@@ -56,13 +56,13 @@ as `type(scope): subject`. Switching branch pulls it.
 | `packages/design`    | the shared design                     |
 | `packages/analytics` | consent, tracking plan, providers     |
 | `packages/profile`   | career, tools, contributions, writing |
-| `templates/sub-site` | starts a new sub-site                 |
+| `apps/js-packages`   | the js-packages docs, built into it   |
 
 ## Shared design
 
 [`packages/design`](./packages/design) holds what every site here shares; this portfolio is its
-first user. [`templates/sub-site`](./templates/sub-site) starts a new one. `pnpm preview:sites` runs
-both together.
+first user. [`apps/js-packages`](./apps/js-packages) is a sub-site built from it.
+`pnpm preview:sites` runs both together.
 
 ## Analytics
 

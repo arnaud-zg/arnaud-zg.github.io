@@ -6,7 +6,7 @@ export default defineConfig({
   preset: "recommended",
   styles: {
     source: "packages/design/src",
-    sites: ["apps/portfolio/src", "templates/sub-site/src"],
+    sites: ["apps/portfolio/src", "apps/js-packages/src"],
     // Document-wide states: the theme, a view transition, Starlight's page.
     globalStates: [
       "html",
@@ -18,7 +18,8 @@ export default defineConfig({
     ],
   },
   budget: {
-    sites: { portfolio: "apps/portfolio/dist", "sub-site": "templates/sub-site/dist" },
+    // The js-packages docs build into the portfolio, under /js-packages/.
+    sites: { portfolio: "apps/portfolio/dist" },
     // Pagefind's search index ships no page of ours.
     skip: ["pagefind"],
   },

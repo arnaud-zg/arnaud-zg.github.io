@@ -2,3 +2,6 @@
 **/dist
 **/CHANGELOG.md
 .changeset
+# The js-packages docs, downloaded and imported: checked in js-packages.
+**/.cache
+apps/js-packages/src/content/docs

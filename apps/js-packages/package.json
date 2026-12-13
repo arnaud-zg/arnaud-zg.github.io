@@ -1,0 +1,21 @@
+{
+  "name": "js-packages-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/site.mjs build",
+    "dev": "node scripts/site.mjs dev",
+    "docs:pin": "node scripts/pin.mjs",
+    "preview:build": "PREVIEW_SITES=1 node scripts/site.mjs build --outDir ../../.preview/packages",
+    "typecheck": "astro sync && astro-check"
+  },
+  "dependencies": {
+    "@arnaud-zg/design": "workspace:*",
+    "@astrojs/starlight": "^0.43.1",
+    "astro": "^7.4.13"
+  },
+  "devDependencies": {
+    "@starlight-importer/github": "0.1.0-nightly.0",
+    "starlight-importer": "0.1.0-nightly.0"
+  }
+}
