@@ -26,6 +26,7 @@
     "@arnaud-zg/mission": "workspace:*",
     "@fontsource-variable/m-plus-1": "^5.3.1",
     "@fontsource-variable/m-plus-1-code": "^5.3.1",
+    "expressive-code-fullscreen": "^2.0.0",
     "marked": "^18.3.0",
     "mermaid": "^12.3.0",
     "simple-icons": "^16.38.0"

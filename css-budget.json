@@ -44,59 +44,59 @@
     "gzip": 20455
   },
   "portfolio:/packages/": {
-    "raw": 88862,
-    "gzip": 17904
+    "raw": 95067,
+    "gzip": 18868
   },
   "portfolio:/packages/404.html": {
-    "raw": 84654,
-    "gzip": 17041
+    "raw": 90859,
+    "gzip": 17983
   },
   "portfolio:/packages/expo-native-guard/": {
-    "raw": 101003,
-    "gzip": 20285
+    "raw": 118198,
+    "gzip": 23004
   },
   "portfolio:/packages/expo-native-guard/explanation/": {
-    "raw": 84654,
-    "gzip": 17041
+    "raw": 90859,
+    "gzip": 17983
   },
   "portfolio:/packages/expo-native-guard/how-to/": {
-    "raw": 101003,
-    "gzip": 20285
+    "raw": 118198,
+    "gzip": 23004
   },
   "portfolio:/packages/expo-native-guard/reference/": {
-    "raw": 101003,
-    "gzip": 20285
+    "raw": 118198,
+    "gzip": 23004
   },
   "portfolio:/packages/expo-native-guard/tutorial/": {
-    "raw": 101003,
-    "gzip": 20285
+    "raw": 118198,
+    "gzip": 23004
   },
   "portfolio:/packages/migration-preflight/": {
-    "raw": 101003,
-    "gzip": 20285
+    "raw": 118198,
+    "gzip": 23004
   },
   "portfolio:/packages/migration-preflight/explanation/": {
-    "raw": 84654,
-    "gzip": 17041
+    "raw": 90859,
+    "gzip": 17983
   },
   "portfolio:/packages/migration-preflight/how-to/": {
-    "raw": 101003,
-    "gzip": 20285
+    "raw": 118198,
+    "gzip": 23004
   },
   "portfolio:/packages/migration-preflight/plugins/postgres/": {
-    "raw": 101003,
-    "gzip": 20285
+    "raw": 118198,
+    "gzip": 23004
   },
   "portfolio:/packages/migration-preflight/plugins/sqlite/": {
-    "raw": 101003,
-    "gzip": 20285
+    "raw": 118198,
+    "gzip": 23004
   },
   "portfolio:/packages/migration-preflight/reference/": {
-    "raw": 101003,
-    "gzip": 20285
+    "raw": 118198,
+    "gzip": 23004
   },
   "portfolio:/packages/migration-preflight/tutorial/": {
-    "raw": 101003,
-    "gzip": 20285
+    "raw": 118198,
+    "gzip": 23004
   }
 }

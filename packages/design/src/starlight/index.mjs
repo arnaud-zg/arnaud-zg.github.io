@@ -1,6 +1,8 @@
 // Starlight, in this design. Plain JavaScript: Astro reads it from astro.config, before anything
 // is compiled. Use it as `starlight({ plugins: [design({ site })] })`.
 
+import { pluginFullscreen } from "expressive-code-fullscreen";
+
 const VIRTUAL = "virtual:design/site";
 const RESOLVED = `\0${VIRTUAL}`;
 const part = (name) => `@arnaud-zg/design/starlight/${name}.astro`;
@@ -38,6 +40,13 @@ export default function design({ site }) {
                     overridesByLang: { "sh,bash,shell,console,powershell": { frame: "none" } },
                   },
                   ...(typeof config.expressiveCode === "object" ? config.expressiveCode : {}),
+                  // A long example opens full screen, to read it without scrolling sideways.
+                  plugins: [
+                    pluginFullscreen(),
+                    ...((typeof config.expressiveCode === "object" &&
+                      config.expressiveCode.plugins) ||
+                      []),
+                  ],
                   styleOverrides: {
                     borderRadius: "16px",
                     borderColor: "var(--line)",
