@@ -259,6 +259,12 @@ importers:
       astro:
         specifier: ^7.4.13
         version: 7.4.13(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)
+      astro-mermaid:
+        specifier: ^2.2.2
+        version: 2.2.2(astro@7.4.13(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))(mermaid@12.4.1)
+      mermaid:
+        specifier: ^12.4.1
+        version: 12.4.1
     devDependencies:
       '@starlight-importer/github':
         specifier: 0.1.0-nightly.1
@@ -366,6 +372,12 @@ importers:
       astro:
         specifier: ^7.4.13
         version: 7.4.13(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)
+      astro-mermaid:
+        specifier: ^2.2.2
+        version: 2.2.2(astro@7.4.13(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))(mermaid@12.4.1)
+      mermaid:
+        specifier: ^12.4.1
+        version: 12.4.1
 
 packages:
 
@@ -1965,6 +1977,16 @@ packages:
     peerDependencies:
       astro: ^4.0.0-beta || ^5.0.0-beta || ^3.3.0 || ^6.0.0-beta || ^7.0.0
 
+  astro-mermaid@2.2.2:
+    resolution: {integrity: sha512-CHRcenI+Ix4CHp9nbYJoeJ492+/qNonuJv5sa/nPjeeM0J0Gbl3vjtaLM63xgmuI+vW9AjqCoHaAiZxkP8eAOg==}
+    peerDependencies:
+      '@mermaid-js/layout-elk': ^0.2.0 || ^1.0.0
+      astro: '>=4'
+      mermaid: ^10.0.0 || ^11.0.0 || ^12.0.0
+    peerDependenciesMeta:
+      '@mermaid-js/layout-elk':
+        optional: true
+
   astro-seo-schema@7.0.2:
     resolution: {integrity: sha512-Y33A+HnrVgftHXRKgM0LM56N0ckBEhf6eerF/Lj3isNReJDezLreibMMHuBjlzDkZOTMJgBJrC1TMMxH5mhUCA==}
     peerDependencies:
@@ -3138,6 +3160,10 @@ packages:
 
   mermaid@12.3.0:
     resolution: {integrity: sha512-4113TdXeLAsMruJ79OpFL5O8+LTFXhQqZ260rF3tgUmiNAtRm4Uume04I+65PRN6yZ69J4f8rVYWW8zRk65UYw==}
+    engines: {node: '>=22.12.0'}
+
+  mermaid@12.4.1:
+    resolution: {integrity: sha512-8uCLCSeow+N6CrNzAB54lbNFipC1DOPXZeOTeSlfvJaNUohg0A9eebmJNxs4Ik/OyEDqmF2thvyCzkwkmNnTtg==}
     engines: {node: '>=22.12.0'}
 
   micromark-core-commonmark@2.0.4:
@@ -5870,6 +5896,14 @@ snapshots:
       rehype-expressive-code: 0.44.4
       url-extras: 0.1.0
 
+  astro-mermaid@2.2.2(astro@7.4.13(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))(mermaid@12.4.1):
+    dependencies:
+      astro: 7.4.13(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)
+      import-meta-resolve: 4.2.0
+      mdast-util-to-string: 4.0.0
+      mermaid: 12.4.1
+      unist-util-visit: 5.2.0
+
   astro-seo-schema@7.0.2(astro@7.4.13(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))(schema-dts@1.1.5):
     dependencies:
       astro: 7.4.13(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)
@@ -7173,6 +7207,31 @@ snapshots:
   mdn-data@2.27.1: {}
 
   mermaid@12.3.0:
+    dependencies:
+      '@braintree/sanitize-url': 7.1.2
+      '@iconify/utils': 3.1.7
+      '@mermaid-js/parser': 2.0.1
+      '@types/d3': 7.4.3
+      '@upsetjs/venn.js': 2.0.0
+      chevrotain: 13.2.0
+      cytoscape: 3.35.0
+      cytoscape-cose-bilkent: 4.1.0(cytoscape@3.35.0)
+      cytoscape-fcose: 2.2.0(cytoscape@3.35.0)
+      d3: 7.9.2
+      d3-sankey: 0.12.3
+      dagre-d3-es: 7.0.14
+      dayjs: 1.11.23
+      dompurify: 3.5.0
+      elkjs: 0.12.2
+      es-toolkit: 1.53.2
+      katex: 0.18.10
+      khroma: 2.1.0
+      marked: 16.4.2
+      roughjs: 4.6.6
+      stylis: 4.4.0
+      ts-dedent: 2.3.0
+
+  mermaid@12.4.1:
     dependencies:
       '@braintree/sanitize-url': 7.1.2
       '@iconify/utils': 3.1.7

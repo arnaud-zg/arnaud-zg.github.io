@@ -1,5 +1,6 @@
 import design from "@arnaud-zg/design/starlight";
 import starlight from "@astrojs/starlight";
+import mermaid from "astro-mermaid";
 import { defineConfig } from "astro/config";
 
 import { info, repo, sidebar } from "./site.config.mjs";
@@ -10,6 +11,9 @@ export default defineConfig({
   site: "https://arnaud-zg.github.io",
   base: "/docs",
   integrations: [
+    // Draws ```mermaid blocks in the browser, in the light or dark theme. Before Starlight, which
+    // would otherwise show them as code.
+    mermaid(),
     starlight({
       title: "Example",
       description: "An example docs site: pages written by hand, dressed by the shared design.",

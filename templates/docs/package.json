@@ -11,6 +11,8 @@
   "dependencies": {
     "@arnaud-zg/design": "workspace:*",
     "@astrojs/starlight": "^0.43.1",
-    "astro": "^7.4.13"
+    "astro": "^7.4.13",
+    "astro-mermaid": "^2.2.2",
+    "mermaid": "^12.4.1"
   }
 }

@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import design from "@arnaud-zg/design/starlight";
 import starlight from "@astrojs/starlight";
+import mermaid from "astro-mermaid";
 import { defineConfig } from "astro/config";
 
 import pkg from "../portfolio/package.json" with { type: "json" };
@@ -21,6 +22,9 @@ export default defineConfig({
   site: config.site.url,
   base: baseOf(kind),
   integrations: [
+    // Draws ```mermaid blocks in the browser, in the light or dark theme. Before Starlight, which
+    // would otherwise show them as code.
+    mermaid(),
     starlight({
       title: site?.label ?? kind,
       description: site?.line,
