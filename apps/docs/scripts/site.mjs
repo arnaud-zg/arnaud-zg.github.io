@@ -103,6 +103,32 @@ const write = (out, text) => {
 // The words of the home page. Guides are named by the emoji their title opens with, as doc-compass
 // writes them; a page without one keeps its own title.
 const LABELS = { install: "Install", guides: "Guides" };
+/**
+ * Deletes each older version in `.cache/versions` that no pin lists any more, such as v0.2 once
+ * three newer lines exist: a version left the pin for good, so its copy only takes space.
+ */
+const prune = (pinned) => {
+  const cache = path.join(here, ".cache/versions");
+  const kept = new Set(
+    Object.entries(pinned).flatMap(([repo, pin]) =>
+      Object.values(pin.versions ?? {})
+        .flat()
+        .map((version) => path.join(repo, version.ref.replaceAll("/", "+"))),
+    ),
+  );
+  if (!fs.existsSync(cache)) return;
+  for (const owner of fs.readdirSync(cache)) {
+    for (const name of fs.readdirSync(path.join(cache, owner))) {
+      const repo = path.join(owner, name);
+      for (const ref of fs.readdirSync(path.join(cache, repo))) {
+        if (kept.has(path.join(repo, ref))) continue;
+        fs.rmSync(path.join(cache, repo, ref), { recursive: true, force: true });
+        say(`deleted ${repo} at ${ref} from the cache: no pin lists it`);
+      }
+    }
+  }
+};
+
 const OLDER = "Older versions";
 const CHANGELOG = "Changelog";
 const KINDS = new Map([
@@ -252,6 +278,7 @@ const olderVersions = (group, versions, { repo, options, base, latest, changelog
 const assemble = (prefix, repos) => {
   const base = baseOf(prefix);
   const pinned = pins();
+  prune(pinned);
   fs.rmSync(content, { recursive: true, force: true });
   const sidebar = [];
   const cards = [];
