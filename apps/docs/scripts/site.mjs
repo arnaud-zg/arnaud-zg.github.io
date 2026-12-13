@@ -1,24 +1,19 @@
-// node scripts/site.mjs build [--outRoot <folder>] | dev [kind]
+// node scripts/site.mjs [--outRoot <folder>]
 // For each prefix of docs (packages, skills...): download every repository's pinned docs (docs only,
 // kept until the pin moves), import them with starlight-importer, put them together under
-// /<kind>/<name>/ with a home page listing them, and build one Starlight site into
-// <outRoot>/<kind>/. A kind with no repository has no site.
+// /<prefix>/<name>/ with a home page listing them, and build one Starlight site into
+// <outRoot>/<prefix>/. A prefix with no repository has no site.
 import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { importDocs, report, writeImport } from "starlight-importer";
+import { source } from "@starlight-importer/github";
+import { importDocs, report } from "starlight-importer";
 
-import { baseOf, kinds, pins, siteOf, urlOf } from "./docs.mjs";
+import { baseOf, fail, pins, prefixes, say, siteOf, urlOf } from "./docs.mjs";
 
 const here = path.resolve(import.meta.dirname, "..");
 const content = path.join(here, "src/content/docs");
-const sidebarFile = path.join(here, "sidebar.json");
-const say = (line) => console.info(`docs: ${line}`);
-const stop = (line, hint) => {
-  console.error(`docs: ${line}${hint ? `\n  ${hint}` : ""}`);
-  process.exit(1);
-};
 const run = (command, args, { cwd = here, env } = {}) => {
   const { status } = spawnSync(command, args, {
     cwd,
@@ -28,13 +23,11 @@ const run = (command, args, { cwd = here, env } = {}) => {
   if (status) process.exit(status);
 };
 
-const { positionals, values } = parseArgs({
-  allowPositionals: true,
+const { outRoot } = parseArgs({
   options: { outRoot: { type: "string", default: "../portfolio/dist" } },
-});
-const dev = positionals[0] === "dev";
+}).values;
 
-if (kinds.length === 0) {
+if (prefixes.length === 0) {
   say("no repository in docs of portfolio.config.ts: no docs site");
   process.exit(0);
 }
@@ -86,72 +79,56 @@ const download = (repo, { ref, commit }) => {
   return folder;
 };
 
-/** The `description` a page's frontmatter holds, for the kind's home page. */
-const descriptionOf = (file) =>
-  fs.existsSync(file)
-    ? (/^description: (".*")$/m.exec(fs.readFileSync(file, "utf8"))?.[1] ?? '""')
-    : '""';
+/** Writes `text` at `out` in Starlight's content folder. */
+const write = (out, text) => {
+  fs.mkdirSync(path.dirname(path.join(content, out)), { recursive: true });
+  fs.writeFileSync(path.join(content, out), text);
+};
 
-/** Every repository of `kind`, imported and put together in Starlight's content folder. */
-const assemble = async (kind, repos) => {
-  const base = baseOf(kind);
+/** Every repository of `prefix`, imported and put together in Starlight's content folder. */
+const assemble = (prefix, repos) => {
+  const base = baseOf(prefix);
   const pinned = pins();
   fs.rmSync(content, { recursive: true, force: true });
-  fs.mkdirSync(content, { recursive: true });
   const sidebar = [];
+  const owners = new Map();
   for (const { repo, only, options } of repos) {
-    const pin = pinned[repo] ?? stop(`${repo} is not pinned yet`, `run pnpm docs:pin ${repo}`);
-    const root = download(repo, pin);
-    const staged = path.join(here, ".cache/import", kind, repo);
+    const pin = pinned[repo] ?? fail(`${repo} is not pinned yet`, `run pnpm docs:pin ${repo}`);
     // The repository comes from this config, so its package.json need not name it.
-    const { source: open } = await import("@starlight-importer/github");
     const imported = importDocs({
-      source: open({ ...options, root, ref: pin.commit, repo }),
+      source: source({ ...options, root: download(repo, pin), ref: pin.commit, repo }),
       base,
       ...(only ? { only } : {}),
     });
     report(imported, `${repo} at ${pin.ref} (${pin.commit.slice(0, 7)})`);
     if (imported.problems.length > 0) process.exit(1);
-    writeImport(imported, path.join(staged, "pages"), path.join(staged, "sidebar.json"));
-    // Each repository's own home page stays out: the kind has one home, listing every repository.
-    for (const name of fs.readdirSync(path.join(staged, "pages"))) {
-      if (name === "index.md") continue;
-      if (fs.existsSync(path.join(content, name))) {
-        stop(`${repo} and another repository both publish ${base}/${name}/`, "keep one in only");
+    // Each repository's own home page stays out: the prefix has one home, listing every repository.
+    for (const [out, text] of imported.pages) {
+      if (out === "index.md") continue;
+      const name = out.split("/")[0];
+      if ((owners.get(name) ?? repo) !== repo) {
+        fail(`${owners.get(name)} and ${repo} both publish ${base}/${name}/`, "keep one in only");
       }
-      fs.cpSync(path.join(staged, "pages", name), path.join(content, name), { recursive: true });
+      owners.set(name, repo);
+      write(out, text);
     }
-    sidebar.push(...JSON.parse(fs.readFileSync(path.join(staged, "sidebar.json"), "utf8")));
+    sidebar.push(...imported.sidebar);
   }
-  const list = sidebar.map(({ label }) => {
-    const description = JSON.parse(descriptionOf(path.join(content, label, "index.md")));
-    return `- [\`${label}\`](${base}/${label}/)${description ? `: ${description}` : ""}`;
-  });
-  const title = kind[0].toUpperCase() + kind.slice(1);
-  fs.writeFileSync(
-    path.join(content, "index.md"),
-    [
-      "---",
-      `title: ${JSON.stringify(title)}`,
-      `description: ${JSON.stringify(siteOf(kind)?.line ?? "")}`,
-      "---",
-      "",
-      ...list,
-      "",
-    ].join("\n"),
-  );
-  fs.writeFileSync(sidebarFile, `${JSON.stringify(sidebar, null, 2)}\n`);
+  const list = sidebar.map(({ label }) => `- [\`${label}\`](${base}/${label}/)`);
+  const title = prefix[0].toUpperCase() + prefix.slice(1);
+  const front = [
+    "---",
+    `title: ${JSON.stringify(title)}`,
+    `description: ${JSON.stringify(siteOf(prefix)?.line ?? "")}`,
+    "---",
+    "",
+  ];
+  write("index.md", [...front, ...list, ""].join("\n"));
+  fs.writeFileSync(path.join(here, "sidebar.json"), `${JSON.stringify(sidebar, null, 2)}\n`);
 };
 
-if (dev) {
-  const wanted = positionals[1] ?? kinds[0][0];
-  const found = kinds.find(([kind]) => kind === wanted) ?? stop(`no repository in docs.${wanted}`);
-  await assemble(...found);
-  run("pnpm", ["exec", "astro", "dev"], { env: { DOCS_KIND: wanted } });
-} else {
-  for (const [kind, docs] of kinds) {
-    await assemble(kind, docs);
-    const outDir = path.resolve(here, values.outRoot, kind);
-    run("pnpm", ["exec", "astro", "build", "--outDir", outDir], { env: { DOCS_KIND: kind } });
-  }
+for (const [prefix, repos] of prefixes) {
+  assemble(prefix, repos);
+  const outDir = path.resolve(here, outRoot, prefix);
+  run("pnpm", ["exec", "astro", "build", "--outDir", outDir], { env: { DOCS_PREFIX: prefix } });
 }

@@ -3,10 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node scripts/site.mjs build",
-    "dev": "node scripts/site.mjs dev",
+    "build": "node scripts/site.mjs",
     "docs:pin": "node scripts/pin.mjs",
-    "preview:build": "PREVIEW_SITES=1 node scripts/site.mjs build --outRoot ../../.preview",
+    "preview:build": "PREVIEW_SITES=1 node scripts/site.mjs --outRoot ../../.preview",
     "typecheck": "astro sync && astro-check"
   },
   "dependencies": {

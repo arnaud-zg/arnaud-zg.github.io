@@ -5,13 +5,7 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 
-import { PIN, pins, repos, urlOf } from "./docs.mjs";
-
-const say = (line) => console.info(`docs: ${line}`);
-const fail = (line, hint) => {
-  console.error(`docs: ${line}${hint ? `\n  ${hint}` : ""}`);
-  process.exit(1);
-};
+import { fail, PIN, pins, repos, say, urlOf } from "./docs.mjs";
 
 const distance = (a, b) => {
   let previous = Array.from({ length: b.length + 1 }, (_, i) => i);
