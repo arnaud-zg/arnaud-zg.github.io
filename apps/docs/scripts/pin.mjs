@@ -3,11 +3,13 @@
 // The exact commit is saved, so a moving branch never changes a build. The release runs it with no
 // argument, so a branch pin never reaches production. Each package's older versions are saved too:
 // the newest release of each line before its current one (each minor below 1.0, each major from
-// 1.0), at most OLDER of them, from the tags Changesets writes, such as `kit@0.3.2`.
+// 1.0), from the tags Changesets writes, such as `kit@0.3.2`, but those the package's
+// `excludeVersions` range covers in portfolio.config.ts.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
+import semver from "semver";
 
-import { fail, PIN, pins, repos, say, urlOf } from "./docs.mjs";
+import { fail, PIN, pins, prefixes, repos, say, urlOf } from "./docs.mjs";
 
 const distance = (a, b) => {
   let previous = Array.from({ length: b.length + 1 }, (_, i) => i);
@@ -74,8 +76,6 @@ const resolve = (repo, ref) => {
   return { commit, branch };
 };
 
-const OLDER = 3;
-
 /** `0.3.2` is on line `v0.3`, `1.4.0` on line `v1`: a reader on a line wants its docs. */
 const lineOf = ([major, minor]) => (major === 0 ? `v0.${minor}` : `v${major}`);
 const parse = (version) => version.split(".").map(Number);
@@ -86,9 +86,10 @@ const newer = (a, b) => {
 
 /**
  * Each package's older versions, from the repository's release tags: `{ kit: [{ name, ref,
- * commit }] }`, newest first. A tag with a prerelease, such as `kit@0.4.0-nightly.1`, is skipped.
+ * commit }] }`, newest first. A tag with a prerelease, such as `kit@0.4.0-nightly.1`, is skipped,
+ * and so is each release `exclude` covers, such as `{ kit: "<0.2.0" }`.
  */
-const versionsOf = (refs) => {
+const versionsOf = (refs, exclude = {}) => {
   const releases = new Map();
   for (const [name, commit] of refs) {
     const tag = /^refs\/tags\/((?:@[^/@]+\/)?[^@]+)@(\d+\.\d+\.\d+)$/.exec(name);
@@ -96,7 +97,7 @@ const versionsOf = (refs) => {
     const [, pkg, version] = tag;
     releases.set(pkg, [
       ...(releases.get(pkg) ?? []),
-      { version: parse(version), ref: name.slice(10), commit },
+      { version: parse(version), raw: version, ref: name.slice(10), commit },
     ]);
   }
   const versions = {};
@@ -105,14 +106,34 @@ const versionsOf = (refs) => {
     const lines = new Map();
     for (const release of rest) {
       const line = lineOf(release.version);
-      if (line !== lineOf(latest.version) && !lines.has(line)) lines.set(line, release);
+      if (line === lineOf(latest.version) || lines.has(line)) continue;
+      // The range only removes older versions: the current one is always the docs' own.
+      if (exclude[pkg] && semver.satisfies(release.raw, exclude[pkg])) continue;
+      lines.set(line, release);
     }
-    const older = [...lines]
-      .slice(0, OLDER)
-      .map(([line, { ref, commit }]) => ({ name: line, ref, commit }));
+    const older = [...lines].map(([line, { ref, commit }]) => ({ name: line, ref, commit }));
     if (older.length > 0) versions[pkg] = older;
   }
   return versions;
+};
+
+/** Each package's `excludeVersions` range for a repository, checked: a typo stops the pin. */
+const excludeOf = (repo) => {
+  const exclude = Object.assign(
+    {},
+    ...prefixes
+      .flatMap(([, list]) => list.filter((entry) => entry.repo === repo))
+      .map((entry) => entry.excludeVersions ?? {}),
+  );
+  for (const [pkg, range] of Object.entries(exclude)) {
+    if (semver.validRange(range) === null) {
+      fail(
+        `excludeVersions of ${pkg} in ${repo} is not a semver range: "${range}"`,
+        'write it as in package.json, such as "<0.2.0" or "<0.2.0 || 0.5.x"',
+      );
+    }
+  }
+  return exclude;
 };
 
 if (repos.length === 0) {
@@ -134,7 +155,7 @@ const kept = Object.fromEntries(Object.entries(pins()).filter(([repo]) => repos.
 for (const repo of chosen ? [chosen] : repos) {
   const name = (chosen && ref) || (await latestRelease(repo));
   const { commit, branch } = resolve(repo, name);
-  const versions = versionsOf(remoteRefs(repo));
+  const versions = versionsOf(remoteRefs(repo), excludeOf(repo));
   kept[repo] = { ref: name, commit, ...(Object.keys(versions).length > 0 ? { versions } : {}) };
   const older = Object.values(versions).flat().length;
   say(`pinned ${repo} at ${name} (${commit.slice(0, 7)}), ${older} older versions`);

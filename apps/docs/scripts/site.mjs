@@ -129,8 +129,8 @@ const write = (out, text) => {
 // writes them; a page without one keeps its own title.
 const LABELS = { install: "Install", guides: "Guides" };
 /**
- * Deletes each older version in `.cache/versions` that no pin lists any more, such as v0.2 once
- * three newer lines exist: a version left the pin for good, so its copy only takes space.
+ * Deletes each older version in `.cache/versions` that no pin lists any more, such as one
+ * `excludeVersions` now covers: a version left the pin for good, so its copy only takes space.
  */
 const prune = (pinned) => {
   const cache = path.join(here, ".cache/versions");

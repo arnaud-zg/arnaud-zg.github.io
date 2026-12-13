@@ -34,15 +34,27 @@ const home = process.env.BASE_PATH ?? "/";
 
 // One repository whose docs the site serves. `only` names the docs to publish, each getting a Docs
 // link beside "View on npm"; unset, all of them. `options` go to @starlight-importer/github, such as
-// `{ layout: "single" }` when its detection is not enough.
-export type DocsRepo = { repo: string; only?: string[]; options?: Record<string, unknown> };
+// `{ layout: "single" }` when its detection is not enough. Every older line of a package gets its
+// docs, from its release tags. `excludeVersions` leaves some out: a semver range per package, as
+// in package.json, such as `{ kit: "<0.2.0" }` or `{ kit: "<0.2.0 || 0.5.x" }`.
+export type DocsRepo = {
+  repo: string;
+  only?: string[];
+  options?: Record<string, unknown>;
+  excludeVersions?: Record<string, string>;
+};
 
 // Docs of other repositories, served at /<prefix>/<name>/ and fetched when the site builds. A new
 // prefix is a new site, with its menu entry; none, no docs site and nothing downloaded.
 const docs: Record<string, DocsRepo[]> = {
   packages: [
     { repo: "arnaud-zg/js-packages", only: ["expo-native-guard"] },
-    { repo: "arnaud-zg/migration-preflight", only: ["migration-preflight"] },
+    {
+      repo: "arnaud-zg/migration-preflight",
+      only: ["migration-preflight"],
+      // Written before the docs had their current layout: they do not import.
+      excludeVersions: { "migration-preflight": "<0.2.0" },
+    },
   ],
   // skills: [{ repo: "arnaud-zg/skills" }], once @starlight-importer/github reads its layout
 };
