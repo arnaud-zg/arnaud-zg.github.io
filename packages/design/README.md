@@ -15,7 +15,7 @@ import starlight from "@astrojs/starlight";
 starlight({ title: "my-site", plugins: [design({ site: info })] });
 ```
 
-1. Copy `apps/js-packages` of this repository, for example as `site/`, without its `scripts/`.
+1. Copy `apps/docs` of this repository, for example as `site/`, without its `scripts/`.
 2. Point its dependency at this package. No npm release needed:
    `"@arnaud-zg/design": "github:arnaud-zg/arnaud-zg.github.io#main&path:/packages/design"`
 3. Set `base` in `astro.config.mjs` to the repository name, and edit `site.config.mjs`.

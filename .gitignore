@@ -8,6 +8,6 @@ dist/
 .cache/
 *.tsbuildinfo
 
-# Written by the js-packages docs app from the pinned docs.
-apps/js-packages/src/content/docs/
-apps/js-packages/sidebar.json
+# Written by the docs app from the pinned docs of other repositories.
+apps/docs/src/content/docs/
+apps/docs/sidebar.json

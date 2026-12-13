@@ -69,10 +69,10 @@ const skillCard = (k: (typeof skills)[number]) => ({
   text: k.use,
   ...(k.explanation ? { opens: `skill-${k.name}`, openLabel: labels.skillDetails(k.name), linkLabel: labels.skillOnGitHub(k.name) } : {}),
 });
-// A package listed in a site's `docs` gets a Docs link to its page there.
+// A name listed in `only` of a docs repository gets a Docs link to its page there.
 const docsOf = (name: string) => {
-  const host = config.sites.find((s) => "docs" in s && s.docs.includes(name));
-  return host ? `${host.path}${name}/` : undefined;
+  const kind = Object.entries(config.docs).find(([, { repos }]) => repos.some((r) => r.only?.includes(name)))?.[0];
+  return kind ? `${config.sites.find((s) => s.id === kind)?.path}${name}/` : undefined;
 };
 const earlier = quests.earlier.map((q) => ({ ...q, year: q.updated.slice(0, 4), label: labels.onNpm(q.name) }));
 // The whole record by repository: years, pull requests, lines merged. The component ranks it.

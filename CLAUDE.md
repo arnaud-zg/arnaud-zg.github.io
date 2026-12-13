@@ -2,7 +2,7 @@
 
 ## Layout
 
-- `apps/`: what runs. `portfolio` is the site; `js-packages` its docs, built into it.
+- `apps/`: what runs. `portfolio` is the site; `docs` the docs of other repositories, built into it.
 - `packages/`: what apps share. Run scripts from the root.
 
 ## UI: always use the design system

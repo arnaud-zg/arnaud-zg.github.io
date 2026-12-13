@@ -32,8 +32,25 @@ export type Station = {
 // Where the site is served: `/`, or a preview's folder.
 const home = process.env.BASE_PATH ?? "/";
 
-// The js-packages packages whose docs the site serves, by package name.
-const jsPackagesDocs: string[] = ["expo-native-guard"];
+// One repository whose docs the site serves. `only` names the docs to publish, each getting a Docs
+// link beside "View on npm"; unset, every doc of the repository is published. `source` reads its
+// layout: `github`, a doc-compass repository, unless set.
+export type DocsRepo = { repo: string; only?: string[]; source?: string };
+// A kind of docs, served under its own prefix: /packages/<name>/, /apps/<name>/.
+export type DocsKind = { line: string; repos: DocsRepo[] };
+
+// Docs fetched from other repositories when the site builds. A kind with no repository has no
+// site, no menu entry and nothing to download.
+const docs: Record<string, DocsKind> = {
+  packages: {
+    line: "TypeScript tools for monorepos",
+    repos: [
+      { repo: "arnaud-zg/js-packages", only: ["expo-native-guard"] },
+      { repo: "arnaud-zg/migration-preflight", only: ["migration-preflight"] },
+    ],
+  },
+  apps: { line: "Apps and their guides", repos: [] },
+};
 
 export default {
   // ─── Site ──────────────────────────────────────────────────────────────────────────────────
@@ -51,9 +68,10 @@ export default {
       "Arnaud Zheng, software engineer working on platform at Doctolib, previously senior engineer at PayFit. Open-source tools for monorepos, Expo and Vite, agent skills, and contributions to rspack and Module Federation.",
   },
 
+  docs,
+
   // Sites under the same address, linked from the header and the footer. Home follows BASE_PATH,
-  // which a preview ship sets. Docs sites sit under one prefix per kind: /packages/, later
-  // /skills/. The js-packages docs app reads this list too.
+  // which a preview ship sets; then one docs site per kind of `docs`, read by apps/docs too.
   sites: [
     {
       id: "home",
@@ -62,16 +80,13 @@ export default {
       line: "Portfolio",
       live: true,
     },
-    {
-      id: "js-packages",
-      label: "packages",
-      path: `${home}packages/`,
-      line: "TypeScript tools for monorepos",
-      // The packages with docs on the site. Each gets a Docs link beside "View on npm". Empty: no
-      // docs site, no links, nothing downloaded.
-      docs: jsPackagesDocs,
-      live: jsPackagesDocs.length > 0,
-    },
+    ...Object.entries(docs).map(([kind, { line, repos }]) => ({
+      id: kind,
+      label: kind,
+      path: `${home}${kind}/`,
+      line,
+      live: repos.length > 0,
+    })),
   ],
 
   // ─── Hero ──────────────────────────────────────────────────────────────────────────────────

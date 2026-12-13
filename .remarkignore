@@ -4,4 +4,4 @@
 .changeset
 # The js-packages docs, downloaded and imported: checked in js-packages.
 **/.cache
-apps/js-packages/src/content/docs
+apps/docs/src/content/docs

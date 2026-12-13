@@ -5,27 +5,31 @@ import { defineConfig } from "astro/config";
 
 import pkg from "../portfolio/package.json" with { type: "json" };
 import config from "../portfolio/portfolio.config.ts";
-import { base, REPO } from "./scripts/docs.mjs";
+import { baseOf, kinds } from "./scripts/docs.mjs";
 
-// Written by `starlight-importer` from the pinned docs, with the pages.
+// One kind of docs per build, chosen by scripts/site.mjs: packages, apps...
+const kind = process.env.DOCS_KIND ?? kinds[0]?.[0] ?? "packages";
+const site = config.sites.find((s) => s.id === kind);
+
+// Written by scripts/site.mjs with the pages, from every repository of the kind.
 const sidebarFile = new URL("./sidebar.json", import.meta.url);
 const sidebar = fs.existsSync(sidebarFile) ? JSON.parse(fs.readFileSync(sidebarFile, "utf8")) : [];
+const github = config.links.find((l) => l.icon === "github")?.href;
 
-// Served at arnaud-zg.github.io/packages, the portfolio's origin, inside its build.
+// Served on the portfolio's origin, inside its build: arnaud-zg.github.io/<kind>/.
 export default defineConfig({
   site: config.site.url,
-  base,
+  base: baseOf(kind),
   integrations: [
     starlight({
-      title: "js-packages",
-      description:
-        "Small, focused TypeScript tools for monorepos: release automation, Expo, Vite and AI agents.",
-      social: [{ icon: "github", label: "GitHub", href: REPO }],
+      title: site?.label ?? kind,
+      description: site?.line,
+      social: github ? [{ icon: "github", label: "GitHub", href: github }] : [],
       sidebar,
       plugins: [
         design({
           site: {
-            id: "js-packages",
+            id: kind,
             brand: config.site.brand,
             sites: config.sites,
             version: pkg.version,
