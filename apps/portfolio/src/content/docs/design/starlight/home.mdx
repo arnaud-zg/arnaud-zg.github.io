@@ -6,13 +6,36 @@ prev: false
 next: false
 ---
 
-import { CardGrid, LinkCard } from "@astrojs/starlight/components";
+import DocsIndex from "@arnaud-zg/design/DocsIndex.astro";
 
-## Packages
-
-Each card opens its own page.
-
-<CardGrid>
-  <LinkCard href="../page/" title="shiplane" description="Release and deploy a monorepo in one command" />
-  <LinkCard href="../page/" title="agent-context-budget" description="Scores the markdown files an AI agent loads" />
-</CardGrid>
+<DocsIndex
+  labels={{ install: "Install", guides: "Guides" }}
+  items={[
+    {
+      name: "shiplane",
+      mark: "🚀",
+      href: "../page/",
+      text: "Release and deploy a monorepo in one command.",
+      install: "npm install -D shiplane",
+      guides: [
+        { label: "Tutorial", href: "../page/" },
+        { label: "How-to guides", href: "../page/" },
+        { label: "Reference", href: "../page/" },
+        { label: "Explanation", href: "../page/" },
+      ],
+      links: [{ label: "npm", href: "https://www.npmjs.com/" }],
+    },
+    {
+      name: "agent-context-budget",
+      mark: "📏",
+      href: "../page/",
+      text: "Scores the markdown files an AI agent loads.",
+      install: "npm install -D agent-context-budget",
+      guides: [
+        { label: "Tutorial", href: "../page/" },
+        { label: "Reference", href: "../page/" },
+      ],
+      links: [{ label: "npm", href: "https://www.npmjs.com/" }],
+    },
+  ]}
+/>

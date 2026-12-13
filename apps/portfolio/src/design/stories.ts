@@ -62,9 +62,9 @@ export const starlightFrames = [
   {
     id: "home",
     name: "Docs home",
-    use: "A title, then cards, with no sidebar.",
-    height: 620,
-    code: "template: splash",
+    use: "A title, then one card per project, with no sidebar. What the docs build writes.",
+    height: 760,
+    code: "template: splash, then <DocsIndex items={…} />",
   },
   {
     id: "page",

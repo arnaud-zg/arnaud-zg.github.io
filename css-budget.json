@@ -1,106 +1,102 @@
 {
   "portfolio:/": {
-    "raw": 55854,
-    "gzip": 13466
+    "raw": 55903,
+    "gzip": 13456
   },
   "portfolio:/design/": {
-    "raw": 59724,
-    "gzip": 14165
+    "raw": 61730,
+    "gzip": 14477
   },
   "portfolio:/design/preview/ending/": {
-    "raw": 29057,
-    "gzip": 8544
+    "raw": 29105,
+    "gzip": 8545
   },
   "portfolio:/design/preview/hero-banner/": {
-    "raw": 29057,
-    "gzip": 8544
+    "raw": 29105,
+    "gzip": 8545
   },
   "portfolio:/design/preview/hero-full/": {
-    "raw": 29057,
-    "gzip": 8544
+    "raw": 29105,
+    "gzip": 8545
   },
   "portfolio:/design/preview/home/": {
-    "raw": 29057,
-    "gzip": 8544
+    "raw": 29105,
+    "gzip": 8545
   },
   "portfolio:/design/preview/masthead/": {
-    "raw": 29057,
-    "gzip": 8544
+    "raw": 29105,
+    "gzip": 8545
   },
   "portfolio:/design/preview/page-head/": {
-    "raw": 29057,
-    "gzip": 8544
+    "raw": 29105,
+    "gzip": 8545
   },
   "portfolio:/design/preview/page/": {
-    "raw": 29057,
-    "gzip": 8544
+    "raw": 29105,
+    "gzip": 8545
   },
   "portfolio:/design/starlight/home/": {
-    "raw": 84769,
-    "gzip": 17327
+    "raw": 87226,
+    "gzip": 17883
   },
   "portfolio:/design/starlight/page/": {
-    "raw": 101003,
-    "gzip": 20465
+    "raw": 100969,
+    "gzip": 20455
   },
   "portfolio:/packages/": {
-    "raw": 83376,
-    "gzip": 16873
+    "raw": 87256,
+    "gzip": 17635
   },
   "portfolio:/packages/404.html": {
     "raw": 83376,
-    "gzip": 16873
+    "gzip": 16872
   },
   "portfolio:/packages/expo-native-guard/": {
     "raw": 101003,
-    "gzip": 20287
+    "gzip": 20285
   },
   "portfolio:/packages/expo-native-guard/explanation/": {
-    "raw": 101003,
-    "gzip": 20287
-  },
-  "portfolio:/packages/expo-native-guard/how-to-fix-native-module-errors/": {
-    "raw": 101003,
-    "gzip": 20287
+    "raw": 83376,
+    "gzip": 16872
   },
   "portfolio:/packages/expo-native-guard/how-to/": {
     "raw": 101003,
-    "gzip": 20287
+    "gzip": 20285
   },
   "portfolio:/packages/expo-native-guard/reference/": {
     "raw": 101003,
-    "gzip": 20287
+    "gzip": 20285
   },
   "portfolio:/packages/expo-native-guard/tutorial/": {
     "raw": 101003,
-    "gzip": 20287
+    "gzip": 20285
   },
   "portfolio:/packages/migration-preflight/": {
     "raw": 101003,
-    "gzip": 20287
+    "gzip": 20285
   },
   "portfolio:/packages/migration-preflight/explanation/": {
     "raw": 83376,
-    "gzip": 16873
+    "gzip": 16872
   },
   "portfolio:/packages/migration-preflight/how-to/": {
     "raw": 101003,
-    "gzip": 20287
+    "gzip": 20285
   },
   "portfolio:/packages/migration-preflight/plugins/postgres/": {
     "raw": 101003,
-    "gzip": 20287
+    "gzip": 20285
   },
   "portfolio:/packages/migration-preflight/plugins/sqlite/": {
     "raw": 101003,
-    "gzip": 20287
+    "gzip": 20285
   },
   "portfolio:/packages/migration-preflight/reference/": {
     "raw": 101003,
-    "gzip": 20287
+    "gzip": 20285
   },
   "portfolio:/packages/migration-preflight/tutorial/": {
     "raw": 101003,
-    "gzip": 20287
+    "gzip": 20285
   }
 }

@@ -1,0 +1,146 @@
+---
+// The home of a docs site: one card per project it documents. The name opens its docs; under it, a
+// line, the install command, its guides by kind (tutorial, how-to...) and where else it lives.
+// Inside Starlight's Markdown, `not-content` keeps Starlight's list and link styles off it.
+import Command from "./Command.astro";
+import Pill from "./Pill.astro";
+type Link = { label: string; href: string };
+interface Props {
+  items: readonly { name: string; mark?: string; href: string; text: string; install?: string; guides: readonly Link[]; links: readonly Link[] }[];
+  labels: { install: string; guides: string };
+}
+const { items, labels } = Astro.props;
+---
+<ul class="docs-index not-content">
+  {items.map((item) => (
+    <li class="docs-entry">
+      <a class="docs-entry-name" href={item.href}>
+        {item.mark && <span class="docs-entry-mark" aria-hidden="true">{item.mark}</span>}
+        <span>{item.name}</span>
+        <span class="docs-entry-arrow" aria-hidden="true">→</span>
+      </a>
+      <p class="docs-entry-text">{item.text}</p>
+      {item.install && <Command label={labels.install} command={item.install} />}
+      {item.guides.length > 0 && (
+        <ul class="docs-entry-guides" aria-label={`${item.name}: ${labels.guides}`}>
+          {item.guides.map((g) => <li><a href={g.href}>{g.label}</a></li>)}
+        </ul>
+      )}
+      {item.links.length > 0 && (
+        <p class="docs-entry-links">{item.links.map((l) => <Pill look="quiet" href={l.href}>{l.label} ↗</Pill>)}</p>
+      )}
+    </li>
+  ))}
+</ul>
+
+<style is:global>
+.docs-index {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.docs-entry {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 24px 24px 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  transition:
+    border-color 260ms var(--ease-out),
+    box-shadow 260ms var(--ease-out);
+}
+.docs-entry:hover,
+.docs-entry:focus-within {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  box-shadow: var(--shadow-lift);
+}
+.docs-entry-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  justify-self: start;
+  font: 500 var(--fs-h3) / 1.3 var(--mono);
+  color: var(--ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.docs-entry-mark {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  font-size: 1.3rem;
+}
+.docs-entry-arrow {
+  color: var(--accent);
+  opacity: 0;
+  translate: -6px 0;
+  transition:
+    opacity 220ms var(--ease-out),
+    translate 220ms var(--ease-out);
+}
+.docs-entry-name:hover,
+.docs-entry-name:focus-visible {
+  color: var(--accent);
+}
+.docs-entry-name:hover .docs-entry-arrow,
+.docs-entry-name:focus-visible .docs-entry-arrow {
+  opacity: 1;
+  translate: 0 0;
+}
+.docs-entry-text {
+  margin: 0;
+  color: var(--ink-lo);
+  line-height: 1.6;
+}
+.docs-entry .command {
+  margin-top: 4px;
+}
+.docs-entry-guides {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.docs-entry-guides a {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: var(--fs-small);
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    border-color 260ms var(--ease-out),
+    color 260ms var(--ease-out),
+    background 260ms var(--ease-out);
+}
+.docs-entry-guides a:hover,
+.docs-entry-guides a:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.docs-entry-links {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 0 0 -12px;
+}
+@media (prefers-reduced-motion: reduce) {
+.docs-entry,
+.docs-entry-arrow,
+.docs-entry-guides a {
+    transition-duration: 0s;
+  }
+}
+</style>
