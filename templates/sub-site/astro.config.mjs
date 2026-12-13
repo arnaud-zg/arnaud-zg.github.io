@@ -11,9 +11,8 @@ export default defineConfig({
   base: "/sub-site",
   integrations: [
     starlight({
-      title: "js-packages",
-      description:
-        "Small, focused TypeScript tools for monorepos: release automation, Expo, Vite and AI agents.",
+      title: "Example",
+      description: "An example sub-site: pages written by hand, dressed by the shared design.",
       social: [{ icon: "github", label: "GitHub", href: repo }],
       sidebar,
       plugins: [design({ site: info })],

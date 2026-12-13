@@ -1,5 +1,5 @@
 // Who this sub-site is, and its pages. Everything visual comes from @arnaud-zg/design.
-export const repo = "https://github.com/arnaud-zg/js-packages";
+export const repo = "https://github.com/arnaud-zg/arnaud-zg.github.io";
 
 // Keep `sites` in step with the portfolio's portfolio.config.ts.
 export const info = {
@@ -11,21 +11,14 @@ export const info = {
       id: "sub-site",
       label: "sub-site",
       path: "/sub-site/",
-      line: "TypeScript tools for monorepos",
+      line: "An example sub-site",
       live: false,
     },
   ],
 };
 
 export const sidebar = [
-  {
-    label: "Packages",
-    items: [
-      "shiplane",
-      "expo-native-guard",
-      "expo-pnpm-catalog",
-      "vite-workspace-resolver",
-      "agent-context-budget",
-    ],
-  },
+  { label: "Start", items: ["getting-started"] },
+  { label: "Guides", items: ["guides/write-a-page", "guides/components"] },
+  { label: "Reference", items: ["reference"] },
 ];

@@ -46,6 +46,10 @@ import "../../styles/workshop.css";
 const levels = ["Tokens", "Atoms", "Molecules", "Sections", "Organisms", "Templates", "Starlight"];
 const id = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 const nav = levels.map((l) => ({ href: `#${id(l)}`, label: l }));
+// A docs page the site serves, from portfolio.config.ts: the first doc of the first prefix.
+const [docsPrefix, docsRepos] = Object.entries(config.docs)[0] ?? ["packages", []];
+const docsName = docsRepos[0]?.only?.[0] ?? docsRepos[0]?.repo.split("/")[1] ?? "a-package";
+const docsHref = `${config.sites.find((s) => s.id === docsPrefix)?.path ?? `/${docsPrefix}/`}${docsName}/`;
 const colors = [["--bg", "Page"], ["--bg-deep", "Page, end of the gradient"], ["--surface", "Card"], ["--surface-hi", "Card, raised"], ["--ink", "Text"], ["--ink-lo", "Secondary text"], ["--line", "Hairline"], ["--accent", "Accent"], ["--accent-soft", "Accent, tint"]];
 const type = [["--fs-h2", "Section title", 300], ["--fs-h3", "Card title", 400], ["--fs-body", "Body text", 400], ["--fs-small", "Secondary text", 400], ["--fs-label", "Label", 400]] as const;
 const spaces = [["--edge", "Page edge"], ["--section", "Between sections"], ["--head", "Under a section head"], ["--radius", "Corner"]];
@@ -130,8 +134,8 @@ const icons = ["github", "linkedin", "substack", "star", "arrow", "pr", "bird"] 
 
         <section id="molecules" class="ws-level">
           <SectionHead title="Molecules" lede="Atoms that do one job together." />
-          <Story name="LinkCard" use="A card that is one link. Leaving the origin opens a new tab." code={'<LinkCard href="/packages/expo-native-guard/" name="expo-native-guard" text="…" />'}>
-            <CardGrid><li><LinkCard href="#molecules" name="shiplane" text="Stays on this site: the page transition runs" /></li><li><LinkCard href={config.links[0].href} name={config.links[0].label} text="Leaves this site: a new tab opens" /></li><li><LinkCard href={config.links[0].href} name="/a-skill" text="Opens a dialog; its corner arrow is the link" opens="ws-md" openLabel="a-skill: why it works" linkLabel="a-skill on GitHub" /></li></CardGrid>
+          <Story name="LinkCard" use="A card that is one link. Leaving the origin opens a new tab." code={`<LinkCard href="${docsHref}" name="${docsName}" text="…" />`}>
+            <CardGrid><li><LinkCard href={docsHref} name={docsName} text="Stays on this site: the page transition runs" /></li><li><LinkCard href={config.links[0].href} name={config.links[0].label} text="Leaves this site: a new tab opens" /></li><li><LinkCard href={config.links[0].href} name="/a-skill" text="Opens a dialog; its corner arrow is the link" opens="ws-md" openLabel="a-skill: why it works" linkLabel="a-skill on GitHub" /></li></CardGrid>
           </Story>
           <Story name="SectionHead" use="Title, lede, then figures." code={'<SectionHead title="Packages" lede="…" />'}><SectionHead title="Packages" lede="Each card opens its own page." /></Story>
           <Story name="Section" use="A band of the page, as wide as the content. Tight sits closer to what is above it: a strip of figures, or the first section under a banner." code={'<Section id="about"{variants} labelledby="about-title">…</Section>'} variants={sectionVariants}>{(v: { space: "default" | "tight" }) => <Section space={v.space}><SectionHead title="A section" lede="Its head, then its parts." /></Section>}</Story>
