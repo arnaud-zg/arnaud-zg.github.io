@@ -33,11 +33,11 @@
       "technical-debt",
       "code-quality"
     ],
-    "updated": "2026-12-01",
+    "updated": "2026-12-13",
     "members": 1,
-    "releases": 25,
+    "releases": 26,
     "monthlyReleases": 1,
-    "yearlyReleases": 5
+    "yearlyReleases": 6
   },
   {
     "name": "eslint-plugin-feature-flags",
@@ -53,11 +53,11 @@
       "feature-toggles",
       "technical-debt"
     ],
-    "updated": "2026-12-01",
+    "updated": "2026-12-13",
     "members": 2,
-    "releases": 12,
+    "releases": 13,
     "monthlyReleases": 2,
-    "yearlyReleases": 3
+    "yearlyReleases": 4
   },
   {
     "name": "expo-native-guard",
@@ -166,11 +166,11 @@
       "prisma",
       "data-integrity"
     ],
-    "updated": "2026-12-01",
+    "updated": "2026-12-13",
     "members": 3,
-    "releases": 22,
+    "releases": 25,
     "monthlyReleases": 8,
-    "yearlyReleases": 22
+    "yearlyReleases": 25
   },
   {
     "name": "popup-sensor",
