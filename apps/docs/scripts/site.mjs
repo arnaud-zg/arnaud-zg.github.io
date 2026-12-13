@@ -165,6 +165,15 @@ const cardOf = ({ label: name, items = [] }, { repo, root, base, pages }) => {
         label: "GitHub",
         href: manifest?.folder ? `${urlOf(repo)}/tree/HEAD/${manifest.folder}` : urlOf(repo),
       },
+      // Each release's tag holds that version's docs: a reader on an older version finds them there.
+      ...(published && manifest?.version
+        ? [
+            {
+              label: "Older versions",
+              href: `${urlOf(repo)}/releases?q=${encodeURIComponent(name)}`,
+            },
+          ]
+        : []),
     ],
   };
 };
