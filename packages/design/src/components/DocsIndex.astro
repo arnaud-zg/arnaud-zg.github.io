@@ -1,12 +1,12 @@
 ---
-// The home of a docs site: one card per project it documents. The name opens its docs; under it, a
-// line, the install command, its guides by kind (tutorial, how-to...) and where else it lives.
+// The home of a docs site: one card per project it documents. The name opens its docs, beside its
+// version; under it, a line, the install command, its guides by kind (tutorial, how-to...) and where else it lives.
 // Inside Starlight's Markdown, `not-content` keeps Starlight's list and link styles off it.
 import Command from "./Command.astro";
 import Pill from "./Pill.astro";
 type Link = { label: string; href: string };
 interface Props {
-  items: readonly { name: string; mark?: string; href: string; text: string; install?: string; guides: readonly Link[]; links: readonly Link[] }[];
+  items: readonly { name: string; mark?: string; version?: string; href: string; text: string; install?: string; guides: readonly Link[]; links: readonly Link[] }[];
   labels: { install: string; guides: string };
 }
 const { items, labels } = Astro.props;
@@ -14,11 +14,14 @@ const { items, labels } = Astro.props;
 <ul class="docs-index not-content">
   {items.map((item) => (
     <li class="docs-entry">
-      <a class="docs-entry-name" href={item.href}>
-        {item.mark && <span class="docs-entry-mark" aria-hidden="true">{item.mark}</span>}
-        <span>{item.name}</span>
-        <span class="docs-entry-arrow" aria-hidden="true">→</span>
-      </a>
+      <p class="docs-entry-head">
+        <a class="docs-entry-name" href={item.href}>
+          {item.mark && <span class="docs-entry-mark" aria-hidden="true">{item.mark}</span>}
+          <span>{item.name}</span>
+          <span class="docs-entry-arrow" aria-hidden="true">→</span>
+        </a>
+        {item.version && <span class="docs-entry-version">{item.version}</span>}
+      </p>
       <p class="docs-entry-text">{item.text}</p>
       {item.install && <Command label={labels.install} command={item.install} />}
       {item.guides.length > 0 && (
@@ -59,15 +62,30 @@ const { items, labels } = Astro.props;
   border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
   box-shadow: var(--shadow-lift);
 }
+.docs-entry-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 0;
+}
 .docs-entry-name {
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  justify-self: start;
   font: 500 var(--fs-h3) / 1.3 var(--mono);
   color: var(--ink);
   text-decoration: none;
   overflow-wrap: anywhere;
+}
+.docs-entry-version {
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font: 400 var(--fs-label) / 1.6 var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--ink-lo);
 }
 .docs-entry-mark {
   display: grid;

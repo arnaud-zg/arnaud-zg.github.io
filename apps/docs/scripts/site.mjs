@@ -10,7 +10,7 @@ import { parseArgs } from "node:util";
 import { source } from "@starlight-importer/github";
 import { importDocs, report } from "starlight-importer";
 
-import { baseOf, fail, pins, prefixes, say, siteOf, urlOf } from "./docs.mjs";
+import { baseOf, fail, pins, prefixes, say, urlOf } from "./docs.mjs";
 
 const here = path.resolve(import.meta.dirname, "..");
 const content = path.join(here, "src/content/docs");
@@ -85,14 +85,44 @@ const write = (out, text) => {
   fs.writeFileSync(path.join(content, out), text);
 };
 
-// The words of the home page, and the guides a card links to, by kind, in reading order.
+// The words of the home page. Guides are named by the emoji their title opens with, as doc-compass
+// writes them; a page without one keeps its own title.
 const LABELS = { install: "Install", guides: "Guides" };
-const GUIDES = [
-  ["tutorial", "Tutorial"],
-  ["how-to", "How-to guides"],
-  ["reference", "Reference"],
-  ["explanation", "Explanation"],
-];
+const KINDS = new Map([
+  ["🚀", "Tutorial"],
+  ["🛠", "How-to guides"],
+  ["📖", "Reference"],
+  ["💡", "Explanation"],
+]);
+const EMOJI = /^(\p{Extended_Pictographic})\uFE0F?\s*/u;
+
+/** The guides of a project's sidebar group: one link per kind, counted, then its other pages. */
+const guidesOf = (items, href, within = "") => {
+  const links = new Map();
+  for (const item of items) {
+    const found = item.slug
+      ? [[guideLabel(item, within), href(item.slug)]]
+      : [...guidesOf(item.items, href, `${item.label}: `)].map(([label, l]) => [
+          label,
+          l.href,
+          l.count,
+        ]);
+    // The overview has no label of its own here: the card's name opens it.
+    if (item.slug && item.slug.split("/").length === 1) continue;
+    for (const [label, to, count = 1] of found) {
+      const seen = links.get(label);
+      links.set(label, seen ? { ...seen, count: seen.count + count } : { href: to, count });
+    }
+  }
+  return links;
+};
+
+/** A page's name on its card: its kind, by its emoji, or its own title, the last part of a path. */
+const guideLabel = ({ label }, within) => {
+  const emoji = label.match(EMOJI)?.[1] ?? "";
+  const kind = within ? undefined : KINDS.get(emoji);
+  return kind ?? `${within}${label.replace(EMOJI, "").split("/").pop()}`;
+};
 
 /** The package.json of `name` in a downloaded repository, and its folder: its own, or the root. */
 const manifestOf = (root, name) =>
@@ -112,10 +142,12 @@ const markOf = (page, name) => {
 /** One card of the home page, from a project's sidebar group and its package.json. */
 const cardOf = ({ label: name, items = [] }, { repo, root, base, pages }) => {
   const manifest = manifestOf(root, name);
-  const index = new Map(pages).get(`${name}/index.md`) ?? "";
-  const slugs = items.filter((item) => item.slug).map((item) => item.slug);
-  const guides = GUIDES.flatMap(([kind, label]) =>
-    slugs.includes(`${name}/${kind}`) ? [{ label, href: `${base}/${name}/${kind}/` }] : [],
+  const index = pages.get(`${name}/index.md`) ?? "";
+  const guides = [...guidesOf(items, (slug) => `${base}/${slug}/`)].map(
+    ([label, { href, count }]) => ({
+      label: count > 1 ? `${label} · ${count}` : label,
+      href,
+    }),
   );
   const published = manifest && !manifest.private;
   const mark = markOf(index, name);
@@ -123,6 +155,7 @@ const cardOf = ({ label: name, items = [] }, { repo, root, base, pages }) => {
     name,
     ...(mark ? { mark } : {}),
     href: `${base}/${name}/`,
+    ...(manifest?.version ? { version: `v${manifest.version}` } : {}),
     text: manifest?.description ?? "",
     ...(published ? { install: `npm install ${name}` } : {}),
     guides,
@@ -143,6 +176,7 @@ const assemble = (prefix, repos) => {
   fs.rmSync(content, { recursive: true, force: true });
   const sidebar = [];
   const cards = [];
+  let total = 0;
   const owners = new Map();
   for (const { repo, only, options } of repos) {
     const pin = pinned[repo] ?? fail(`${repo} is not pinned yet`, `run pnpm docs:pin ${repo}`);
@@ -167,10 +201,11 @@ const assemble = (prefix, repos) => {
     }
     sidebar.push(...imported.sidebar);
     const { pages } = imported;
+    total += [...pages.keys()].filter((out) => out !== "index.md").length;
     cards.push(...imported.sidebar.map((group) => cardOf(group, { repo, root, base, pages })));
   }
   const title = prefix[0].toUpperCase() + prefix.slice(1);
-  const line = siteOf(prefix)?.line ?? "";
+  const line = `${cards.length} ${prefix}, ${total} pages of docs, each from its repository at a release.`;
   const front = [
     "---",
     `title: ${JSON.stringify(title)}`,
