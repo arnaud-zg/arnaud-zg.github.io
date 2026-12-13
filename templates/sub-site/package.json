@@ -1,0 +1,16 @@
+{
+  "name": "sub-site-template",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "astro build",
+    "dev": "astro dev",
+    "preview:build": "PREVIEW_SITES=1 astro build --outDir ../../.preview/sub-site",
+    "typecheck": "astro sync && astro-check"
+  },
+  "dependencies": {
+    "@arnaud-zg/design": "workspace:*",
+    "@astrojs/starlight": "^0.43.1",
+    "astro": "^7.4.13"
+  }
+}

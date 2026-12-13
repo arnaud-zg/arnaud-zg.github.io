@@ -15,13 +15,16 @@ import starlight from "@astrojs/starlight";
 starlight({ title: "my-site", plugins: [design({ site: info })] });
 ```
 
-1. Copy `apps/docs` of this repository, for example as `site/`, without its `scripts/`.
+1. Copy `templates/sub-site` into the other repository, for example as `site/`.
 2. Point its dependency at this package. No npm release needed:
    `"@arnaud-zg/design": "github:arnaud-zg/arnaud-zg.github.io#main&path:/packages/design"`
 3. Set `base` in `astro.config.mjs` to the repository name, and edit `site.config.mjs`.
 4. Write pages in `src/content/docs`. Sub-sites have no hero: pages start with their title.
-5. Add the site to `sites` in `apps/portfolio/portfolio.config.ts`. Set `live: true` once it is
-   deployed.
+5. Add the site to `sites` in `apps/portfolio/portfolio.config.ts` and in the sub-site. Set
+   `live: true` once it is deployed.
+
+Docs already written in another repository need no copy: add the repository to `docs` in
+`apps/portfolio/portfolio.config.ts`, and `apps/docs` imports them.
 
 A site's own `components` overrides win over the plugin's. Search works in a build, not in
 `astro dev`.

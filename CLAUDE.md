@@ -3,7 +3,8 @@
 ## Layout
 
 - `apps/`: what runs. `portfolio` is the site; `docs` the docs of other repositories, built into it.
-- `packages/`: what apps share. Run scripts from the root.
+- `packages/`: what apps share. `templates/`: an example sub-site to copy. Run scripts from the
+  root.
 
 ## UI: always use the design system
 

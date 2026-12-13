@@ -17,7 +17,7 @@
     "lint:md": "remark . --frail --quiet",
     "prepare": "lefthook install",
     "preview": "pnpm --filter portfolio preview",
-    "preview:sites": "pnpm --filter portfolio preview:build && pnpm --filter docs-site preview:build && pnpm --filter portfolio preview:serve",
+    "preview:sites": "pnpm --filter portfolio preview:build && pnpm --filter docs-site preview:build && pnpm --filter sub-site-template preview:build && pnpm --filter portfolio preview:serve",
     "release": "shiplane",
     "test": "node --test \"packages/*/test/*.test.ts\"",
     "typecheck": "pnpm -r typecheck",
