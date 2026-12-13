@@ -11,3 +11,4 @@ dist/
 # Written by the docs app from the pinned docs of other repositories.
 apps/docs/src/content/docs/
 apps/docs/sidebar.json
+apps/docs/changelogs.json

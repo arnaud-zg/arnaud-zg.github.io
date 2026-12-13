@@ -3,6 +3,8 @@
 // kept until the pin moves), import them with starlight-importer, put them together under
 // /<prefix>/<name>/ with a home page of one card each, and build one Starlight site into
 // <outRoot>/<prefix>/. A prefix with no repository has no site.
+// Each package's older versions, as docs:pin saved them, sit under /<prefix>/<name>/<version>/, and
+// its changelog under /<prefix>/<name>/changelog/, from the CHANGELOG.md Changesets writes.
 import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -32,19 +34,41 @@ if (prefixes.length === 0) {
   process.exit(0);
 }
 
-/** The repository's pinned commit, docs only: no history, no source code. */
-const download = (repo, { ref, commit }) => {
-  const folder = path.join(here, ".cache/repos", repo);
-  let at;
+// What a download keeps: the docs and what the importer reads beside them.
+const SPARSE = [
+  "/docs/",
+  "/doc-compass.json",
+  "/package.json",
+  "/CHANGELOG.md",
+  "/packages/*/README.md",
+  "/packages/*/package.json",
+  "/packages/*/CHANGELOG.md",
+];
+
+/** The commit and the files a download in `folder` holds, or nothing when there is none. */
+const downloaded = (folder) => {
   try {
-    at = execFileSync("git", ["-C", folder, "rev-parse", "HEAD"], {
+    const at = execFileSync("git", ["-C", folder, "rev-parse", "HEAD"], {
+      encoding: "utf8",
+      stdio: "pipe",
+    }).trim();
+    const sparse = execFileSync("git", ["-C", folder, "sparse-checkout", "list"], {
       encoding: "utf8",
       stdio: "pipe",
     });
+    return { at, sparse: sparse.trim().split("\n") };
   } catch {
-    at = undefined;
+    return undefined;
   }
-  if (at?.trim() === commit) return folder;
+};
+
+/**
+ * The repository at a pinned commit, docs only: no history, no source code. The latest docs go in
+ * `.cache/repos/<repo>`, an older version in `.cache/versions/<repo>/<ref>`.
+ */
+const download = (repo, { ref, commit }, folder = path.join(here, ".cache/repos", repo)) => {
+  const held = downloaded(folder);
+  if (held?.at === commit && SPARSE.every((file) => held.sparse.includes(file))) return folder;
   say(`downloading ${repo} at ${ref} (${commit.slice(0, 7)}), docs only`);
   fs.rmSync(folder, { recursive: true, force: true });
   fs.mkdirSync(folder, { recursive: true });
@@ -52,16 +76,7 @@ const download = (repo, { ref, commit }) => {
     run("git", ["-c", "advice.detachedHead=false", ...args], { cwd: folder });
   git("init", "-q");
   git("remote", "add", "origin", urlOf(repo));
-  git(
-    "sparse-checkout",
-    "set",
-    "--no-cone",
-    "/docs/",
-    "/doc-compass.json",
-    "/package.json",
-    "/packages/*/README.md",
-    "/packages/*/package.json",
-  );
+  git("sparse-checkout", "set", "--no-cone", ...SPARSE);
   git("fetch", "-q", "--depth", "1", "--filter", "blob:none", "origin", commit);
   git("checkout", "-q", "FETCH_HEAD");
   // Links to source files, examples or images go to GitHub, so only their existence matters: each
@@ -88,6 +103,34 @@ const write = (out, text) => {
 // The words of the home page. Guides are named by the emoji their title opens with, as doc-compass
 // writes them; a page without one keeps its own title.
 const LABELS = { install: "Install", guides: "Guides" };
+/**
+ * Deletes each older version in `.cache/versions` that no pin lists any more, such as v0.2 once
+ * three newer lines exist: a version left the pin for good, so its copy only takes space.
+ */
+const prune = (pinned) => {
+  const cache = path.join(here, ".cache/versions");
+  const kept = new Set(
+    Object.entries(pinned).flatMap(([repo, pin]) =>
+      Object.values(pin.versions ?? {})
+        .flat()
+        .map((version) => path.join(repo, version.ref.replaceAll("/", "+"))),
+    ),
+  );
+  if (!fs.existsSync(cache)) return;
+  for (const owner of fs.readdirSync(cache)) {
+    for (const name of fs.readdirSync(path.join(cache, owner))) {
+      const repo = path.join(owner, name);
+      for (const ref of fs.readdirSync(path.join(cache, repo))) {
+        if (kept.has(path.join(repo, ref))) continue;
+        fs.rmSync(path.join(cache, repo, ref), { recursive: true, force: true });
+        say(`deleted ${repo} at ${ref} from the cache: no pin lists it`);
+      }
+    }
+  }
+};
+
+const OLDER = "Older versions";
+const CHANGELOG = "Changelog";
 const KINDS = new Map([
   ["🚀", "Tutorial"],
   ["🛠", "How-to guides"],
@@ -140,15 +183,18 @@ const markOf = (page, name) => {
 };
 
 /** One card of the home page, from a project's sidebar group and its package.json. */
-const cardOf = ({ label: name, items = [] }, { repo, root, base, pages }) => {
+const cardOf = ({ label: name, items = [] }, { repo, root, base, pages, changelogs }) => {
   const manifest = manifestOf(root, name);
   const index = pages.get(`${name}/index.md`) ?? "";
-  const guides = [...guidesOf(items, (slug) => `${base}/${slug}/`)].map(
+  // Older versions are for the few on an old release: the card shows the latest docs only.
+  const latestItems = items.filter((item) => item.label !== OLDER);
+  const guides = [...guidesOf(latestItems, (slug) => `${base}/${slug}/`)].map(
     ([label, { href, count }]) => ({
       label: count > 1 ? `${label} · ${count}` : label,
       href,
     }),
   );
+  if (changelogs.has(name)) guides.push({ label: CHANGELOG, href: `${base}/${name}/changelog/` });
   const published = manifest && !manifest.private;
   const mark = markOf(index, name);
   return {
@@ -169,13 +215,74 @@ const cardOf = ({ label: name, items = [] }, { repo, root, base, pages }) => {
   };
 };
 
+/** Where a version opens: its overview, else its first page. */
+const firstSlug = (pages) => {
+  const outs = [...pages.keys()];
+  const first = outs.find((out) => out.endsWith("/index.md")) ?? outs[0] ?? "";
+  return first.replace(/\.md$/, "").replace(/\/index$/, "");
+};
+
+const escape = (text) =>
+  text.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+/** What the top of an older version's pages says: which version, and the way to the latest. */
+const bannerOf = ({ name, version, latest, base, changelog }) => {
+  const at = `${base}/${name}/`;
+  const changes = changelog ? ` or <a href="${at}changelog/">see what changed</a>` : "";
+  return `You are reading ${escape(name)} ${escape(version)}. <a href="${at}">Read the latest${
+    latest ? `, v${escape(latest)}` : ""
+  }</a>${changes}.`;
+};
+
+/** `v0.3` and `0.3.2` as numbers to compare: `[0, 3]`, `[0, 3, 2]`. */
+const numbers = (version) => version.replace(/^v/, "").split(".").map(Number);
+/** Whether line `name` (`v0.3`, `v1`) is older than `latest` (`0.4.1`): its last number is lower. */
+const before = (name, latest) => {
+  const line = numbers(name);
+  const current = numbers(latest).slice(0, line.length);
+  const i = line.findIndex((n, at) => n !== current[at]);
+  return i !== -1 && line[i] < current[i];
+};
+
+/**
+ * The older versions of `group`, as docs:pin saved them, imported under `<group>/<version>/`. A
+ * version whose docs do not import, such as one from before the docs had their place, is left out.
+ */
+const olderVersions = (group, versions, { repo, options, base, latest, changelog }) =>
+  // Only lines before the docs' own version: a repository pinned at an older commit has them too.
+  versions
+    .filter(({ name }) => !latest || before(name, latest))
+    .flatMap((version) => {
+      const root = download(
+        repo,
+        version,
+        path.join(here, ".cache/versions", repo, version.ref.replaceAll("/", "+")),
+      );
+      const imported = importDocs({
+        source: source({ ...options, root, ref: version.commit, repo }),
+        base,
+        only: [group],
+        version: {
+          name: version.name,
+          banner: bannerOf({ name: group, version: version.name, latest, base, changelog }),
+        },
+      });
+      if (imported.problems.length > 0 || imported.pages.size === 0) {
+        say(`${group} ${version.name} left out: its docs at ${version.ref} do not import`);
+        return [];
+      }
+      return [{ name: version.name, pages: imported.pages }];
+    });
+
 /** Every repository of `prefix`, imported and put together in Starlight's content folder. */
 const assemble = (prefix, repos) => {
   const base = baseOf(prefix);
   const pinned = pins();
+  prune(pinned);
   fs.rmSync(content, { recursive: true, force: true });
   const sidebar = [];
   const cards = [];
+  const changelogs = [];
   let total = 0;
   const owners = new Map();
   for (const { repo, only, options } of repos) {
@@ -199,10 +306,50 @@ const assemble = (prefix, repos) => {
       owners.set(name, repo);
       write(out, text);
     }
+    // An importer older than versions returns no changelogs: it cannot place older versions either.
+    const found = imported.changelogs ?? new Map();
+    if (!imported.changelogs && pin.versions) {
+      fail("this starlight-importer cannot import older versions", "update starlight-importer");
+    }
+    for (const group of imported.sidebar) {
+      const name = group.label;
+      const changelog = found.get(name);
+      if (changelog) {
+        changelogs.push({
+          name,
+          base: `${name}/changelog`,
+          // starlight-changelogs reads it from the site's folder.
+          changelog: path.relative(here, path.join(root, changelog)),
+        });
+      }
+      const latest = manifestOf(root, name)?.version;
+      const older = olderVersions(name, pin.versions?.[name] ?? [], {
+        repo,
+        options,
+        base,
+        latest,
+        changelog,
+      });
+      for (const { pages } of older) {
+        for (const [out, text] of pages) write(out, text);
+      }
+      // The versions come after the guides: the latest docs are what most readers want.
+      if (older.length > 0) {
+        group.items.push({
+          label: OLDER,
+          collapsed: true,
+          items: older.map((v) => ({ label: v.name, slug: firstSlug(v.pages) })),
+        });
+      }
+    }
     sidebar.push(...imported.sidebar);
     const { pages } = imported;
     total += [...pages.keys()].filter((out) => out !== "index.md").length;
-    cards.push(...imported.sidebar.map((group) => cardOf(group, { repo, root, base, pages })));
+    cards.push(
+      ...imported.sidebar.map((group) =>
+        cardOf(group, { repo, root, base, pages, changelogs: found }),
+      ),
+    );
   }
   const title = prefix[0].toUpperCase() + prefix.slice(1);
   const line = `${cards.length} ${prefix}, ${total} pages of docs, each from its repository at a release.`;
@@ -221,6 +368,7 @@ const assemble = (prefix, repos) => {
   const props = JSON.stringify({ labels: LABELS, items: cards });
   write("index.mdx", [...front, line, "", `<DocsIndex {...${props}} />`, ""].join("\n"));
   fs.writeFileSync(path.join(here, "sidebar.json"), `${JSON.stringify(sidebar, null, 2)}\n`);
+  fs.writeFileSync(path.join(here, "changelogs.json"), `${JSON.stringify(changelogs, null, 2)}\n`);
 };
 
 for (const [prefix, repos] of prefixes) {

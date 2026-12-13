@@ -1,7 +1,9 @@
 // pnpm docs:pin                    every repository at its newest release (the release step)
 // pnpm docs:pin <repo> [ref]       one repository at a tag, a branch or a full commit
 // The exact commit is saved, so a moving branch never changes a build. The release runs it with no
-// argument, so a branch pin never reaches production.
+// argument, so a branch pin never reaches production. Each package's older versions are saved too:
+// the newest release of each line before its current one (each minor below 1.0, each major from
+// 1.0), at most OLDER of them, from the tags Changesets writes, such as `kit@0.3.2`.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 
@@ -72,6 +74,47 @@ const resolve = (repo, ref) => {
   return { commit, branch };
 };
 
+const OLDER = 3;
+
+/** `0.3.2` is on line `v0.3`, `1.4.0` on line `v1`: a reader on a line wants its docs. */
+const lineOf = ([major, minor]) => (major === 0 ? `v0.${minor}` : `v${major}`);
+const parse = (version) => version.split(".").map(Number);
+const newer = (a, b) => {
+  for (let i = 0; i < 3; i += 1) if (a[i] !== b[i]) return b[i] - a[i];
+  return 0;
+};
+
+/**
+ * Each package's older versions, from the repository's release tags: `{ kit: [{ name, ref,
+ * commit }] }`, newest first. A tag with a prerelease, such as `kit@0.4.0-nightly.1`, is skipped.
+ */
+const versionsOf = (refs) => {
+  const releases = new Map();
+  for (const [name, commit] of refs) {
+    const tag = /^refs\/tags\/((?:@[^/@]+\/)?[^@]+)@(\d+\.\d+\.\d+)$/.exec(name);
+    if (!tag) continue;
+    const [, pkg, version] = tag;
+    releases.set(pkg, [
+      ...(releases.get(pkg) ?? []),
+      { version: parse(version), ref: name.slice(10), commit },
+    ]);
+  }
+  const versions = {};
+  for (const [pkg, list] of releases) {
+    const [latest, ...rest] = list.toSorted((a, b) => newer(a.version, b.version));
+    const lines = new Map();
+    for (const release of rest) {
+      const line = lineOf(release.version);
+      if (line !== lineOf(latest.version) && !lines.has(line)) lines.set(line, release);
+    }
+    const older = [...lines]
+      .slice(0, OLDER)
+      .map(([line, { ref, commit }]) => ({ name: line, ref, commit }));
+    if (older.length > 0) versions[pkg] = older;
+  }
+  return versions;
+};
+
 if (repos.length === 0) {
   say("no repository in docs of portfolio.config.ts, nothing to pin");
   process.exit(0);
@@ -91,8 +134,10 @@ const kept = Object.fromEntries(Object.entries(pins()).filter(([repo]) => repos.
 for (const repo of chosen ? [chosen] : repos) {
   const name = (chosen && ref) || (await latestRelease(repo));
   const { commit, branch } = resolve(repo, name);
-  kept[repo] = { ref: name, commit };
-  say(`pinned ${repo} at ${name} (${commit.slice(0, 7)})`);
+  const versions = versionsOf(remoteRefs(repo));
+  kept[repo] = { ref: name, commit, ...(Object.keys(versions).length > 0 ? { versions } : {}) };
+  const older = Object.values(versions).flat().length;
+  say(`pinned ${repo} at ${name} (${commit.slice(0, 7)}), ${older} older versions`);
   if (branch) say("a branch pin is for checking: the release pins the newest release again");
 }
 fs.writeFileSync(PIN, `${JSON.stringify(kept, null, 2)}\n`);
