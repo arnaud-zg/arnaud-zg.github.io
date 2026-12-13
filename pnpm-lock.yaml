@@ -265,6 +265,9 @@ importers:
       mermaid:
         specifier: ^12.4.1
         version: 12.4.1
+      starlight-changelogs:
+        specifier: ^0.7.2
+        version: 0.7.2(@astrojs/starlight@0.43.1(astro@7.4.13(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))(supports-color@9.4.0)(typescript@6.0.3))(astro@7.4.13(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))(supports-color@9.4.0)
     devDependencies:
       '@starlight-importer/github':
         specifier: 0.1.0-nightly.2
@@ -446,6 +449,11 @@ packages:
         optional: true
       typescript-eslint:
         optional: true
+
+  '@ascorbic/loader-utils@1.0.2':
+    resolution: {integrity: sha512-pg43g83gojVtEsAkXfjWuzJhuXneJp4wM/leBftGkCPV3yxKgB92EWA+nWu735BgbBMph3P7DrVqVc3ikt+dJA==}
+    peerDependencies:
+      astro: ^4.14.0 || ^5.0.0-beta.0
 
   '@astrojs/astro2tsx@0.1.4':
     resolution: {integrity: sha512-5dJqY4i1AlXxcsSFHkaegnrgdVs9J4U93y/YF0xmvmSOcNYVQnf4db3IhvqHZ5v8biLPlPlFmlYsqHj0c4/ZSA==}
@@ -3770,6 +3778,11 @@ packages:
   spdx-license-ids@3.0.24:
     resolution: {integrity: sha512-cLS9TtWkIQFyLkJ3/5aFQAOHOSKTlOs/7WDut/XPSdjom1fJhUdkepeJAKXa9Y05+FabHd0sti+Et559vDtkpQ==}
 
+  starlight-changelogs@0.7.2:
+    resolution: {integrity: sha512-fGz7EbNZMHQlApXVLegNPAwZyahlXYGgO8zen5xajd0TwsCbxe/+/tW6iYycR789k934IHEQgvNJK/wKYHa9uw==}
+    peerDependencies:
+      '@astrojs/starlight': '>=0.38.0'
+
   starlight-importer@0.1.0-nightly.2:
     resolution: {integrity: sha512-O4lpmI+6jgDS5prstqh7IrAwEwI0agKC/JmPXcy/tDa6g5CfNkOOjNOZcpp0sbzglI84BIaZEt+vrLrkVq8Kgg==}
     engines: {node: '>=22.12.0'}
@@ -4311,6 +4324,10 @@ snapshots:
       remark-preset-lint-recommended: 7.0.1(supports-color@9.4.0)
       typescript: 6.0.3
       typescript-eslint: 8.74.0(eslint@9.39.5(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3)
+
+  '@ascorbic/loader-utils@1.0.2(astro@7.4.13(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))':
+    dependencies:
+      astro: 7.4.13(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)
 
   '@astrojs/astro2tsx@0.1.4':
     dependencies:
@@ -8182,6 +8199,20 @@ snapshots:
       spdx-license-ids: 3.0.24
 
   spdx-license-ids@3.0.24: {}
+
+  starlight-changelogs@0.7.2(@astrojs/starlight@0.43.1(astro@7.4.13(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))(supports-color@9.4.0)(typescript@6.0.3))(astro@7.4.13(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))(supports-color@9.4.0):
+    dependencies:
+      '@ascorbic/loader-utils': 1.0.2(astro@7.4.13(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))
+      '@astrojs/starlight': 0.43.1(astro@7.4.13(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))(supports-color@9.4.0)(typescript@6.0.3)
+      github-slugger: 2.0.0
+      mdast-util-from-markdown: 2.1.0(supports-color@9.4.0)
+      mdast-util-gfm: 3.1.0(supports-color@9.4.0)
+      mdast-util-to-string: 4.0.0
+      micromark-extension-gfm: 3.0.0
+      unist-util-visit: 5.2.0
+    transitivePeerDependencies:
+      - astro
+      - supports-color
 
   starlight-importer@0.1.0-nightly.2: {}
 
