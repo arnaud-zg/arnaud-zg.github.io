@@ -17,7 +17,7 @@ export default defineConfig({
   integrations: [
     // The workshop is not for search engines.
     sitemap({ filter: (page) => !new URL(page).pathname.includes("/design/") }),
-    // Only for the workshop: the pages in src/content/docs/design/starlight, as a sub-site shows them.
+    // Only for the workshop: the pages in src/content/docs/design/starlight, as a docs site shows them.
     starlight({
       title: config.site.brand,
       disable404Route: true,

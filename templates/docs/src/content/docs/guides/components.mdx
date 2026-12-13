@@ -1,0 +1,46 @@
+---
+title: Components
+description: "Asides, tabs, cards and steps from Starlight."
+---
+
+import { Aside, Card, CardGrid, Steps, TabItem, Tabs } from "@astrojs/starlight/components";
+
+Starlight's components work in `.mdx` pages, in the shared design.
+
+## Aside
+
+<Aside>A note for the reader.</Aside>
+<Aside type="caution">Something to watch for.</Aside>
+
+## Tabs
+
+<Tabs>
+  <TabItem label="pnpm">`pnpm add -D my-tool`</TabItem>
+  <TabItem label="npm">`npm install -D my-tool`</TabItem>
+</Tabs>
+
+## Cards
+
+<CardGrid>
+  <Card title="Fast">Static pages, no server.</Card>
+  <Card title="Searchable">Search is built with the site.</Card>
+</CardGrid>
+
+## Steps
+
+<Steps>
+
+1. Install the tool.
+2. Run it once.
+3. Read what it printed.
+
+</Steps>
+
+## Diagram
+
+A fenced `mermaid` block becomes a diagram, in the page's light or dark theme:
+
+```mermaid
+flowchart LR
+  write[Write a page] --> build[Build the site] --> read[Read it]
+```

@@ -11,6 +11,8 @@ flow:
       # Run in order, each stopping the release if it fails. The release PR commits what they
       # write, and the tag holds it.
       version:
+        # Each docs repository at its newest release: the docs the site builds from.
+        - [pnpm, docs:pin]
         # The saved npm, GitHub, skills and Substack figures.
         - [pnpm, data:refresh]
         - [pnpm, exec, changeset, version]

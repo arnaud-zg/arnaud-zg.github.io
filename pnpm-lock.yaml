@@ -248,6 +248,31 @@ importers:
         specifier: ^8.74.0
         version: 8.74.0(eslint@9.39.5(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3)
 
+  apps/docs:
+    dependencies:
+      '@arnaud-zg/design':
+        specifier: workspace:*
+        version: link:../../packages/design
+      '@astrojs/starlight':
+        specifier: ^0.43.1
+        version: 0.43.1(astro@7.4.13(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))(supports-color@9.4.0)(typescript@6.0.3)
+      astro:
+        specifier: ^7.4.13
+        version: 7.4.13(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)
+      astro-mermaid:
+        specifier: ^2.2.2
+        version: 2.2.2(astro@7.4.13(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))(mermaid@12.4.1)
+      mermaid:
+        specifier: ^12.4.1
+        version: 12.4.1
+    devDependencies:
+      '@starlight-importer/github':
+        specifier: 0.1.0-nightly.2
+        version: 0.1.0-nightly.2(starlight-importer@0.1.0-nightly.2)
+      starlight-importer:
+        specifier: 0.1.0-nightly.2
+        version: 0.1.0-nightly.2
+
   apps/portfolio:
     dependencies:
       '@arnaud-zg/analytics':
@@ -336,7 +361,7 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
 
-  templates/sub-site:
+  templates/docs:
     dependencies:
       '@arnaud-zg/design':
         specifier: workspace:*
@@ -347,6 +372,12 @@ importers:
       astro:
         specifier: ^7.4.13
         version: 7.4.13(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)
+      astro-mermaid:
+        specifier: ^2.2.2
+        version: 2.2.2(astro@7.4.13(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))(mermaid@12.4.1)
+      mermaid:
+        specifier: ^12.4.1
+        version: 12.4.1
 
 packages:
 
@@ -1613,6 +1644,12 @@ packages:
     resolution: {integrity: sha512-fCTuZK4QBa+39Oz9l4OGfJfz+GpwCp3AqO7Zch3to99xHPgstVsRFpeQ8LNd2o1Gv8raL2mCFwiaHh7bFSp5DQ==}
     engines: {node: '>=22'}
 
+  '@starlight-importer/github@0.1.0-nightly.2':
+    resolution: {integrity: sha512-Ad8BLXPhWsDYJ8ZDmze9X24kV46MaHm1MYADSA7FrsWKR8DilOP9tHcmfDYevGC9Z05b39MIxqt6wVguXTpvmQ==}
+    engines: {node: '>=22.12.0'}
+    peerDependencies:
+      starlight-importer: 0.1.0-nightly.2
+
   '@tybys/wasm-util@0.10.5':
     resolution: {integrity: sha512-dOGOPxlaNV+G046mZzN+9C0dAcQZeSKcXiVaM0TYy/LM4ttTmgSBDxYfovcYI8Em3+eAbiAYpvWLOv8+ZVRJKA==}
 
@@ -1939,6 +1976,16 @@ packages:
     resolution: {integrity: sha512-TxdQ/E1xP7P6gq9Z5XHuLNpWzgOP2xz7aKyW3w2FDkIOkXbcyXh/C7of7E+NYIX3Ws2Oq+Aaliuwy/ewavH+UQ==}
     peerDependencies:
       astro: ^4.0.0-beta || ^5.0.0-beta || ^3.3.0 || ^6.0.0-beta || ^7.0.0
+
+  astro-mermaid@2.2.2:
+    resolution: {integrity: sha512-CHRcenI+Ix4CHp9nbYJoeJ492+/qNonuJv5sa/nPjeeM0J0Gbl3vjtaLM63xgmuI+vW9AjqCoHaAiZxkP8eAOg==}
+    peerDependencies:
+      '@mermaid-js/layout-elk': ^0.2.0 || ^1.0.0
+      astro: '>=4'
+      mermaid: ^10.0.0 || ^11.0.0 || ^12.0.0
+    peerDependenciesMeta:
+      '@mermaid-js/layout-elk':
+        optional: true
 
   astro-seo-schema@7.0.2:
     resolution: {integrity: sha512-Y33A+HnrVgftHXRKgM0LM56N0ckBEhf6eerF/Lj3isNReJDezLreibMMHuBjlzDkZOTMJgBJrC1TMMxH5mhUCA==}
@@ -3115,6 +3162,10 @@ packages:
     resolution: {integrity: sha512-4113TdXeLAsMruJ79OpFL5O8+LTFXhQqZ260rF3tgUmiNAtRm4Uume04I+65PRN6yZ69J4f8rVYWW8zRk65UYw==}
     engines: {node: '>=22.12.0'}
 
+  mermaid@12.4.1:
+    resolution: {integrity: sha512-8uCLCSeow+N6CrNzAB54lbNFipC1DOPXZeOTeSlfvJaNUohg0A9eebmJNxs4Ik/OyEDqmF2thvyCzkwkmNnTtg==}
+    engines: {node: '>=22.12.0'}
+
   micromark-core-commonmark@2.0.4:
     resolution: {integrity: sha512-wxEeE8v8XVvOrxn1TZj74qYhAtTQsSqufHVS3uNVyT1MupXxhyaHk8/9xDNPh9BmL77QNDgWTkZ3RsYHB2ry7w==}
 
@@ -3718,6 +3769,11 @@ packages:
 
   spdx-license-ids@3.0.24:
     resolution: {integrity: sha512-cLS9TtWkIQFyLkJ3/5aFQAOHOSKTlOs/7WDut/XPSdjom1fJhUdkepeJAKXa9Y05+FabHd0sti+Et559vDtkpQ==}
+
+  starlight-importer@0.1.0-nightly.2:
+    resolution: {integrity: sha512-O4lpmI+6jgDS5prstqh7IrAwEwI0agKC/JmPXcy/tDa6g5CfNkOOjNOZcpp0sbzglI84BIaZEt+vrLrkVq8Kgg==}
+    engines: {node: '>=22.12.0'}
+    hasBin: true
 
   std-env@4.3.0:
     resolution: {integrity: sha512-OtU/EgQ1kIm5KwqQpBC6ZEMXrZRui11w8zgfTWp8cdO9B8OaPsbA8bTHO2P+HNo1VlUTGMVBwPhydu6poeXiag==}
@@ -5448,6 +5504,10 @@ snapshots:
 
   '@simple-libs/stream-utils@2.0.0': {}
 
+  '@starlight-importer/github@0.1.0-nightly.2(starlight-importer@0.1.0-nightly.2)':
+    dependencies:
+      starlight-importer: 0.1.0-nightly.2
+
   '@tybys/wasm-util@0.10.5':
     dependencies:
       tslib: 2.9.1
@@ -5835,6 +5895,14 @@ snapshots:
       astro: 7.4.13(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)
       rehype-expressive-code: 0.44.4
       url-extras: 0.1.0
+
+  astro-mermaid@2.2.2(astro@7.4.13(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))(mermaid@12.4.1):
+    dependencies:
+      astro: 7.4.13(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)
+      import-meta-resolve: 4.2.0
+      mdast-util-to-string: 4.0.0
+      mermaid: 12.4.1
+      unist-util-visit: 5.2.0
 
   astro-seo-schema@7.0.2(astro@7.4.13(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))(schema-dts@1.1.5):
     dependencies:
@@ -6961,8 +7029,8 @@ snapshots:
 
   magicast@0.5.5:
     dependencies:
-      '@babel/parser': 7.29.14
-      '@babel/types': 7.29.14
+      '@babel/parser': 7.29.15
+      '@babel/types': 7.29.15
       source-map-js: 1.2.4
 
   markdown-extensions@2.0.0: {}
@@ -7139,6 +7207,31 @@ snapshots:
   mdn-data@2.27.1: {}
 
   mermaid@12.3.0:
+    dependencies:
+      '@braintree/sanitize-url': 7.1.2
+      '@iconify/utils': 3.1.7
+      '@mermaid-js/parser': 2.0.1
+      '@types/d3': 7.4.3
+      '@upsetjs/venn.js': 2.0.0
+      chevrotain: 13.2.0
+      cytoscape: 3.35.0
+      cytoscape-cose-bilkent: 4.1.0(cytoscape@3.35.0)
+      cytoscape-fcose: 2.2.0(cytoscape@3.35.0)
+      d3: 7.9.2
+      d3-sankey: 0.12.3
+      dagre-d3-es: 7.0.14
+      dayjs: 1.11.23
+      dompurify: 3.5.0
+      elkjs: 0.12.2
+      es-toolkit: 1.53.2
+      katex: 0.18.10
+      khroma: 2.1.0
+      marked: 16.4.2
+      roughjs: 4.6.6
+      stylis: 4.4.0
+      ts-dedent: 2.3.0
+
+  mermaid@12.4.1:
     dependencies:
       '@braintree/sanitize-url': 7.1.2
       '@iconify/utils': 3.1.7
@@ -8089,6 +8182,8 @@ snapshots:
       spdx-license-ids: 3.0.24
 
   spdx-license-ids@3.0.24: {}
+
+  starlight-importer@0.1.0-nightly.2: {}
 
   std-env@4.3.0: {}
 

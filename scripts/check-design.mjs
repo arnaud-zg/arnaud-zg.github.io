@@ -51,7 +51,7 @@ for (const file of walk(src).filter((f) => /\.(astro|ts|css)$/.test(f))) {
 }
 
 // 2. Sites reach the package by name. Their styles are checked by css-guard (css-guard.config.mjs).
-for (const root of ["apps/portfolio/src", "templates/sub-site/src"])
+for (const root of ["apps/portfolio/src", "apps/docs/src"])
   for (const file of walk(root))
     if (/packages\/design\/src/.test(readFileSync(file, "utf8")))
       problems.push(`${file}: use @arnaud-zg/design, not its path`);

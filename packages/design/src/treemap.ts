@@ -9,6 +9,8 @@ export type Tool = {
   name: string;
   line: string;
   href: string;
+  // Its docs on this origin, when they are served here.
+  docs?: string;
   monthlyReleases: number;
   members: number;
   downloads?: number;
@@ -28,6 +30,7 @@ export type ToolLabels = {
   plugins: string;
   monthlyDownloads: (month: string) => string;
   viewOnNpm: string;
+  docs: string;
   showDetails: (name: string) => string;
 };
 

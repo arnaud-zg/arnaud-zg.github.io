@@ -1,7 +1,11 @@
 {
+  "portfolio:/": {
+    "raw": 55854,
+    "gzip": 13466
+  },
   "portfolio:/design/": {
-    "raw": 59348,
-    "gzip": 14078
+    "raw": 59724,
+    "gzip": 14165
   },
   "portfolio:/design/preview/ending/": {
     "raw": 29057,
@@ -23,52 +27,80 @@
     "raw": 29057,
     "gzip": 8544
   },
-  "portfolio:/design/preview/page/": {
+  "portfolio:/design/preview/page-head/": {
     "raw": 29057,
     "gzip": 8544
   },
-  "portfolio:/design/preview/page-head/": {
+  "portfolio:/design/preview/page/": {
     "raw": 29057,
     "gzip": 8544
   },
   "portfolio:/design/starlight/home/": {
     "raw": 84769,
-    "gzip": 17326
+    "gzip": 17327
   },
   "portfolio:/design/starlight/page/": {
     "raw": 101003,
-    "gzip": 20464
+    "gzip": 20465
   },
-  "portfolio:/": {
-    "raw": 55478,
-    "gzip": 13386
+  "portfolio:/packages/": {
+    "raw": 83376,
+    "gzip": 16873
   },
-  "sub-site:/404.html": {
-    "raw": 83423,
-    "gzip": 16897
+  "portfolio:/packages/404.html": {
+    "raw": 83376,
+    "gzip": 16873
   },
-  "sub-site:/agent-context-budget/": {
-    "raw": 101050,
-    "gzip": 20310
+  "portfolio:/packages/expo-native-guard/": {
+    "raw": 101003,
+    "gzip": 20287
   },
-  "sub-site:/expo-native-guard/": {
-    "raw": 101050,
-    "gzip": 20310
+  "portfolio:/packages/expo-native-guard/explanation/": {
+    "raw": 101003,
+    "gzip": 20287
   },
-  "sub-site:/expo-pnpm-catalog/": {
-    "raw": 101050,
-    "gzip": 20310
+  "portfolio:/packages/expo-native-guard/how-to-fix-native-module-errors/": {
+    "raw": 101003,
+    "gzip": 20287
   },
-  "sub-site:/": {
-    "raw": 84816,
-    "gzip": 17163
+  "portfolio:/packages/expo-native-guard/how-to/": {
+    "raw": 101003,
+    "gzip": 20287
   },
-  "sub-site:/shiplane/": {
-    "raw": 101050,
-    "gzip": 20310
+  "portfolio:/packages/expo-native-guard/reference/": {
+    "raw": 101003,
+    "gzip": 20287
   },
-  "sub-site:/vite-workspace-resolver/": {
-    "raw": 101050,
-    "gzip": 20310
+  "portfolio:/packages/expo-native-guard/tutorial/": {
+    "raw": 101003,
+    "gzip": 20287
+  },
+  "portfolio:/packages/migration-preflight/": {
+    "raw": 101003,
+    "gzip": 20287
+  },
+  "portfolio:/packages/migration-preflight/explanation/": {
+    "raw": 83376,
+    "gzip": 16873
+  },
+  "portfolio:/packages/migration-preflight/how-to/": {
+    "raw": 101003,
+    "gzip": 20287
+  },
+  "portfolio:/packages/migration-preflight/plugins/postgres/": {
+    "raw": 101003,
+    "gzip": 20287
+  },
+  "portfolio:/packages/migration-preflight/plugins/sqlite/": {
+    "raw": 101003,
+    "gzip": 20287
+  },
+  "portfolio:/packages/migration-preflight/reference/": {
+    "raw": 101003,
+    "gzip": 20287
+  },
+  "portfolio:/packages/migration-preflight/tutorial/": {
+    "raw": 101003,
+    "gzip": 20287
   }
 }

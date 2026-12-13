@@ -69,6 +69,8 @@ const skillCard = (k: (typeof skills)[number]) => ({
   text: k.use,
   ...(k.explanation ? { opens: `skill-${k.name}`, openLabel: labels.skillDetails(k.name), linkLabel: labels.skillOnGitHub(k.name) } : {}),
 });
+// A name listed in `only` of a docs repository gets a Docs link to its page there.
+const docsOf = (name: string) => config.docsPages.find((page) => page.name === name)?.href;
 const earlier = quests.earlier.map((q) => ({ ...q, year: q.updated.slice(0, 4), label: labels.onNpm(q.name) }));
 // The whole record by repository: years, pull requests, lines merged. The component ranks it.
 const pullsOf = (repo: string) => `https://github.com/${repo}/pulls?q=${encodeURIComponent(`is:pr author:${config.github.user}`)}`;
@@ -130,7 +132,7 @@ const questKpis = [
       <SectionHead id="quests-title" title={sections.quests.title} lede={sections.quests.lede}>
         <Kpis items={questKpis} />
       </SectionHead>
-      <Treemap groups={treemapOf(quests.groups)} labels={labels} />
+      <Treemap groups={treemapOf(quests.groups, docsOf)} labels={labels} />
       {earlier.length > 0 && <Shelf emoji="🗃️" title={labels.earlier(earlier.length, earlier[earlier.length - 1].year, earlier[0].year)} items={earlier} />}
     </Section>
     )}

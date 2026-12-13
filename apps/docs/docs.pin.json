@@ -1,0 +1,10 @@
+{
+  "arnaud-zg/js-packages": {
+    "ref": "main",
+    "commit": "4ef8710bf1e691a2b5d3cec0a718a6a65364e369"
+  },
+  "arnaud-zg/migration-preflight": {
+    "ref": "migration-preflight@0.4.0",
+    "commit": "62350fa20f6e908ba8b0f941e3c7037bcd931cc3"
+  }
+}
