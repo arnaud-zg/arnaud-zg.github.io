@@ -51,7 +51,7 @@ jobs:
         with:
           ref: ${{ contains(fromJSON('["github-pages/preview", "github-pages/production"]'), inputs.destination) && inputs.ref || '' }}
           fetch-depth: 0
-      - uses: arnaud-zg/js-packages/packages/shiplane/.github/actions/ship@16db33483a0c5e60c2ac770f6f97842d5be1949c # shiplane@0.6.0-rc.6
+      - uses: arnaud-zg/js-packages/packages/shiplane/.github/actions/ship@35ece7f699faeaf2699100ee979d6e5d32578180 # shiplane@0.6.0-rc.11
         with:
           units: ${{ inputs.units }}
           destination: ${{ inputs.destination }}

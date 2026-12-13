@@ -8,8 +8,12 @@ flow:
   versioning:
     use: changesets
     with:
-      # Refreshes the saved data too: the release PR commits it, and the tag holds it.
-      version: [pnpm, -s, "changeset:version"]
+      # Run in order, each stopping the release if it fails. The release PR commits what they
+      # write, and the tag holds it.
+      version:
+        # The saved npm, GitHub, skills and Substack figures.
+        - [pnpm, data:refresh]
+        - [pnpm, exec, changeset, version]
 # Apps ship to preview first; promote sends what preview validated to production.
 deployApps:
   promote:
