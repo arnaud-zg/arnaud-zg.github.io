@@ -1,26 +1,44 @@
-// Ships a data refresh when nothing else waits; `pnpm release` refreshes the data (shiplane.yml).
-// Usage, on an up-to-date main: pnpm release:data
+// pnpm release:data: ships a data refresh when nothing else waits to be released.
+// Run it on an up-to-date main. `pnpm release` refreshes the data itself (shiplane.yml).
+
 import { execFileSync } from "node:child_process";
 import { readdirSync, writeFileSync } from "node:fs";
 
-// Settings: change these, not the steps.
-const APP = "portfolio";
-const BUMP = "patch";
-const date = new Date().toLocaleDateString("sv"); // YYYY-MM-DD, local time
-const CHANGELOG = `The site's figures (npm, GitHub, skills, Substack) and the packages' docs are updated to ${date}.`;
-const FILE = "data-refresh.md"; // never committed: `changeset version` consumes it
+// ── Settings: change these, not the steps ──────────────────────────────────────────────────────
+const today = new Date().toLocaleDateString("sv"); // YYYY-MM-DD, local time
 
-const pending = readdirSync(".changeset").filter(
-  (name) => name.endsWith(".md") && name !== "README.md" && name !== FILE,
-);
-if (pending.length > 0) {
-  console.error(`✖ Changesets already wait to be released: ${pending.join(", ")}`);
-  console.error("  Run `pnpm release`: its version step refreshes the data too.");
+const APP = "portfolio"; // the app that ships
+const BUMP = "patch";
+const CHANGELOG = `The site's figures (npm, GitHub, skills, Substack) and the packages' docs are updated to ${today}.`;
+const CHANGESET = ".changeset/data-refresh.md"; // never committed: the release consumes it
+
+// ── Steps ──────────────────────────────────────────────────────────────────────────────────────
+stopIfOtherChangesetsWait();
+writeChangeset();
+release();
+
+function stopIfOtherChangesetsWait() {
+  const ours = CHANGESET.split("/").pop();
+  const waiting = readdirSync(".changeset").filter(
+    (name) => name.endsWith(".md") && name !== "README.md" && name !== ours,
+  );
+  if (waiting.length === 0) return;
+
+  console.error(`✖ Changesets already wait to be released: ${waiting.join(", ")}`);
+  console.error("  Run `pnpm release` instead: it refreshes the data too.");
   process.exit(1);
 }
 
-console.info(`▶ Add the changeset: .changeset/${FILE}`);
-writeFileSync(`.changeset/${FILE}`, `---\n"${APP}": ${BUMP}\n---\n\n${CHANGELOG}\n`);
+function writeChangeset() {
+  console.info(`▶ Write ${CHANGESET}`);
+  writeFileSync(CHANGESET, `---\n"${APP}": ${BUMP}\n---\n\n${CHANGELOG}\n`);
+}
 
-console.info("▶ Release: pnpm release");
-execFileSync("pnpm", ["release"], { stdio: "inherit" });
+function release() {
+  console.info("▶ Run pnpm release");
+  try {
+    execFileSync("pnpm", ["release"], { stdio: "inherit" });
+  } catch {
+    process.exit(1); // shiplane already said why
+  }
+}
