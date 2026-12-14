@@ -1,7 +1,7 @@
 {
   "arnaud-zg/js-packages": {
-    "ref": "agent-context-budget@0.2.0",
-    "commit": "459f25f7a605b6116a02d33e25e6fe31e5d5aa18",
+    "ref": "agent-context-budget@0.2.1",
+    "commit": "eab7d5eea46421694b8e9b8064b6bcc797cd2a9d",
     "versions": {
       "agent-context-budget": [
         {
@@ -173,8 +173,8 @@
     }
   },
   "arnaud-zg/migration-preflight": {
-    "ref": "migration-preflight@0.4.1",
-    "commit": "4a7a752e29a9754433026502302fbf3565ceee7f",
+    "ref": "migration-preflight@0.4.2",
+    "commit": "bf3b3d03b31011b2fc1347c52281eac4f59965e1",
     "versions": {
       "@migration-preflight/adapters-postgres": [
         {

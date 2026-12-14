@@ -1,5 +1,11 @@
 # portfolio
 
+## 0.16.1
+
+### Patch Changes
+
+- The site's figures (npm, GitHub, skills, Substack) and the packages' docs are updated to 2026-12-14.
+
 ## 0.16.0
 
 ### Minor Changes

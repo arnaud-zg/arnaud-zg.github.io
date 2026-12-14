@@ -99,15 +99,6 @@
     }
   },
   {
-    "name": "usage-runway",
-    "use": "Check if the next job fits in your Claude usage window: GO or PARK",
-    "href": "https://github.com/arnaud-zg/skills/blob/HEAD/plugins/arnaud-zg/docs/usage-runway/README.md",
-    "explanation": {
-      "title": "💡 Explanation",
-      "body": "**Why the clock, not a token ceiling.**\n\nClaude Code's usage allowance resets every few hours, and a long job that hits the limit stops in\nthe middle. The skill reads the clock of that window and any limit already hit, then answers in one\nword whether the next job fits: GO or PARK. It never guesses a token ceiling, because measured\nceilings varied elevenfold; the clock and real limit hits are the only signals it trusts. To get\nsomething done, see the [How-to guides](how-to.md).\n\n**The meter answers from the clock, because the token ceiling spread elevenfold.**\n\n```mermaid\nflowchart TB\n  a[\"Rule: check credit before work\"] --> b[\"Nothing to check with: limit lands mid-task\"]\n  b --> c[\"Token ceiling: 8.7M, 5.3M, 804k\"] --> d[\"Clock: when the window resets\"]\n```\n\n## A rule nobody can follow is not a rule\n\nLong work had always been told to check its credit before starting a unit it could not finish. There\nwas nothing to check it with. So the check was skipped and a limit landed mid-plan. The meter is one\ncommand and one word, so the rule can be kept.\n\n## A ceiling that spread elevenfold is not one to park on\n\nNothing on disk publishes the account's limit. Ceilings derived from three past limit hits read\n8.7M, 5.3M and about 804k, and one window burned 11.4M with no limit at all. So burn is printed for\nreading, and the verdict comes from the reset time, which is exact when a limit was hit.\n\n## The window is not \"the last five hours\"\n\nThe first version anchored the window at the oldest turn of the last five hours. It told a session\nwith four hours left to park at once. A rolling window opens on the first turn after five idle hours\nand advances in whole windows from there.\n\n## A limit may land between units, never inside one\n\nAn estimate is what the work should take. The x 1.5 margin is what it takes when something goes\nwrong. Checking before every unit, with that margin, puts the limit at a boundary."
-    }
-  },
-  {
     "name": "stack-and-ship",
     "use": "Commit, open and stack pull requests by your project's rules, never force-pushing",
     "href": "https://github.com/arnaud-zg/skills/blob/HEAD/plugins/arnaud-zg/docs/stack-and-ship/README.md",
