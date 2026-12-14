@@ -14,11 +14,11 @@
       "cursor",
       "cli"
     ],
-    "updated": "2026-11-14",
+    "updated": "2026-12-13",
     "members": 1,
-    "releases": 4,
+    "releases": 5,
     "monthlyReleases": 3,
-    "yearlyReleases": 4
+    "yearlyReleases": 5
   },
   {
     "name": "blast-shield",
@@ -72,11 +72,11 @@
       "native-module",
       "expo-dev-client"
     ],
-    "updated": "2026-11-30",
+    "updated": "2026-12-13",
     "members": 1,
-    "releases": 6,
+    "releases": 7,
     "monthlyReleases": 4,
-    "yearlyReleases": 6
+    "yearlyReleases": 7
   },
   {
     "name": "expo-pnpm-catalog",
@@ -92,11 +92,11 @@
       "expo-doctor",
       "pnpm-workspace"
     ],
-    "updated": "2026-11-14",
+    "updated": "2026-12-13",
     "members": 1,
-    "releases": 4,
+    "releases": 5,
     "monthlyReleases": 2,
-    "yearlyReleases": 4
+    "yearlyReleases": 5
   },
   {
     "name": "http-response-status",
@@ -150,6 +150,25 @@
     "releases": 5,
     "monthlyReleases": 0,
     "yearlyReleases": 0
+  },
+  {
+    "name": "maturity-score",
+    "month": "November 2026",
+    "downloads": 254,
+    "line": "The maturity game",
+    "href": "https://www.npmjs.com/package/maturity-score",
+    "keywords": [
+      "maturity",
+      "scorecard",
+      "monorepo",
+      "badge",
+      "release"
+    ],
+    "updated": "2026-12-14",
+    "members": 4,
+    "releases": 4,
+    "monthlyReleases": 0,
+    "yearlyReleases": 4
   },
   {
     "name": "migration-preflight",
@@ -287,10 +306,10 @@
       "pnpm-workspace",
       "typescript"
     ],
-    "updated": "2026-11-14",
+    "updated": "2026-12-13",
     "members": 1,
-    "releases": 3,
+    "releases": 4,
     "monthlyReleases": 2,
-    "yearlyReleases": 3
+    "yearlyReleases": 4
   }
 ]
