@@ -2,25 +2,25 @@
 
 # Packages
 
-> 2 packages, 13 pages of docs, each from its repository at a release.
+> 2 packages, 12 pages of docs, each from its repository at a release.
 
-2 packages, 13 pages of docs, each from its repository at a release.
+2 packages, 12 pages of docs, each from its repository at a release.
 
-* [🛡️expo-native-guard→](/preview/packages/expo-native-guard/)v0.2.1
+* [🛡️expo-native-guard→](/preview/packages/expo-native-guard/)v0.2.2
 
   Keep testing in Expo Go when your app uses native-only libraries: each one shows a clearly marked fallback instead of crashing the app.
 
   Install`npm install expo-native-guard`Copy
 
   * [Tutorial](/preview/packages/expo-native-guard/tutorial/)
-  * [How-to guides · 2](/preview/packages/expo-native-guard/how-to/)
+  * [How-to guides](/preview/packages/expo-native-guard/how-to/)
   * [Reference](/preview/packages/expo-native-guard/reference/)
   * [Explanation](/preview/packages/expo-native-guard/explanation/)
   * [Changelog](/preview/packages/expo-native-guard/changelog/)
 
   [npm ↗](https://www.npmjs.com/package/expo-native-guard)[GitHub ↗](https://github.com/arnaud-zg/js-packages/tree/HEAD/packages/expo-native-guard)
 
-* [🚀migration-preflight→](/preview/packages/migration-preflight/)v0.4.1
+* [🚀migration-preflight→](/preview/packages/migration-preflight/)v0.4.2
 
   Catch migrations that break on real data in your tests, not in production: seed rows, replay Drizzle, Prisma or SQL migrations, check each one.
 
@@ -43,6 +43,8 @@
 | Library                                                     | Version                                                                                                                                           | Downloads                                                                                                                                                             |
 | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [`expo-native-guard`](/preview/packages/expo-native-guard/) | [![expo-native-guard npm version](https://img.shields.io/npm/v/expo-native-guard.svg?label=npm)](https://www.npmjs.com/package/expo-native-guard) | [![expo-native-guard npm downloads](https://img.shields.io/npm/dm/expo-native-guard.svg?label=downloads)](https://npm-stat.com/charts.html?package=expo-native-guard) |
+
+**Open every screen in Expo Go without a crash: a component that needs its own native module shows a fallback there, and the real thing in a dev build.**
 
 Expo Go only bundles Expo’s own native modules, so any package with its own native binding (Nitro modules like `react-native-vision-camera`, TurboModules like `react-native-onesignal`, a custom Expo module like `expo-mascot`) throws at import or resolution time. This package makes that a controlled, visible fallback instead of a crash.
 
@@ -93,7 +95,7 @@ Any library with its own native code crashes Expo Go. The message depends on the
 Error: Cannot find native module 'MyNativeModule'
 ```
 
-Step by step: [Fix native module errors in Expo Go](/preview/packages/expo-native-guard/how-to-fix-native-module-errors/).
+Step by step: [Fix native module errors in Expo Go](/preview/packages/expo-native-guard/how-to/#fix-a-native-module-error-in-expo-go).
 
 ## ⚙️ Usage
 
@@ -138,13 +140,14 @@ Source: `src/index.ts`.
 
 [Section titled “📚 Documentation”](#-documentation)
 
-| If you want to…                      | Read                                                                                                |
-| ------------------------------------ | --------------------------------------------------------------------------------------------------- |
-| learn by doing, from scratch         | 🚀 [Tutorial](/preview/packages/expo-native-guard/tutorial/)                                        |
-| get a specific task done             | 🛠️ [How-to guides](/preview/packages/expo-native-guard/how-to/)                                    |
-| look up a command, field or rule     | 📖 [Reference](/preview/packages/expo-native-guard/reference/)                                      |
-| understand why it works this way     | 💡 [Explanation](/preview/packages/expo-native-guard/explanation/)                                  |
-| fix a native module error in Expo Go | 🩹 [Fix native module errors](/preview/packages/expo-native-guard/how-to-fix-native-module-errors/) |
+| If you want to…                      | Read                                                                                                            |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| learn by doing, from scratch         | 🚀 [Tutorial](/preview/packages/expo-native-guard/tutorial/)                                                    |
+| get a specific task done             | 🛠️ [How-to guides](/preview/packages/expo-native-guard/how-to/)                                                |
+| look up a command, field or rule     | 📖 [Reference](/preview/packages/expo-native-guard/reference/)                                                  |
+| understand why it works this way     | 💡 [Explanation](/preview/packages/expo-native-guard/explanation/)                                              |
+| fix a native module error in Expo Go | 🩹 [Fix native module errors](/preview/packages/expo-native-guard/how-to/#fix-a-native-module-error-in-expo-go) |
+| see what changed in each release     | 📜 [Changelog](https://github.com/arnaud-zg/js-packages/blob/main/packages/expo-native-guard/CHANGELOG.md)      |
 
 # 💡 Explanation
 
@@ -212,13 +215,58 @@ Everything native-vs-Expo-Go specific belongs in the two loaders: the permission
 * [Fix a native module error in Expo Go](#fix-a-native-module-error-in-expo-go)
 * [Guard a native-only component](#guard-a-native-only-component)
 * [Render on the first frame with `require()` loaders](#render-on-the-first-frame-with-require-loaders)
+* [Guard a value that is not a component](#guard-a-value-that-is-not-a-component)
 * [Guard a single native lookup instead of two full implementations](#guard-a-single-native-lookup-instead-of-two-full-implementations)
+* [Test the real library instead](#test-the-real-library-instead)
 
 ## Fix a native module error in Expo Go
 
 [Section titled “Fix a native module error in Expo Go”](#fix-a-native-module-error-in-expo-go)
 
-A library with its own native code crashes Expo Go as soon as it is imported: see [Fix native module errors in Expo Go](/preview/packages/expo-native-guard/how-to-fix-native-module-errors/).
+The app crashes in Expo Go as soon as a library with its own native code is imported. The message depends on the library, for example:
+
+```text
+Error: Cannot find native module '...'
+```
+
+Whatever the message, the fix is the same. Why it happens: [Explanation § Static vs dynamic import](/preview/packages/expo-native-guard/explanation/#static-vs-dynamic-import).
+
+1. Make one file the only one that imports the library:
+
+   NativeThing.tsx
+
+   ```tsx
+   export { Thing } from "any-native-library";
+   ```
+
+2. Write what Expo Go shows instead:
+
+   NativeThing.expoGo.tsx
+
+   ```tsx
+   import { Text } from "react-native";
+
+
+   export const Thing = () => <Text>Not available in Expo Go</Text>;
+   ```
+
+3. Guard it, then import this file everywhere else:
+
+   Thing.ts
+
+   ```tsx
+   import { createExpoGoAwareComponent } from "expo-native-guard";
+
+
+   export const Thing = createExpoGoAwareComponent("Thing", {
+     native: () => import("./NativeThing"),
+     expoGo: () => import("./NativeThing.expoGo"),
+   });
+   ```
+
+4. Remove every other static `import` of the library: one left anywhere still crashes Expo Go.
+
+In Expo Go the fallback renders with a `Thing · Expo Go` badge; everywhere else the real component loads.
 
 ## Guard a native-only component
 
@@ -254,6 +302,24 @@ export const CameraView = createExpoGoAwareComponent("CameraView", {
 });
 ```
 
+## Guard a value that is not a component
+
+[Section titled “Guard a value that is not a component”](#guard-a-value-that-is-not-a-component)
+
+For an SDK client or any other value, give `loadExpoGoAwareModule` the same two loaders:
+
+```ts
+import { loadExpoGoAwareModule } from "expo-native-guard";
+
+
+export const payments = loadExpoGoAwareModule({
+  native: () => require("./NativePayments").payments,
+  expoGo: () => require("./NativePayments.expoGo").payments,
+});
+```
+
+See [Reference § `loadExpoGoAwareModule`](/preview/packages/expo-native-guard/reference/#loadexpogoawaremodule).
+
 ## Guard a single native lookup instead of two full implementations
 
 [Section titled “Guard a single native lookup instead of two full implementations”](#guard-a-single-native-lookup-instead-of-two-full-implementations)
@@ -273,108 +339,17 @@ export default function MyView(props: Props) {
 }
 ```
 
-## Example
+## Test the real library instead
 
-[Section titled “Example”](#example)
+[Section titled “Test the real library instead”](#test-the-real-library-instead)
 
-[`examples/camera/index.ts`](https://github.com/arnaud-zg/js-packages/blob/459f25f7a605b6116a02d33e25e6fe31e5d5aa18/packages/expo-native-guard/examples/camera/index.ts) guards a camera with `import()` loaders, beside its [native module](https://github.com/arnaud-zg/js-packages/blob/459f25f7a605b6116a02d33e25e6fe31e5d5aa18/packages/expo-native-guard/examples/camera/CameraView.tsx) and its [Expo Go placeholder](https://github.com/arnaud-zg/js-packages/blob/459f25f7a605b6116a02d33e25e6fe31e5d5aa18/packages/expo-native-guard/examples/camera/CameraView.expoGo.tsx). `src/__tests__/examples.integration.test.tsx` renders it in a development build and in Expo Go.
-
-# 🛠️ Fix native module errors in Expo Go
-
-> Expo Go only contains Expo's own native code. Any library that ships its own native code (a camera, a payment SDK, a push service, your own Expo module) has…
-
-Expo Go only contains Expo’s own native code. Any library that ships its own native code (a camera, a payment SDK, a push service, your own Expo module) has nothing to load in Expo Go, so the app crashes as soon as that library is imported. A development build or the store app has the native code, and works.
-
-## What the crash looks like
-
-[Section titled “What the crash looks like”](#what-the-crash-looks-like)
-
-The message depends on the library, for example:
-
-```text
-Error: Cannot find native module '...'
-```
-
-Other libraries word it differently. Whatever the message, the cause and the fix are the same.
-
-## Keep Expo Go running with a fallback
-
-[Section titled “Keep Expo Go running with a fallback”](#keep-expo-go-running-with-a-fallback)
-
-Install the package:
-
-```sh
-npm install expo-native-guard
-```
-
-Put the library behind one file, write what Expo Go shows instead, then import a guarded version everywhere else. Both loaders are `import()` calls, so Expo Go never evaluates the library:
-
-```tsx
-// NativeThing.tsx: the only file that imports the native library
-export { Thing } from "any-native-library";
-```
-
-```tsx
-// NativeThing.expoGo.tsx: what Expo Go shows instead
-import { Text } from "react-native";
-
-
-export const Thing = () => <Text>Not available in Expo Go</Text>;
-```
-
-```tsx
-// Thing.ts: import this one everywhere
-import { createExpoGoAwareComponent } from "expo-native-guard";
-
-
-export const Thing = createExpoGoAwareComponent("Thing", {
-  native: () => import("./NativeThing"),
-  expoGo: () => import("./NativeThing.expoGo"),
-});
-```
-
-In Expo Go the fallback renders with a `Thing · Expo Go` badge, so a placeholder is never mistaken for the real screen. Everywhere else the real component loads and no badge shows.
-
-Need it on the first frame? See [How-to § Render on the first frame](/preview/packages/expo-native-guard/how-to/#render-on-the-first-frame-with-require-loaders).
-
-A static `import` of the library anywhere else in the app still crashes Expo Go: keep every import of it behind the guard.
-
-## Guard a value that is not a component
-
-[Section titled “Guard a value that is not a component”](#guard-a-value-that-is-not-a-component)
-
-For an SDK client or any other value, use `loadExpoGoAwareModule` with the same two loaders:
-
-```ts
-import { loadExpoGoAwareModule } from "expo-native-guard";
-
-
-export const payments = loadExpoGoAwareModule({
-  native: () => require("./NativePayments").payments,
-  expoGo: () => require("./NativePayments.expoGo").payments,
-});
-```
-
-See [Reference](/preview/packages/expo-native-guard/reference/) for every export.
-
-## Or test the real library
-
-[Section titled “Or test the real library”](#or-test-the-real-library)
-
-To run the native code itself, use a [development build](https://docs.expo.dev/develop/development-builds/introduction/) instead of Expo Go. The guarded code needs no change: outside Expo Go it loads the native implementation.
-
-## Related
-
-[Section titled “Related”](#related)
-
-* [Explanation § Why `import()` loaders](/preview/packages/expo-native-guard/explanation/#why-import-loaders)
-* [Explanation § Static vs dynamic import](/preview/packages/expo-native-guard/explanation/#static-vs-dynamic-import)
+To run the native code itself, use a [development build](https://docs.expo.dev/develop/development-builds/introduction/) instead of Expo Go. Guarded code needs no change: outside Expo Go it loads the native implementation.
 
 ## Example
 
 [Section titled “Example”](#example)
 
-[`examples/camera/index.ts`](https://github.com/arnaud-zg/js-packages/blob/459f25f7a605b6116a02d33e25e6fe31e5d5aa18/packages/expo-native-guard/examples/camera/index.ts) is the fix for a camera module: Expo Go renders its [placeholder](https://github.com/arnaud-zg/js-packages/blob/459f25f7a605b6116a02d33e25e6fe31e5d5aa18/packages/expo-native-guard/examples/camera/CameraView.expoGo.tsx) instead of crashing. `src/__tests__/examples.integration.test.tsx` renders both sides.
+[`examples/camera/index.ts`](https://github.com/arnaud-zg/js-packages/blob/eab7d5eea46421694b8e9b8064b6bcc797cd2a9d/packages/expo-native-guard/examples/camera/index.ts) guards a camera with `import()` loaders, beside its [native module](https://github.com/arnaud-zg/js-packages/blob/eab7d5eea46421694b8e9b8064b6bcc797cd2a9d/packages/expo-native-guard/examples/camera/CameraView.tsx) and its [Expo Go placeholder](https://github.com/arnaud-zg/js-packages/blob/eab7d5eea46421694b8e9b8064b6bcc797cd2a9d/packages/expo-native-guard/examples/camera/CameraView.expoGo.tsx). `src/__tests__/examples.integration.test.tsx` renders it in a development build and in Expo Go.
 
 # 📖 Reference
 
@@ -452,7 +427,7 @@ Wraps a component with a visible reminder that it’s a stand-in: a dotted red b
 
 [Section titled “Example”](#example)
 
-[`examples/camera/index.ts`](https://github.com/arnaud-zg/js-packages/blob/459f25f7a605b6116a02d33e25e6fe31e5d5aa18/packages/expo-native-guard/examples/camera/index.ts) guards a camera with `import()` loaders, beside its [native module](https://github.com/arnaud-zg/js-packages/blob/459f25f7a605b6116a02d33e25e6fe31e5d5aa18/packages/expo-native-guard/examples/camera/CameraView.tsx) and its [Expo Go placeholder](https://github.com/arnaud-zg/js-packages/blob/459f25f7a605b6116a02d33e25e6fe31e5d5aa18/packages/expo-native-guard/examples/camera/CameraView.expoGo.tsx). `src/__tests__/examples.integration.test.tsx` renders it in a development build and in Expo Go.
+[`examples/camera/index.ts`](https://github.com/arnaud-zg/js-packages/blob/eab7d5eea46421694b8e9b8064b6bcc797cd2a9d/packages/expo-native-guard/examples/camera/index.ts) guards a camera with `import()` loaders, beside its [native module](https://github.com/arnaud-zg/js-packages/blob/eab7d5eea46421694b8e9b8064b6bcc797cd2a9d/packages/expo-native-guard/examples/camera/CameraView.tsx) and its [Expo Go placeholder](https://github.com/arnaud-zg/js-packages/blob/eab7d5eea46421694b8e9b8064b6bcc797cd2a9d/packages/expo-native-guard/examples/camera/CameraView.expoGo.tsx). `src/__tests__/examples.integration.test.tsx` renders it in a development build and in Expo Go.
 
 # 🚀 Tutorial
 
@@ -530,16 +505,15 @@ Done. `expo-native-guard` is wired up. For the lower-level primitives (`loadExpo
 
 # 🚀 migration-preflight
 
-![migration-preflight logo](https://raw.githubusercontent.com/arnaud-zg/migration-preflight/main/assets/icon.png)
+![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg) ![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?logo=typescript\&logoColor=white) ![ESM Ready](https://img.shields.io/badge/ESM-Ready-green) ![Node >=22](https://img.shields.io/badge/node-%3E%3D22-339933?logo=node.js\&logoColor=white)
+
+| Library                                                                                    | Version                                                                                                                                                                               | Downloads                                                                                                                                                                                                 |
+| ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`migration-preflight`](/preview/packages/migration-preflight/)                            | [![migration-preflight npm version](https://img.shields.io/npm/v/migration-preflight.svg?label=npm)](https://www.npmjs.com/package/migration-preflight)                               | [![migration-preflight npm downloads](https://img.shields.io/npm/dm/migration-preflight.svg?label=downloads)](https://npm-stat.com/charts.html?package=migration-preflight)                               |
+| [`@migration-preflight/sqlite`](/preview/packages/migration-preflight/plugins/sqlite/)     | [![@migration-preflight/sqlite npm version](https://img.shields.io/npm/v/@migration-preflight/sqlite.svg?label=npm)](https://www.npmjs.com/package/@migration-preflight/sqlite)       | [![@migration-preflight/sqlite npm downloads](https://img.shields.io/npm/dm/@migration-preflight/sqlite.svg?label=downloads)](https://npm-stat.com/charts.html?package=@migration-preflight/sqlite)       |
+| [`@migration-preflight/postgres`](/preview/packages/migration-preflight/plugins/postgres/) | [![@migration-preflight/postgres npm version](https://img.shields.io/npm/v/@migration-preflight/postgres.svg?label=npm)](https://www.npmjs.com/package/@migration-preflight/postgres) | [![@migration-preflight/postgres npm downloads](https://img.shields.io/npm/dm/@migration-preflight/postgres.svg?label=downloads)](https://npm-stat.com/charts.html?package=@migration-preflight/postgres) |
 
 **Find migrations that break on real data when your tests run, not in production: every migration runs with data in place.**
-
-***
-
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT) [![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?logo=typescript\&logoColor=white)](https://www.typescriptlang.org/) [![Node >=22](https://img.shields.io/badge/node-%3E%3D22-339933?logo=node.js\&logoColor=white)](https://nodejs.org) ![Zero runtime deps](https://img.shields.io/badge/core-zero%20deps-brightgreen)\
-[![npm version](https://img.shields.io/npm/v/migration-preflight.svg)](https://www.npmjs.com/package/migration-preflight) [![npm downloads](https://img.shields.io/npm/dm/migration-preflight.svg)](https://npm-stat.com/charts.html?package=migration-preflight)
-
-***
 
 ![How migration-preflight works: seed rows, run the next migration, check the rows are still right, and repeat for every migration. A migration blocked by the rows, or one that corrupts them, is caught in CI.](https://raw.githubusercontent.com/arnaud-zg/migration-preflight/main/assets/how-it-works.png)
 
@@ -633,16 +607,9 @@ This package is the dialect-agnostic core: the replay engine and the ports it ru
 
 *`migration-preflight` isn’t linked above: that’s this package.*
 
-## 📚 Documentation
+## Contributing
 
-[Section titled “📚 Documentation”](#-documentation)
-
-| If you want to…                  | Read                                                                 |
-| -------------------------------- | -------------------------------------------------------------------- |
-| learn by doing, from scratch     | 🚀 [Tutorial](/preview/packages/migration-preflight/tutorial/)       |
-| get a specific task done         | 🛠️ [How-to guides](/preview/packages/migration-preflight/how-to/)   |
-| look up a command, field or rule | 📖 [Reference](/preview/packages/migration-preflight/reference/)     |
-| understand why it works this way | 💡 [Explanation](/preview/packages/migration-preflight/explanation/) |
+[Section titled “Contributing”](#contributing)
 
 [Contributing](https://github.com/arnaud-zg/migration-preflight/blob/main/CONTRIBUTING.md)
 
@@ -652,13 +619,25 @@ This package is the dialect-agnostic core: the replay engine and the ports it ru
 
 MIT
 
+## 📚 Documentation
+
+[Section titled “📚 Documentation”](#-documentation)
+
+| If you want to…                  | Read                                                                                                                 |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| learn by doing, from scratch     | 🚀 [Tutorial](/preview/packages/migration-preflight/tutorial/)                                                       |
+| get a specific task done         | 🛠️ [How-to guides](/preview/packages/migration-preflight/how-to/)                                                   |
+| look up a command, field or rule | 📖 [Reference](/preview/packages/migration-preflight/reference/)                                                     |
+| understand why it works this way | 💡 [Explanation](/preview/packages/migration-preflight/explanation/)                                                 |
+| see what changed in each release | 📜 [Changelog](https://github.com/arnaud-zg/migration-preflight/blob/main/packages/migration-preflight/CHANGELOG.md) |
+
 # 💡 Explanation
 
 > Find the migration that breaks on real data while your tests run, not in production, the way a fire drill finds the blocked exit before the fire. Every…
 
 Find the migration that breaks on real data while your tests run, not in production, the way a fire drill finds the blocked exit before the fire. Every migration runs with rows already in place, because a migration can pass on an empty database and still fail on a full one. The core knows no database: you install the adapter for the one you test, Postgres or SQLite, and each one behaves like that database does in production.
 
-How the repo is built and released: [Contributing explanation](https://github.com/arnaud-zg/migration-preflight/blob/4a7a752e29a9754433026502302fbf3565ceee7f/docs/contributing/explanation.md).
+How the repo is built and released: [Contributing explanation](https://github.com/arnaud-zg/migration-preflight/blob/bf3b3d03b31011b2fc1347c52281eac4f59965e1/docs/contributing/explanation.md).
 
 ## A migration can pass on an empty database and break on real data
 
@@ -666,7 +645,7 @@ How the repo is built and released: [Contributing explanation](https://github.co
 
 An empty database has nothing in it to block a migration or to corrupt. A required column added with no default fails only once rows exist; a table dropped and recreated applies without an error and leaves the rows behind. Only rows that exist before the migration show either: plant them, migrate, then check them. The [Tutorial](/preview/packages/migration-preflight/tutorial/#5-break-the-second-migration) ends on the second case.
 
-![How migration-preflight works: seed rows, run the next migration, check the rows are still right, and repeat for every migration. A migration blocked by the rows, or one that corrupts them, is caught in CI.](https://raw.githubusercontent.com/arnaud-zg/migration-preflight/4a7a752e29a9754433026502302fbf3565ceee7f/assets/how-it-works.svg)
+![How migration-preflight works: seed rows, run the next migration, check the rows are still right, and repeat for every migration. A migration blocked by the rows, or one that corrupts them, is caught in CI.](https://raw.githubusercontent.com/arnaud-zg/migration-preflight/bf3b3d03b31011b2fc1347c52281eac4f59965e1/assets/how-it-works.svg)
 
 Seeds go in right after the migration they are tagged with, so every row meets only the migrations that come after it, as it would in production. Checking after the full replay says whether the data came through intact; replaying one more migration at a time, each on a fresh database, says which migration broke it. `applyThrough` always starts from the first migration, which is why each step needs its own database.
 
@@ -765,7 +744,7 @@ fromFolder("migrations"); // every <tag>.sql, in name order
 
 Seeds are keyed by tag, so rename the keys when you switch: `0000_create_users` in Drizzle is `20240101000000_create_users` in Prisma. A relative path resolves from the working directory, your package root under Vitest or Jest.
 
-A plain SQL file runs as one statement. Split a file that holds more than one with Drizzle’s marker, as [examples/sql/0001_add_users_bio.sql](https://github.com/arnaud-zg/migration-preflight/blob/4a7a752e29a9754433026502302fbf3565ceee7f/packages/migration-preflight-sqlite/examples/sql/0001_add_users_bio.sql) does:
+A plain SQL file runs as one statement. Split a file that holds more than one with Drizzle’s marker, as [examples/sql/0001_add_users_bio.sql](https://github.com/arnaud-zg/migration-preflight/blob/bf3b3d03b31011b2fc1347c52281eac4f59965e1/packages/migration-preflight-sqlite/examples/sql/0001_add_users_bio.sql) does:
 
 ```sql
 ALTER TABLE users ADD COLUMN bio text;
@@ -800,7 +779,7 @@ Everything else works the same, but Postgres checks foreign keys differently: se
 
 [Section titled “Test a fuller history”](#test-a-fuller-history)
 
-[examples/advanced.integration.test.ts](https://github.com/arnaud-zg/migration-preflight/blob/4a7a752e29a9754433026502302fbf3565ceee7f/packages/migration-preflight-postgres/examples/advanced.integration.test.ts) tests a five-migration blog history on Postgres: users, profiles keyed by `user_id`, posts that reference users, a `name` column backfilled from profiles, and a unique index on `lower(email)`.
+[examples/advanced.integration.test.ts](https://github.com/arnaud-zg/migration-preflight/blob/bf3b3d03b31011b2fc1347c52281eac4f59965e1/packages/migration-preflight-postgres/examples/advanced.integration.test.ts) tests a five-migration blog history on Postgres: users, profiles keyed by `user_id`, posts that reference users, a `name` column backfilled from profiles, and a unique index on `lower(email)`.
 
 Describe production once, then let each test change only what it is about:
 
@@ -853,7 +832,7 @@ Seed a row before the migration. If `preflight` throws `… failed on statement 
 | Change a column’s type                | a value can’t convert    | clean the values, or convert with `USING`      |
 | Add a foreign key                     | orphan rows exist        | fix or delete the orphans, then add the key    |
 
-[examples/required-column.ts](https://github.com/arnaud-zg/migration-preflight/blob/4a7a752e29a9754433026502302fbf3565ceee7f/packages/migration-preflight-postgres/examples/required-column.ts) tests the first row both ways: the plain `ADD COLUMN "name" text NOT NULL` fails with `column "name" of relation "users" contains null values`, and this version passes, with the existing user’s `name` read from their profile:
+[examples/required-column.ts](https://github.com/arnaud-zg/migration-preflight/blob/bf3b3d03b31011b2fc1347c52281eac4f59965e1/packages/migration-preflight-postgres/examples/required-column.ts) tests the first row both ways: the plain `ADD COLUMN "name" text NOT NULL` fails with `column "name" of relation "users" contains null values`, and this version passes, with the existing user’s `name` read from their profile:
 
 ```sql
 ALTER TABLE "users" ADD COLUMN "name" text;
@@ -864,7 +843,7 @@ UPDATE "users" SET "name" = "profiles"."display_name"
 ALTER TABLE "users" ALTER COLUMN "name" SET NOT NULL;
 ```
 
-SQLite cannot add a `NOT NULL` column without a default, so its migrations rebuild the table: fill the column while copying the rows, as the SQLite [examples/required-column.ts](https://github.com/arnaud-zg/migration-preflight/blob/4a7a752e29a9754433026502302fbf3565ceee7f/packages/migration-preflight-sqlite/examples/required-column.ts) does.
+SQLite cannot add a `NOT NULL` column without a default, so its migrations rebuild the table: fill the column while copying the rows, as the SQLite [examples/required-column.ts](https://github.com/arnaud-zg/migration-preflight/blob/bf3b3d03b31011b2fc1347c52281eac4f59965e1/packages/migration-preflight-sqlite/examples/required-column.ts) does.
 
 No real value to backfill yet? **Don’t invent one**: a guess or an empty string passes `NOT NULL` and makes the column lie. Ship it in two migrations instead:
 
@@ -924,7 +903,7 @@ For anything else, `run.query(sql, params)` runs any query, with `?` placeholder
 await preflight({ database: sqlite(), migrations: fromFolder("drizzle") });
 ```
 
-To run Drizzle’s own migrator instead, use the `/drizzle` subpath. It needs `drizzle-orm` (and `better-sqlite3` for SQLite), as [examples/smoke.ts](https://github.com/arnaud-zg/migration-preflight/blob/4a7a752e29a9754433026502302fbf3565ceee7f/packages/migration-preflight-sqlite/examples/smoke.ts) shows:
+To run Drizzle’s own migrator instead, use the `/drizzle` subpath. It needs `drizzle-orm` (and `better-sqlite3` for SQLite), as [examples/smoke.ts](https://github.com/arnaud-zg/migration-preflight/blob/bf3b3d03b31011b2fc1347c52281eac4f59965e1/packages/migration-preflight-sqlite/examples/smoke.ts) shows:
 
 ```ts
 import { runDrizzleBetterSqliteMigrations } from "@migration-preflight/sqlite/drizzle";
@@ -939,7 +918,7 @@ For Postgres, `await runDrizzlePgliteMigrations({ migrationsFolder })` from `@mi
 
 [Section titled “Load a Postgres extension”](#load-a-postgres-extension)
 
-When a migration runs `CREATE EXTENSION`, create the PGlite client with that extension and pass it in, as [examples/extensions.ts](https://github.com/arnaud-zg/migration-preflight/blob/4a7a752e29a9754433026502302fbf3565ceee7f/packages/migration-preflight-postgres/examples/extensions.ts) does:
+When a migration runs `CREATE EXTENSION`, create the PGlite client with that extension and pass it in, as [examples/extensions.ts](https://github.com/arnaud-zg/migration-preflight/blob/bf3b3d03b31011b2fc1347c52281eac4f59965e1/packages/migration-preflight-postgres/examples/extensions.ts) does:
 
 ```ts
 import { PGlite } from "@electric-sql/pglite";
@@ -966,7 +945,7 @@ Why they differ: [Explanation](/preview/packages/migration-preflight/explanation
 
 [Section titled “Read another migration format”](#read-another-migration-format)
 
-Write a `MigrationSource`: a function from a folder to `Migration[]` in order, and pass what it returns as `migrations`. [examples/custom-source.ts](https://github.com/arnaud-zg/migration-preflight/blob/4a7a752e29a9754433026502302fbf3565ceee7f/packages/migration-preflight-sqlite/examples/custom-source.ts) reads the `up` half of a folder of `<tag>.up.sql` and `<tag>.down.sql` files:
+Write a `MigrationSource`: a function from a folder to `Migration[]` in order, and pass what it returns as `migrations`. [examples/custom-source.ts](https://github.com/arnaud-zg/migration-preflight/blob/bf3b3d03b31011b2fc1347c52281eac4f59965e1/packages/migration-preflight-sqlite/examples/custom-source.ts) reads the `up` half of a folder of `<tag>.up.sql` and `<tag>.down.sql` files:
 
 ```ts
 import type { MigrationSource } from "migration-preflight/sources";
@@ -987,20 +966,18 @@ export const upSqlFileSource: MigrationSource = (migrationsDir) =>
 
 [Section titled “Drive the replay yourself”](#drive-the-replay-yourself)
 
-`preflight` is built on `MigrationChain`, still exported for a replay `preflight` does not cover: to stop partway with `applyThrough(idx, seedsAfter)`, or to run checks between migrations. [examples/preflight.ts](https://github.com/arnaud-zg/migration-preflight/blob/4a7a752e29a9754433026502302fbf3565ceee7f/packages/migration-preflight-sqlite/examples/preflight.ts) shows it; its signatures are in the [Reference](/preview/packages/migration-preflight/reference/#migrationchain).
+`preflight` is built on `MigrationChain`, still exported for a replay `preflight` does not cover: to stop partway with `applyThrough(idx, seedsAfter)`, or to run checks between migrations. [examples/preflight.ts](https://github.com/arnaud-zg/migration-preflight/blob/bf3b3d03b31011b2fc1347c52281eac4f59965e1/packages/migration-preflight-sqlite/examples/preflight.ts) shows it; its signatures are in the [Reference](/preview/packages/migration-preflight/reference/#migrationchain).
 
 # 🐘 @migration-preflight/postgres
 
-![migration-preflight logo](https://raw.githubusercontent.com/arnaud-zg/migration-preflight/main/assets/icon.png)
+![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg) ![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?logo=typescript\&logoColor=white) ![ESM Ready](https://img.shields.io/badge/ESM-Ready-green) ![Node >=22](https://img.shields.io/badge/node-%3E%3D22-339933?logo=node.js\&logoColor=white)
+
+| Library                                                                                    | Version                                                                                                                                                                               | Downloads                                                                                                                                                                                                 |
+| ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`migration-preflight`](/preview/packages/migration-preflight/)                            | [![migration-preflight npm version](https://img.shields.io/npm/v/migration-preflight.svg?label=npm)](https://www.npmjs.com/package/migration-preflight)                               | [![migration-preflight npm downloads](https://img.shields.io/npm/dm/migration-preflight.svg?label=downloads)](https://npm-stat.com/charts.html?package=migration-preflight)                               |
+| [`@migration-preflight/postgres`](/preview/packages/migration-preflight/plugins/postgres/) | [![@migration-preflight/postgres npm version](https://img.shields.io/npm/v/@migration-preflight/postgres.svg?label=npm)](https://www.npmjs.com/package/@migration-preflight/postgres) | [![@migration-preflight/postgres npm downloads](https://img.shields.io/npm/dm/@migration-preflight/postgres.svg?label=downloads)](https://npm-stat.com/charts.html?package=@migration-preflight/postgres) |
 
 **Test Postgres migrations against real data, no Docker, no external server.**
-
-***
-
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT) [![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?logo=typescript\&logoColor=white)](https://www.typescriptlang.org/) [![Node >=22](https://img.shields.io/badge/node-%3E%3D22-339933?logo=node.js\&logoColor=white)](https://nodejs.org) ![Backed by PGlite, no Docker needed](https://img.shields.io/badge/PGlite-no%20Docker-336791)\
-[![npm version](https://img.shields.io/npm/v/@migration-preflight/postgres.svg)](https://www.npmjs.com/package/@migration-preflight/postgres) [![npm downloads](https://img.shields.io/npm/dm/@migration-preflight/postgres.svg)](https://npm-stat.com/charts.html?package=%40migration-preflight%2Fpostgres)
-
-***
 
 The Postgres driver for [`migration-preflight`](/preview/packages/migration-preflight/). A migration that silently drops or corrupts data usually only fails once it meets real data, and by then it already ran. This package is what lets that test run against Postgres.
 
@@ -1091,15 +1068,6 @@ Each PGlite instance is a full WASM-compiled Postgres, roughly 700MB+ peak RSS o
 
 *`@migration-preflight/postgres` isn’t linked above: that’s this package.*
 
-## 📚 Documentation
-
-[Section titled “📚 Documentation”](#-documentation)
-
-* 🚀 **[Tutorial](/preview/packages/migration-preflight/tutorial/)**: seed a row, run a migration, prove it survives.
-* 🛠️ **[How-to guides](/preview/packages/migration-preflight/how-to/)**: task recipes.
-* 📖 **[Reference](/preview/packages/migration-preflight/reference/)**: every export and signature.
-* 💡 **[Explanation](/preview/packages/migration-preflight/explanation/)**: design rationale.
-
 ## Contributing
 
 [Section titled “Contributing”](#contributing)
@@ -1116,18 +1084,28 @@ pnpm --filter @migration-preflight/postgres lint           # eslint
 
 MIT
 
+## 📚 Documentation
+
+[Section titled “📚 Documentation”](#-documentation)
+
+| If you want to…                  | Read                                                                                                                          |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| learn by doing, from scratch     | 🚀 [Tutorial](/preview/packages/migration-preflight/tutorial/)                                                                |
+| get a specific task done         | 🛠️ [How-to guides](/preview/packages/migration-preflight/how-to/)                                                            |
+| look up a command, field or rule | 📖 [Reference](/preview/packages/migration-preflight/reference/)                                                              |
+| understand why it works this way | 💡 [Explanation](/preview/packages/migration-preflight/explanation/)                                                          |
+| see what changed in each release | 📜 [Changelog](https://github.com/arnaud-zg/migration-preflight/blob/main/packages/migration-preflight-postgres/CHANGELOG.md) |
+
 # 🪶 @migration-preflight/sqlite
 
-![migration-preflight logo](https://raw.githubusercontent.com/arnaud-zg/migration-preflight/main/assets/icon.png)
+![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg) ![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?logo=typescript\&logoColor=white) ![ESM Ready](https://img.shields.io/badge/ESM-Ready-green) ![Node >=22](https://img.shields.io/badge/node-%3E%3D22-339933?logo=node.js\&logoColor=white)
+
+| Library                                                                                | Version                                                                                                                                                                         | Downloads                                                                                                                                                                                           |
+| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`migration-preflight`](/preview/packages/migration-preflight/)                        | [![migration-preflight npm version](https://img.shields.io/npm/v/migration-preflight.svg?label=npm)](https://www.npmjs.com/package/migration-preflight)                         | [![migration-preflight npm downloads](https://img.shields.io/npm/dm/migration-preflight.svg?label=downloads)](https://npm-stat.com/charts.html?package=migration-preflight)                         |
+| [`@migration-preflight/sqlite`](/preview/packages/migration-preflight/plugins/sqlite/) | [![@migration-preflight/sqlite npm version](https://img.shields.io/npm/v/@migration-preflight/sqlite.svg?label=npm)](https://www.npmjs.com/package/@migration-preflight/sqlite) | [![@migration-preflight/sqlite npm downloads](https://img.shields.io/npm/dm/@migration-preflight/sqlite.svg?label=downloads)](https://npm-stat.com/charts.html?package=@migration-preflight/sqlite) |
 
 **Test SQLite migrations against real data, zero runtime dependencies.**
-
-***
-
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT) [![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?logo=typescript\&logoColor=white)](https://www.typescriptlang.org/) [![Node >=22](https://img.shields.io/badge/node-%3E%3D22-339933?logo=node.js\&logoColor=white)](https://nodejs.org) ![Zero runtime deps](https://img.shields.io/badge/deps-zero%20runtime-brightgreen)\
-[![npm version](https://img.shields.io/npm/v/@migration-preflight/sqlite.svg)](https://www.npmjs.com/package/@migration-preflight/sqlite) [![npm downloads](https://img.shields.io/npm/dm/@migration-preflight/sqlite.svg)](https://npm-stat.com/charts.html?package=%40migration-preflight%2Fsqlite)
-
-***
 
 The SQLite driver for [`migration-preflight`](/preview/packages/migration-preflight/). A migration that is blocked by existing rows, or corrupts them, usually only fails once it meets real data, and by then it already ran. This package is what lets that test run against SQLite.
 
@@ -1200,15 +1178,6 @@ No emulator, no device, no Docker, this runs in plain Node, as fast as any other
 
 *`@migration-preflight/sqlite` isn’t linked above: that’s this package.*
 
-## 📚 Documentation
-
-[Section titled “📚 Documentation”](#-documentation)
-
-* 🚀 **[Tutorial](/preview/packages/migration-preflight/tutorial/)**: seed a row, run a migration, prove it survives.
-* 🛠️ **[How-to guides](/preview/packages/migration-preflight/how-to/)**: task recipes.
-* 📖 **[Reference](/preview/packages/migration-preflight/reference/)**: every export and signature.
-* 💡 **[Explanation](/preview/packages/migration-preflight/explanation/)**: design rationale.
-
 ## Contributing
 
 [Section titled “Contributing”](#contributing)
@@ -1225,11 +1194,23 @@ pnpm --filter @migration-preflight/sqlite lint        # eslint
 
 MIT
 
+## 📚 Documentation
+
+[Section titled “📚 Documentation”](#-documentation)
+
+| If you want to…                  | Read                                                                                                                        |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| learn by doing, from scratch     | 🚀 [Tutorial](/preview/packages/migration-preflight/tutorial/)                                                              |
+| get a specific task done         | 🛠️ [How-to guides](/preview/packages/migration-preflight/how-to/)                                                          |
+| look up a command, field or rule | 📖 [Reference](/preview/packages/migration-preflight/reference/)                                                            |
+| understand why it works this way | 💡 [Explanation](/preview/packages/migration-preflight/explanation/)                                                        |
+| see what changed in each release | 📜 [Changelog](https://github.com/arnaud-zg/migration-preflight/blob/main/packages/migration-preflight-sqlite/CHANGELOG.md) |
+
 # 📖 Reference
 
 > Every export of the three packages, with its signature. Source: each package's src/index.ts, src/sources.ts and src/drizzle.ts; the examples that call them…
 
-Every export of the three packages, with its signature. Source: each package’s `src/index.ts`, `src/sources.ts` and `src/drizzle.ts`; the examples that call them are in [examples/](https://github.com/arnaud-zg/migration-preflight/blob/4a7a752e29a9754433026502302fbf3565ceee7f/packages/migration-preflight-sqlite/examples/preflight.ts).
+Every export of the three packages, with its signature. Source: each package’s `src/index.ts`, `src/sources.ts` and `src/drizzle.ts`; the examples that call them are in [examples/](https://github.com/arnaud-zg/migration-preflight/blob/bf3b3d03b31011b2fc1347c52281eac4f59965e1/packages/migration-preflight-sqlite/examples/preflight.ts).
 
 ## Packages and exports
 
@@ -1437,7 +1418,7 @@ npm install --save-dev migration-preflight @migration-preflight/sqlite vitest
 
 [Section titled “2. Add the migrations”](#2-add-the-migrations)
 
-Copy the `examples/drizzle` folder, which starts with [examples/drizzle/0000_create_users.sql](https://github.com/arnaud-zg/migration-preflight/blob/4a7a752e29a9754433026502302fbf3565ceee7f/packages/migration-preflight-sqlite/examples/drizzle/0000_create_users.sql), into your folder as `out/`. It is what `drizzle-kit generate` writes:
+Copy the `examples/drizzle` folder, which starts with [examples/drizzle/0000_create_users.sql](https://github.com/arnaud-zg/migration-preflight/blob/bf3b3d03b31011b2fc1347c52281eac4f59965e1/packages/migration-preflight-sqlite/examples/drizzle/0000_create_users.sql), into your folder as `out/`. It is what `drizzle-kit generate` writes:
 
 ```plaintext
 out/
@@ -1450,7 +1431,7 @@ out/
 
 [Section titled “3. Write the test”](#3-write-the-test)
 
-Save this as `preflight.test.ts`. It is the first test of [examples/migrations.integration.test.ts](https://github.com/arnaud-zg/migration-preflight/blob/4a7a752e29a9754433026502302fbf3565ceee7f/packages/migration-preflight-sqlite/examples/migrations.integration.test.ts), which this repo’s tests run.
+Save this as `preflight.test.ts`. It is the first test of [examples/migrations.integration.test.ts](https://github.com/arnaud-zg/migration-preflight/blob/bf3b3d03b31011b2fc1347c52281eac4f59965e1/packages/migration-preflight-sqlite/examples/migrations.integration.test.ts), which this repo’s tests run.
 
 ```ts
 import { sqlite } from "@migration-preflight/sqlite";
@@ -1494,7 +1475,7 @@ Adding the `bio` column kept `u1`.
 
 [Section titled “5. Break the second migration”](#5-break-the-second-migration)
 
-Replace `out/0001_add_users_bio.sql` with a migration that rebuilds the table, as [examples/drizzle-drops-users](https://github.com/arnaud-zg/migration-preflight/blob/4a7a752e29a9754433026502302fbf3565ceee7f/packages/migration-preflight-sqlite/examples/drizzle-drops-users/0001_rebuild_users.sql) does:
+Replace `out/0001_add_users_bio.sql` with a migration that rebuilds the table, as [examples/drizzle-drops-users](https://github.com/arnaud-zg/migration-preflight/blob/bf3b3d03b31011b2fc1347c52281eac4f59965e1/packages/migration-preflight-sqlite/examples/drizzle-drops-users/0001_rebuild_users.sql) does:
 
 ```sql
 DROP TABLE users;
