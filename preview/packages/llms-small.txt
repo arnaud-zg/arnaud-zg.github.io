@@ -2,22 +2,20 @@
 
 # Packages
 
-> 2 packages, 12 pages of docs, each from its repository at a release.
+> 2 packages, 13 pages of docs, each from its repository at a release.
 
-2 packages, 12 pages of docs, each from its repository at a release. * [🛡️expo-native-guard→](/preview/packages/expo-native-guard/)v0.1.3 Load native-only modules safely in Expo Go: picks a fallback implementation instead of crashing, and marks it with a visible badge. Install`npm install expo-native-guard`Copy * [Tutorial](/preview/packages/expo-native-guard/tutorial/) * [How-to guides](/preview/packages/expo-native-guard/how-to/) * [Reference](/preview/packages/expo-native-guard/reference/) * [Explanation](/preview/packages/expo-native-guard/explanation/) * [Changelog](/preview/packages/expo-native-guard/changelog/) [npm ↗](https://www.npmjs.com/package/expo-native-guard)[GitHub ↗](https://github.com/arnaud-zg/js-packages/tree/HEAD/packages/expo-native-guard) * [🚀migration-preflight→](/preview/packages/migration-preflight/)v0.4.1 Catch migrations that break on real data in your tests, not in production: seed rows, replay Drizzle, Prisma or SQL migrations, check each one. Install`npm install migration-preflight`Copy * [Tutorial](/preview/packages/migration-preflight/tutorial/) * [How-to guides](/preview/packages/migration-preflight/how-to/) * [Reference](/preview/packages/migration-preflight/reference/) * [Explanation](/preview/packages/migration-preflight/explanation/) * [Plugins: postgres](/preview/packages/migration-preflight/plugins/postgres/) * [Plugins: sqlite](/preview/packages/migration-preflight/plugins/sqlite/) * [Changelog](/preview/packages/migration-preflight/changelog/) [npm ↗](https://www.npmjs.com/package/migration-preflight)[GitHub ↗](https://github.com/arnaud-zg/migration-preflight/tree/HEAD/packages/migration-preflight)
+2 packages, 13 pages of docs, each from its repository at a release. * [🛡️expo-native-guard→](/preview/packages/expo-native-guard/)v0.2.1 Keep testing in Expo Go when your app uses native-only libraries: each one shows a clearly marked fallback instead of crashing the app. Install`npm install expo-native-guard`Copy * [Tutorial](/preview/packages/expo-native-guard/tutorial/) * [How-to guides · 2](/preview/packages/expo-native-guard/how-to/) * [Reference](/preview/packages/expo-native-guard/reference/) * [Explanation](/preview/packages/expo-native-guard/explanation/) * [Changelog](/preview/packages/expo-native-guard/changelog/) [npm ↗](https://www.npmjs.com/package/expo-native-guard)[GitHub ↗](https://github.com/arnaud-zg/js-packages/tree/HEAD/packages/expo-native-guard) * [🚀migration-preflight→](/preview/packages/migration-preflight/)v0.4.1 Catch migrations that break on real data in your tests, not in production: seed rows, replay Drizzle, Prisma or SQL migrations, check each one. Install`npm install migration-preflight`Copy * [Tutorial](/preview/packages/migration-preflight/tutorial/) * [How-to guides](/preview/packages/migration-preflight/how-to/) * [Reference](/preview/packages/migration-preflight/reference/) * [Explanation](/preview/packages/migration-preflight/explanation/) * [Plugins: postgres](/preview/packages/migration-preflight/plugins/postgres/) * [Plugins: sqlite](/preview/packages/migration-preflight/plugins/sqlite/) * [Changelog](/preview/packages/migration-preflight/changelog/) [npm ↗](https://www.npmjs.com/package/migration-preflight)[GitHub ↗](https://github.com/arnaud-zg/migration-preflight/tree/HEAD/packages/migration-preflight)
 
 # 🛡️ expo-native-guard
 
-> Expo Go only bundles Expo's own native modules, so any package with its own native binding (Nitro modules like react-native-vision-camera, TurboModules like…
-
-Expo Go only bundles Expo’s own native modules, so any package with its own native binding (Nitro modules like `react-native-vision-camera`, TurboModules like `react-native-onesignal`, a custom Expo module like `expo-mascot`) throws at import or resolution time. This package makes that a controlled, visible fallback instead of a crash. 
+![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg) ![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?logo=typescript\&logoColor=white) ![ESM Ready](https://img.shields.io/badge/ESM-Ready-green) ![Node >=22](https://img.shields.io/badge/node-%3E%3D22-339933?logo=node.js\&logoColor=white) | Library | Version | Downloads | | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | | [`expo-native-guard`](/preview/packages/expo-native-guard/) | [![expo-native-guard npm version](https://img.shields.io/npm/v/expo-native-guard.svg?label=npm)](https://www.npmjs.com/package/expo-native-guard) | [![expo-native-guard npm downloads](https://img.shields.io/npm/dm/expo-native-guard.svg?label=downloads)](https://npm-stat.com/charts.html?package=expo-native-guard) | Expo Go only bundles Expo’s own native modules, so any package with its own native binding (Nitro modules like `react-native-vision-camera`, TurboModules like `react-native-onesignal`, a custom Expo module like `expo-mascot`) throws at import or resolution time. This package makes that a controlled, visible fallback instead of a crash. 
 ```
 flowchart LR
     APP["Your screen"] --> GUARD["createExpoGoAwareComponent"]
     GUARD -->|"dev build or store app"| NATIVE["native loader: the real component"]
     GUARD -->|"Expo Go"| FALLBACK["expoGo loader + 'Expo Go' badge"]
 ```
- ![In Expo Go, a camera screen shows a 'Pick a photo instead' fallback inside a dotted red border with a 'CameraView · Expo Go' badge](https://raw.githubusercontent.com/arnaud-zg/packages/main/packages/expo-native-guard/assets/expo-go-fallback.png) In Expo Go, the camera screen shows its fallback with the badge. In a development build or the store app, the real camera shows and the badge never appears. ## ⚡ Install [Section titled “⚡ Install”](#-install) 
+ ![In Expo Go, a camera screen shows a 'Pick a photo instead' fallback inside a dotted red border with a 'CameraView · Expo Go' badge](https://raw.githubusercontent.com/arnaud-zg/js-packages/main/packages/expo-native-guard/assets/expo-go-fallback.png) In Expo Go, the camera screen shows its fallback with the badge. In a development build or the store app, the real camera shows and the badge never appears. ## ⚡ Install [Section titled “⚡ Install”](#-install) 
 ```bash
 npm install expo-native-guard
 ```
@@ -27,19 +25,15 @@ import { createExpoGoAwareComponent } from "expo-native-guard";
 
 
 export const CameraView = createExpoGoAwareComponent("CameraView", {
-  native: () => require("./CameraView").CameraView,
-  expoGo: () => require("./CameraView.expoGo").CameraView,
+  native: () => import("./CameraView"),
+  expoGo: () => import("./CameraView.expoGo"),
 });
 ```
- Both loaders are lazy: pass a `require()` call, not a static `import`. Bundlers evaluate top-level imports eagerly, so a static import of the native variant would crash Expo Go before the check ran. The `expoGo` result is wrapped with `withExpoGoIndicator` using the given name. ## 🩹 Fixes these errors [Section titled “🩹 Fixes these errors”](#-fixes-these-errors) 
+ Use `import()` loaders first: * **Expo Go never loads the native module**, because both loaders are functions. * **Both components are typed from their modules**, so a fallback whose props drift from the native ones is a type error. * **The `expoGo` result is marked**: it is wrapped with `withExpoGoIndicator`, using the given name. Need the component on the first frame, or synchronous tests? See [choose a loader](/preview/packages/expo-native-guard/explanation/#choose-a-loader). ## 🩹 Fixes Expo Go crashes from native code [Section titled “🩹 Fixes Expo Go crashes from native code”](#-fixes-expo-go-crashes-from-native-code) Any library with its own native code crashes Expo Go. The message depends on the library, for example: 
 ```text
 Error: Cannot find native module 'MyNativeModule'
 ```
- 
-```text
-Invariant Violation: TurboModuleRegistry.getEnforcing(...): 'RNMyModule' could not be found.
-```
- ## ⚙️ Usage [Section titled “⚙️ Usage”](#️-usage) `loadExpoGoAwareModule` is the lower-level primitive `createExpoGoAwareComponent` is built on. It picks between two loaders for any value, not just a component: 
+ Step by step: [Fix native module errors in Expo Go](/preview/packages/expo-native-guard/how-to-fix-native-module-errors/). ## ⚙️ Usage [Section titled “⚙️ Usage”](#️-usage) `loadExpoGoAwareModule` is the lower-level primitive `createExpoGoAwareComponent` is built on. It picks between two loaders for any value, not just a component: 
 ```ts
 export const CameraView = loadExpoGoAwareModule({
   native: () => require("./CameraView").CameraView,
@@ -60,25 +54,41 @@ export default function MyView(props: Props) {
 ```tsx
 expoGo: () => withExpoGoIndicator(require("./CameraView.expoGo").CameraView, "CameraView"),
 ```
- ## 📋 Exports [Section titled “📋 Exports”](#-exports) | Export | `expo-native-guard` | `expo-native-guard/core` | | ---------------------------- | ------------------- | ------------------------ | | `createExpoGoAwareComponent` | yes | no | | `loadExpoGoAwareModule` | yes | yes | | `resolveUnlessExpoGo` | yes | yes | | `withExpoGoIndicator` | yes | no | `expo-native-guard/core` has no React or `react-native` import. `expo`, `react` and `react-native` are peer dependencies: `expo >=50.0.0`, `react-native >=0.73.0`. Source: `src/index.ts`, `src/core.ts`. ## 📚 Docs [Section titled “📚 Docs”](#-docs) * 🚀 **[Tutorial](https://github.com/arnaud-zg/packages/blob/main/docs/expo-native-guard/tutorial.md)**: stop a native-only import from crashing Expo Go * 🛠️ **[How-to](https://github.com/arnaud-zg/packages/blob/main/docs/expo-native-guard/how-to.md)**: guard a component, guard a single native lookup, use the logic without React * 📖 **[Reference](https://github.com/arnaud-zg/packages/blob/main/docs/expo-native-guard/reference.md)**: every export and its signature, peer dependency ranges * 💡 **[Explanation](https://github.com/arnaud-zg/packages/blob/main/docs/expo-native-guard/explanation.md)**: why `require()` loaders, why the badge, why the implementation layer stays thin ## 📈 Downloads [Section titled “📈 Downloads”](#-downloads) [![expo-native-guard npm downloads per week, last 90 days](https://shieldcn.dev/chart/npm/expo-native-guard.svg?days=90\&logo=false\&mode=light)](https://npm-stat.com/charts.html?package=expo-native-guard)
+ ## 📋 Exports [Section titled “📋 Exports”](#-exports) `createExpoGoAwareComponent`, `loadExpoGoAwareModule`, `resolveUnlessExpoGo` and `withExpoGoIndicator`, all from `expo-native-guard`. `expo`, `react` and `react-native` are peer dependencies: `expo >=50.0.0`, `react-native >=0.73.0`. Source: `src/index.ts`. ## 📚 Documentation [Section titled “📚 Documentation”](#-documentation) | If you want to… | Read | | ------------------------------------ | --------------------------------------------------------------------------------------------------- | | learn by doing, from scratch | 🚀 [Tutorial](/preview/packages/expo-native-guard/tutorial/) | | get a specific task done | 🛠️ [How-to guides](/preview/packages/expo-native-guard/how-to/) | | look up a command, field or rule | 📖 [Reference](/preview/packages/expo-native-guard/reference/) | | understand why it works this way | 💡 [Explanation](/preview/packages/expo-native-guard/explanation/) | | fix a native module error in Expo Go | 🩹 [Fix native module errors](/preview/packages/expo-native-guard/how-to-fix-native-module-errors/) |
 
-# 💡 Explanation: expo-native-guard
+# 💡 Explanation
 
-## Why the loaders must be `require()` calls, not static imports [Section titled “Why the loaders must be require() calls, not static imports”](#why-the-loaders-must-be-require-calls-not-static-imports) Bundlers (Metro included) evaluate top-level static imports eagerly, regardless of which branch of code actually runs. A native-only module doesn’t resolve inside Expo Go, so a static `import { CameraView } from "./CameraView"` would throw at bundle-evaluation time, before `isRunningInExpoGo()` is ever checked: the crash `expo-native-guard` exists to prevent. A `require()` call inside a function body only executes, and only resolves its module, once that branch actually runs. ## Why `expo-native-guard/core` has no React import [Section titled “Why expo-native-guard/core has no React import”](#why-expo-native-guardcore-has-no-react-import) `loadExpoGoAwareModule` and `resolveUnlessExpoGo` are pure branching logic: they don’t touch `react` or `react-native`. Splitting them into their own subpath lets a caller that only needs the branching primitive (a native module lookup, not a component) use it without pulling in a React shim for nothing. The main `expo-native-guard` barrel re-exports both, plus `createExpoGoAwareComponent` and `withExpoGoIndicator`, which do render real components and so do need `react`/`react-native`. ## Why the Expo Go fallback gets a visible indicator, not just a passing test [Section titled “Why the Expo Go fallback gets a visible indicator, not just a passing test”](#why-the-expo-go-fallback-gets-a-visible-indicator-not-just-a-passing-test) A unit test that mocks `isRunningInExpoGo()` proves each branch’s own logic in isolation. It doesn’t prove that what’s currently on screen, in a real Expo Go session, still matches the native branch a reviewer or QA pass exercised separately (or vice versa). `withExpoGoIndicator` is a runtime nudge for exactly that gap: it only ever renders when the app is actually running in Expo Go, never in a dev client or a production build. Seeing the badge is the signal “you’re looking at the fallback path: the native path is separate code and still needs its own pass before shipping.” It doesn’t replace testing either path; both loaders still need their own coverage, same as any other branch. ## Why the implementation layer stays thin [Section titled “Why the implementation layer stays thin”](#why-the-implementation-layer-stays-thin) Everything native-vs-Expo-Go specific belongs in the two loaders: the permission API shape, how a photo gets captured, how a native module is resolved. Anything that doesn’t depend on which environment is running belongs outside `expo-native-guard`, in whatever shared logic both loaders can call into. If a native and an Expo Go implementation of the same feature start looking like two large, mostly-duplicated files, that’s a sign shared logic hasn’t been factored out of the caller yet, not a sign this package needs new options. ## Why the indicator uses only `react-native` [Section titled “Why the indicator uses only react-native”](#why-the-indicator-uses-only-react-native) `withExpoGoIndicator` uses `StyleSheet.create` and nothing else: no UI or styling library beyond `react-native`. Tests render real `react-native` primitives via `react-native-web` (dev-only, see `vitest.config.ts`), not a hand-rolled stub, so its coverage exercises the same component tree shape a consumer would actually get. The package is published standalone (`tsdown` to `dist/`) because the problem it solves isn’t specific to any one app or monorepo.
+> Your app keeps opening in Expo Go even when it uses a library with its own native code, like a spare tyre that gets you home instead of a breakdown. The idea…
 
-# 🛠️ How-to guides: expo-native-guard
+Your app keeps opening in Expo Go even when it uses a library with its own native code, like a spare tyre that gets you home instead of a breakdown. The idea is to load that library only when it is needed, through a function, so Expo Go never runs the import that crashes it, and to show a badge so the fallback is never mistaken for the real thing. The cost is a loader to choose: `require()` is synchronous but untyped, `import()` is typed but asynchronous. ## Static vs dynamic import [Section titled “Static vs dynamic import”](#static-vs-dynamic-import) | Form | The module runs | | --------------------------------------------------- | ----------------------------- | | Static: `import { CameraView } from "./CameraView"` | At app start: crashes Expo Go | | `() => require("./CameraView")` | When called. Sync, but `any` | | Dynamic: `() => import("./CameraView")` | When called. Typed, but async | So the loaders are always functions. Which one: [Choose a loader](#choose-a-loader). ## Why `import()` loaders [Section titled “Why import() loaders”](#why-import-loaders) The factory picks the export named like the component from each module. Callers get the native props. A fallback that does not take them is a type error while you still work in Expo Go: 
+```text
+Types of property 'CameraView' are incompatible.
+```
+ The module loads once, when the component is created, and only on its branch. If the native module fails to load, the Expo Go fallback shows with its badge instead of a crash. ## Choose a loader [Section titled “Choose a loader”](#choose-a-loader) | You need | Use | Why | | -------------------------------------------------------------- | ----------- | ------------------------------------------------------ | | Most components | `import()` | Typed from the module, no cast, safe if the load fails | | The component on the first frame (inline text, no layout jump) | `require()` | `import()` renders nothing for about one frame | | Tests that render it with `getBy...`, no `await` | `require()` | `import()` needs `await findBy...` | | Code written for 0.1 | `require()` | It keeps working, no change needed | `require()` returns `any`, so cast each loader to its module. Without the cast, nothing compares the two components, and type-aware lint flags the loader. The cast form is in [How-to § Render on the first frame](/preview/packages/expo-native-guard/how-to/#render-on-the-first-frame-with-require-loaders). ## Why the Expo Go fallback gets a visible indicator, not just a passing test [Section titled “Why the Expo Go fallback gets a visible indicator, not just a passing test”](#why-the-expo-go-fallback-gets-a-visible-indicator-not-just-a-passing-test) A unit test that mocks `isRunningInExpoGo()` proves each branch’s own logic in isolation. It doesn’t prove that what’s currently on screen, in a real Expo Go session, still matches the native branch a reviewer or QA pass exercised separately (or vice versa). `withExpoGoIndicator` is a runtime nudge for exactly that gap: it only ever renders when the app is actually running in Expo Go, never in a dev client or a production build. Seeing the badge is the signal “you’re looking at the fallback path: the native path is separate code and still needs its own pass before shipping.” It doesn’t replace testing either path; both loaders still need their own coverage, same as any other branch. ## Why the implementation layer stays thin [Section titled “Why the implementation layer stays thin”](#why-the-implementation-layer-stays-thin) Everything native-vs-Expo-Go specific belongs in the two loaders: the permission API shape, how a photo gets captured, how a native module is resolved. Anything that doesn’t depend on which environment is running belongs outside `expo-native-guard`, in whatever shared logic both loaders can call into. If a native and an Expo Go implementation of the same feature start looking like two large, mostly-duplicated files, that’s a sign shared logic hasn’t been factored out of the caller yet, not a sign this package needs new options. ## Why the indicator uses only `react-native` [Section titled “Why the indicator uses only react-native”](#why-the-indicator-uses-only-react-native) `withExpoGoIndicator` wraps the fallback in an internal `ExpoGoIndicator` component (the frame and the badge) styled with `StyleSheet.create` and nothing else: no UI or styling library beyond `react-native`. Tests render real `react-native` primitives via `react-native-web` (dev-only, see `vitest.config.ts`), not a hand-rolled stub, so its coverage exercises the same component tree shape a consumer would actually get. The package is published standalone (`tsdown` to `dist/`) because the problem it solves isn’t specific to any one app or monorepo.
 
-## Guard a native-only component [Section titled “Guard a native-only component”](#guard-a-native-only-component) Give `createExpoGoAwareComponent` a name plus one loader per implementation. Both loaders must be `require()` calls, not static imports. See [Explanation § Why the loaders must be `require()` calls](/preview/packages/expo-native-guard/explanation/#why-the-loaders-must-be-require-calls-not-static-imports) for why: 
+# 🛠️ How-to guides
+
+* [Fix a native module error in Expo Go](#fix-a-native-module-error-in-expo-go) * [Guard a native-only component](#guard-a-native-only-component) * [Render on the first frame with `require()` loaders](#render-on-the-first-frame-with-require-loaders) * [Guard a single native lookup instead of two full implementations](#guard-a-single-native-lookup-instead-of-two-full-implementations) ## Fix a native module error in Expo Go [Section titled “Fix a native module error in Expo Go”](#fix-a-native-module-error-in-expo-go) A library with its own native code crashes Expo Go as soon as it is imported: see [Fix native module errors in Expo Go](/preview/packages/expo-native-guard/how-to-fix-native-module-errors/). ## Guard a native-only component [Section titled “Guard a native-only component”](#guard-a-native-only-component) Give `createExpoGoAwareComponent` the export name plus one `import()` loader per implementation. Loaders are functions, never static imports, see [Explanation § Static vs dynamic import](/preview/packages/expo-native-guard/explanation/#static-vs-dynamic-import): 
 ```tsx
 import { createExpoGoAwareComponent } from "expo-native-guard";
 
 
 export const CameraView = createExpoGoAwareComponent("CameraView", {
-  native: () => require("./CameraView").CameraView,
-  expoGo: () => require("./CameraView.expoGo").CameraView,
+  native: () => import("./CameraView"),
+  expoGo: () => import("./CameraView.expoGo"),
 });
 ```
- The `expoGo` result is wrapped with `withExpoGoIndicator` automatically, see [Reference § `withExpoGoIndicator`](/preview/packages/expo-native-guard/reference/#withexpogoindicator) for what that renders. ## Guard a single native lookup instead of two full implementations [Section titled “Guard a single native lookup instead of two full implementations”](#guard-a-single-native-lookup-instead-of-two-full-implementations) For a single `requireNativeModule`/`requireNativeView` call rather than a native/Expo Go pair, use `resolveUnlessExpoGo`. It returns `null` in Expo Go instead of throwing, so the caller falls back to a plain JS/RN implementation: 
+ A fallback whose props drift from the native ones is a type error, see [Explanation § Why `import()` loaders](/preview/packages/expo-native-guard/explanation/#why-import-loaders). The `expoGo` result is wrapped with `withExpoGoIndicator` automatically, see [Reference § `withExpoGoIndicator`](/preview/packages/expo-native-guard/reference/#withexpogoindicator) for what that renders. ## Render on the first frame with `require()` loaders [Section titled “Render on the first frame with require() loaders”](#render-on-the-first-frame-with-require-loaders) When the component must render on the first frame, use `require()` loaders, each cast to its module. When to pick which: [Explanation § Choose a loader](/preview/packages/expo-native-guard/explanation/#choose-a-loader). 
+```tsx
+import { createExpoGoAwareComponent } from "expo-native-guard";
+
+
+export const CameraView = createExpoGoAwareComponent("CameraView", {
+  native: () => (require("./CameraView") as typeof import("./CameraView")).CameraView,
+  expoGo: () => (require("./CameraView.expoGo") as typeof import("./CameraView.expoGo")).CameraView,
+});
+```
+ ## Guard a single native lookup instead of two full implementations [Section titled “Guard a single native lookup instead of two full implementations”](#guard-a-single-native-lookup-instead-of-two-full-implementations) For a single `requireNativeModule`/`requireNativeView` call rather than a native/Expo Go pair, use `resolveUnlessExpoGo`. It returns `null` in Expo Go instead of throwing, so the caller falls back to a plain JS/RN implementation: 
 ```ts
 import { resolveUnlessExpoGo } from "expo-native-guard";
 
@@ -91,58 +101,104 @@ export default function MyView(props: Props) {
   return <View {...props} />;
 }
 ```
- ## Use the branching logic without a React import [Section titled “Use the branching logic without a React import”](#use-the-branching-logic-without-a-react-import) `loadExpoGoAwareModule` and `resolveUnlessExpoGo` are also available from `expo-native-guard/core`, with no `react`/`react-native` import, for callers that only need the branching logic and would otherwise pull in a React shim for nothing: 
-```ts
-import { loadExpoGoAwareModule } from "expo-native-guard/core";
+ ## Example [Section titled “Example”](#example) [`examples/camera/index.ts`](https://github.com/arnaud-zg/js-packages/blob/459f25f7a605b6116a02d33e25e6fe31e5d5aa18/packages/expo-native-guard/examples/camera/index.ts) guards a camera with `import()` loaders, beside its [native module](https://github.com/arnaud-zg/js-packages/blob/459f25f7a605b6116a02d33e25e6fe31e5d5aa18/packages/expo-native-guard/examples/camera/CameraView.tsx) and its [Expo Go placeholder](https://github.com/arnaud-zg/js-packages/blob/459f25f7a605b6116a02d33e25e6fe31e5d5aa18/packages/expo-native-guard/examples/camera/CameraView.expoGo.tsx). `src/__tests__/examples.integration.test.tsx` renders it in a development build and in Expo Go.
+
+# 🛠️ Fix native module errors in Expo Go
+
+> Expo Go only contains Expo's own native code. Any library that ships its own native code (a camera, a payment SDK, a push service, your own Expo module) has…
+
+Expo Go only contains Expo’s own native code. Any library that ships its own native code (a camera, a payment SDK, a push service, your own Expo module) has nothing to load in Expo Go, so the app crashes as soon as that library is imported. A development build or the store app has the native code, and works. ## What the crash looks like [Section titled “What the crash looks like”](#what-the-crash-looks-like) The message depends on the library, for example: 
+```text
+Error: Cannot find native module '...'
+```
+ Other libraries word it differently. Whatever the message, the cause and the fix are the same. ## Keep Expo Go running with a fallback [Section titled “Keep Expo Go running with a fallback”](#keep-expo-go-running-with-a-fallback) Install the package: 
+```sh
+npm install expo-native-guard
+```
+ Put the library behind one file, write what Expo Go shows instead, then import a guarded version everywhere else. Both loaders are `import()` calls, so Expo Go never evaluates the library: 
+```tsx
+// NativeThing.tsx: the only file that imports the native library
+export { Thing } from "any-native-library";
+```
+ 
+```tsx
+// NativeThing.expoGo.tsx: what Expo Go shows instead
+import { Text } from "react-native";
 
 
-const CameraModule = loadExpoGoAwareModule({
-  native: () => require("./CameraModule").CameraModule,
-  expoGo: () => require("./CameraModule.expoGo").CameraModule,
+export const Thing = () => <Text>Not available in Expo Go</Text>;
+```
+ 
+```tsx
+// Thing.ts: import this one everywhere
+import { createExpoGoAwareComponent } from "expo-native-guard";
+
+
+export const Thing = createExpoGoAwareComponent("Thing", {
+  native: () => import("./NativeThing"),
+  expoGo: () => import("./NativeThing.expoGo"),
 });
 ```
- The full `expo-native-guard` barrel (used in the two recipes above) also exports `withExpoGoIndicator`, a real `react-native` component. Pull from `/core` instead whenever a file doesn’t render anything itself.
-
-# 📖 Reference: expo-native-guard
-
-## Exports [Section titled “Exports”](#exports) | Package | Subpath | Resolves to | Needs | | ------------------- | -------- | --------------- | ------------------------------------------- | | `expo-native-guard` | `.` | `dist/index.js` | `expo`, `react`, `react-native` (peer deps) | | `expo-native-guard` | `./core` | `dist/core.js` | nothing (no `react`/`react-native` import) | `expo`, `react`, and `react-native` are peer dependencies of `expo-native-guard`, not bundled: a consuming app always supplies its own, avoiding duplicate React instances. Ranges are floors, not pins: `expo` requires `>=50.0.0`, the first SDK exporting `isRunningInExpoGo`; `react-native` requires its paired minimum, `>=0.73.0`. ## API [Section titled “API”](#api) ### `createExpoGoAwareComponent` [Section titled “createExpoGoAwareComponent”](#createexpogoawarecomponent) 
+ In Expo Go the fallback renders with a `Thing · Expo Go` badge, so a placeholder is never mistaken for the real screen. Everywhere else the real component loads and no badge shows. Need it on the first frame? See [How-to § Render on the first frame](/preview/packages/expo-native-guard/how-to/#render-on-the-first-frame-with-require-loaders). A static `import` of the library anywhere else in the app still crashes Expo Go: keep every import of it behind the guard. ## Guard a value that is not a component [Section titled “Guard a value that is not a component”](#guard-a-value-that-is-not-a-component) For an SDK client or any other value, use `loadExpoGoAwareModule` with the same two loaders: 
 ```ts
+import { loadExpoGoAwareModule } from "expo-native-guard";
+
+
+export const payments = loadExpoGoAwareModule({
+  native: () => require("./NativePayments").payments,
+  expoGo: () => require("./NativePayments.expoGo").payments,
+});
+```
+ See [Reference](/preview/packages/expo-native-guard/reference/) for every export. ## Or test the real library [Section titled “Or test the real library”](#or-test-the-real-library) To run the native code itself, use a [development build](https://docs.expo.dev/develop/development-builds/introduction/) instead of Expo Go. The guarded code needs no change: outside Expo Go it loads the native implementation. ## Related [Section titled “Related”](#related) * [Explanation § Why `import()` loaders](/preview/packages/expo-native-guard/explanation/#why-import-loaders) * [Explanation § Static vs dynamic import](/preview/packages/expo-native-guard/explanation/#static-vs-dynamic-import) ## Example [Section titled “Example”](#example) [`examples/camera/index.ts`](https://github.com/arnaud-zg/js-packages/blob/459f25f7a605b6116a02d33e25e6fe31e5d5aa18/packages/expo-native-guard/examples/camera/index.ts) is the fix for a camera module: Expo Go renders its [placeholder](https://github.com/arnaud-zg/js-packages/blob/459f25f7a605b6116a02d33e25e6fe31e5d5aa18/packages/expo-native-guard/examples/camera/CameraView.expoGo.tsx) instead of crashing. `src/__tests__/examples.integration.test.tsx` renders both sides.
+
+# 📖 Reference
+
+## Exports [Section titled “Exports”](#exports) | Package | Subpath | Resolves to | Needs | | ------------------- | ------- | --------------- | ------------------------------------------- | | `expo-native-guard` | `.` | `dist/index.js` | `expo`, `react`, `react-native` (peer deps) | `expo`, `react`, and `react-native` are peer dependencies of `expo-native-guard`, not bundled: a consuming app always supplies its own, avoiding duplicate React instances. Ranges are floors, not pins: `expo` requires `>=50.0.0`, the first SDK exporting `isRunningInExpoGo`; `react-native` requires its paired minimum, `>=0.73.0`. ## API [Section titled “API”](#api) ### `createExpoGoAwareComponent` [Section titled “createExpoGoAwareComponent”](#createexpogoawarecomponent) 
+```ts
+// import() loaders: typed from the modules, `name` picks the export.
+function createExpoGoAwareComponent<K extends string, N, E>(
+  name: K,
+  loaders: { native: () => Promise<N>; expoGo: () => Promise<E> },
+): ComponentType<PropsOf<N[K]>>;
+
+
+// require() loaders: the component renders on the first frame.
 function createExpoGoAwareComponent<P extends object>(
   name: string,
   loaders: { native: () => ComponentType<P>; expoGo: () => ComponentType<P> },
 ): ComponentType<P>;
 ```
- Picks between a native and an Expo Go component. The `expoGo` result is wrapped with `withExpoGoIndicator(name)` automatically. Both loaders must be `require()` calls, not static imports, see [Explanation § Why the loaders must be `require()` calls](/preview/packages/expo-native-guard/explanation/#why-the-loaders-must-be-require-calls-not-static-imports). ## `loadExpoGoAwareModule` [Section titled “loadExpoGoAwareModule”](#loadexpogoawaremodule) 
+ Picks between a native and an Expo Go component. The `expoGo` result is wrapped with `withExpoGoIndicator(name)` automatically. Loaders are functions, never static imports, see [Explanation § Static vs dynamic import](/preview/packages/expo-native-guard/explanation/#static-vs-dynamic-import). With `import()` loaders, `name` must be an export of both modules, and the fallback must take the native props. The component renders once its module loads, loads it once, and shows the Expo Go fallback if the native module fails to load. With `require()` loaders, cast each one to its module. Which to pick: [Explanation § Choose a loader](/preview/packages/expo-native-guard/explanation/#choose-a-loader). ## `loadExpoGoAwareModule` [Section titled “loadExpoGoAwareModule”](#loadexpogoawaremodule) 
 ```ts
 function loadExpoGoAwareModule<T>(loaders: { native: () => T; expoGo: () => T }): T;
 ```
- The lower-level primitive `createExpoGoAwareComponent` is built on: picks between two loaders for any value, not just a component. Also exported from `expo-native-guard/core`. ## `resolveUnlessExpoGo` [Section titled “resolveUnlessExpoGo”](#resolveunlessexpogo) 
+ The lower-level primitive `createExpoGoAwareComponent` is built on: picks between two loaders for any value, not just a component. ## `resolveUnlessExpoGo` [Section titled “resolveUnlessExpoGo”](#resolveunlessexpogo) 
 ```ts
 function resolveUnlessExpoGo<T>(resolve: () => T): T | null;
 ```
- For a single native lookup (`requireNativeModule`/`requireNativeView`) rather than two full implementations. Returns `null` in Expo Go instead of throwing. Equivalent to `loadExpoGoAwareModule({ native: resolve, expoGo: () => null })`. Also exported from `expo-native-guard/core`. ## `withExpoGoIndicator` [Section titled “withExpoGoIndicator”](#withexpogoindicator) 
+ For a single native lookup (`requireNativeModule`/`requireNativeView`) rather than two full implementations. Returns `null` in Expo Go instead of throwing. Equivalent to `loadExpoGoAwareModule({ native: resolve, expoGo: () => null })`. ## `withExpoGoIndicator` [Section titled “withExpoGoIndicator”](#withexpogoindicator) 
 ```ts
 function withExpoGoIndicator<P extends object>(
   Component: ComponentType<P>,
   name: string,
 ): ComponentType<P>;
 ```
- Wraps a component with a visible reminder that it’s a stand-in: a dotted red border and a `<name> · Expo Go` badge, built from plain `react-native` `View`/`Text`/`StyleSheet`, no other dependency. `createExpoGoAwareComponent` applies this automatically; only needed directly when composing `loadExpoGoAwareModule` by hand. Not exported from `expo-native-guard/core`: it renders a real component, so it needs `react-native`.
+ Wraps a component with a visible reminder that it’s a stand-in: a dotted red border and a `<name> · Expo Go` badge, built from plain `react-native` `View`/`Text`/`StyleSheet`, no other dependency. `createExpoGoAwareComponent` applies this automatically; only needed directly when composing `loadExpoGoAwareModule` by hand. ## Example [Section titled “Example”](#example) [`examples/camera/index.ts`](https://github.com/arnaud-zg/js-packages/blob/459f25f7a605b6116a02d33e25e6fe31e5d5aa18/packages/expo-native-guard/examples/camera/index.ts) guards a camera with `import()` loaders, beside its [native module](https://github.com/arnaud-zg/js-packages/blob/459f25f7a605b6116a02d33e25e6fe31e5d5aa18/packages/expo-native-guard/examples/camera/CameraView.tsx) and its [Expo Go placeholder](https://github.com/arnaud-zg/js-packages/blob/459f25f7a605b6116a02d33e25e6fe31e5d5aa18/packages/expo-native-guard/examples/camera/CameraView.expoGo.tsx). `src/__tests__/examples.integration.test.tsx` renders it in a development build and in Expo Go.
 
-# 🚀 expo-native-guard: Stop a native-only import from crashing Expo Go
+# 🚀 Tutorial
 
-> Expo Go only bundles Expo's own native modules. Any package with its own native binding (a Nitro module, a TurboModule, a custom Expo module) throws at import…
+> Stop a native-only import from crashing Expo Go.
 
-Expo Go only bundles Expo’s own native modules. Any package with its own native binding (a Nitro module, a TurboModule, a custom Expo module) throws at import or resolution time when it isn’t there. This walks through swapping in a visible fallback instead. ## 1. Install [Section titled “1. Install”](#1-install) 
+**Stop a native-only import from crashing Expo Go.** Expo Go only bundles Expo’s own native modules. Any package with its own native binding (a Nitro module, a TurboModule, a custom Expo module) throws at import or resolution time when it isn’t there. This walks through swapping in a visible fallback instead. ## 1. Install [Section titled “1. Install”](#1-install) 
 ```sh
 npm install expo-native-guard
 ```
- ## 2. Write a native implementation and an Expo Go fallback [Section titled “2. Write a native implementation and an Expo Go fallback”](#2-write-a-native-implementation-and-an-expo-go-fallback) Two files, same shape: here, a native camera view and a placeholder for Expo Go: CameraView.tsx 
+ ## 2. Write a native implementation and an Expo Go fallback [Section titled “2. Write a native implementation and an Expo Go fallback”](#2-write-a-native-implementation-and-an-expo-go-fallback) Two files, same export name: here, a native camera view and a placeholder for Expo Go: CameraView.tsx 
 ```tsx
 import { requireNativeViewManager } from "expo-modules-core";
 
 
-export const CameraView = requireNativeViewManager("MyCamera");
+export const CameraView = requireNativeViewManager<{ facing?: "front" | "back" }>("MyCamera");
 ```
  CameraView.expoGo.tsx 
 ```tsx
@@ -161,11 +217,11 @@ import { createExpoGoAwareComponent } from "expo-native-guard";
 
 
 export const CameraView = createExpoGoAwareComponent("CameraView", {
-  native: () => require("./CameraView").CameraView,
-  expoGo: () => require("./CameraView.expoGo").CameraView,
+  native: () => import("./CameraView"),
+  expoGo: () => import("./CameraView.expoGo"),
 });
 ```
- Both loaders are `require()` calls, not static imports. That matters, see [Explanation](/preview/packages/expo-native-guard/explanation/#why-the-loaders-must-be-require-calls-not-static-imports). ## 4. Run it [Section titled “4. Run it”](#4-run-it) 
+ Both loaders are `import()` calls, not static imports. That matters, see [Explanation](/preview/packages/expo-native-guard/explanation/#static-vs-dynamic-import). TypeScript also checks that the fallback takes the native props, see [Explanation § Why `import()` loaders](/preview/packages/expo-native-guard/explanation/#why-import-loaders). ## 4. Run it [Section titled “4. Run it”](#4-run-it) 
 ```sh
 npx expo start
 ```

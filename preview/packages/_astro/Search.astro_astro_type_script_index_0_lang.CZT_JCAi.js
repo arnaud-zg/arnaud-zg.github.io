@@ -1,0 +1,1 @@
+import{a as e,n as t,t as n}from"./navigation.BnTUsRZ0.js";var r=class extends HTMLElement{constructor(){super();let r=n(this.dataset.shortcuts);r.length>0&&window.addEventListener(`keydown`,t=>e(t,r)),t(document.querySelector(`#starlight__search`),this.dataset.mode)}};customElements.define(`starlight-view-modes-search`,r);
