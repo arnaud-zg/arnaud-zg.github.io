@@ -14,11 +14,11 @@
       "cursor",
       "cli"
     ],
-    "updated": "2026-12-13",
+    "updated": "2026-12-14",
     "members": 1,
-    "releases": 5,
+    "releases": 6,
     "monthlyReleases": 3,
-    "yearlyReleases": 5
+    "yearlyReleases": 6
   },
   {
     "name": "blast-shield",
@@ -33,11 +33,11 @@
       "technical-debt",
       "code-quality"
     ],
-    "updated": "2026-12-13",
+    "updated": "2026-12-14",
     "members": 1,
-    "releases": 26,
+    "releases": 28,
     "monthlyReleases": 1,
-    "yearlyReleases": 6
+    "yearlyReleases": 8
   },
   {
     "name": "eslint-plugin-feature-flags",
@@ -53,11 +53,11 @@
       "feature-toggles",
       "technical-debt"
     ],
-    "updated": "2026-12-13",
+    "updated": "2026-12-14",
     "members": 2,
-    "releases": 13,
+    "releases": 15,
     "monthlyReleases": 2,
-    "yearlyReleases": 4
+    "yearlyReleases": 6
   },
   {
     "name": "expo-native-guard",
@@ -72,11 +72,11 @@
       "native-module",
       "expo-dev-client"
     ],
-    "updated": "2026-12-13",
+    "updated": "2026-12-14",
     "members": 1,
-    "releases": 7,
+    "releases": 8,
     "monthlyReleases": 4,
-    "yearlyReleases": 7
+    "yearlyReleases": 8
   },
   {
     "name": "expo-pnpm-catalog",
@@ -92,11 +92,11 @@
       "expo-doctor",
       "pnpm-workspace"
     ],
-    "updated": "2026-12-13",
+    "updated": "2026-12-14",
     "members": 1,
-    "releases": 5,
+    "releases": 6,
     "monthlyReleases": 2,
-    "yearlyReleases": 5
+    "yearlyReleases": 6
   },
   {
     "name": "http-response-status",
@@ -166,9 +166,9 @@
     ],
     "updated": "2026-12-14",
     "members": 4,
-    "releases": 4,
+    "releases": 8,
     "monthlyReleases": 0,
-    "yearlyReleases": 4
+    "yearlyReleases": 8
   },
   {
     "name": "migration-preflight",
@@ -185,11 +185,11 @@
       "prisma",
       "data-integrity"
     ],
-    "updated": "2026-12-13",
+    "updated": "2026-12-14",
     "members": 3,
-    "releases": 25,
+    "releases": 28,
     "monthlyReleases": 8,
-    "yearlyReleases": 25
+    "yearlyReleases": 28
   },
   {
     "name": "popup-sensor",
@@ -276,6 +276,25 @@
     "yearlyReleases": 0
   },
   {
+    "name": "starlight-importer",
+    "month": "November 2026",
+    "downloads": 0,
+    "line": "Imports Markdown docs written for GitHub into Astro Starlight",
+    "href": "https://www.npmjs.com/package/starlight-importer",
+    "keywords": [
+      "starlight",
+      "astro",
+      "documentation",
+      "markdown",
+      "docs-as-code"
+    ],
+    "updated": "2026-12-14",
+    "members": 2,
+    "releases": 2,
+    "monthlyReleases": 0,
+    "yearlyReleases": 2
+  },
+  {
     "name": "ts-foursquare",
     "month": "November 2026",
     "downloads": 178,
@@ -306,10 +325,10 @@
       "pnpm-workspace",
       "typescript"
     ],
-    "updated": "2026-12-13",
+    "updated": "2026-12-14",
     "members": 1,
-    "releases": 4,
+    "releases": 5,
     "monthlyReleases": 2,
-    "yearlyReleases": 4
+    "yearlyReleases": 5
   }
 ]
