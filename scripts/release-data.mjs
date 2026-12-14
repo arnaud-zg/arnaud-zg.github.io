@@ -1,15 +1,17 @@
 // Ships a data refresh: a PR holding only a dated changeset, merged once CI passes.
-// Then run `pnpm release`: its version step runs `data:refresh` (shiplane.yml).
+// Then run `pnpm release`: its version step runs `docs:pin` and `data:refresh` (shiplane.yml).
 // Usage: pnpm release:data
 import { execFileSync } from "node:child_process";
 
 // Settings: change these, not the steps.
-const date = new Date().toLocaleDateString("sv"); // YYYY-MM-DD, local time
+const now = new Date().toLocaleString("sv").slice(0, 16); // "YYYY-MM-DD HH:MM", local time
+const date = now.slice(0, 10);
+const stamp = now.replace(/[ :]/g, "-").replace(/-(\d\d)$/, "$1"); // YYYY-MM-DD-HHMM, unique per run
 const APP = "portfolio";
 const BUMP = "patch";
-const BRANCH = `fix/data-${date}`;
-const TITLE = `fix(${APP}): refresh the site's figures on ${date}`;
-const CHANGELOG = `The site's npm, GitHub, skills and Substack figures are updated to ${date}.`;
+const BRANCH = `fix/data-${stamp}`;
+const TITLE = `fix(${APP}): refresh the site's data and docs on ${date}`;
+const CHANGELOG = `The site's figures (npm, GitHub, skills, Substack) and the packages' docs are updated to ${date}.`;
 const CI_START_SECONDS = 20; // time for CI to register its checks before we watch them
 
 // Steps, run in order; the first failure stops the script.
