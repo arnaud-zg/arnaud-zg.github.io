@@ -1,13 +1,27 @@
 {
   "arnaud-zg/js-packages": {
-    "ref": "agent-context-budget@0.1.3",
-    "commit": "025eecdac2eb82fdd1c6cc86a0410f161e121028",
+    "ref": "agent-context-budget@0.2.0",
+    "commit": "459f25f7a605b6116a02d33e25e6fe31e5d5aa18",
     "versions": {
+      "agent-context-budget": [
+        {
+          "name": "v0.1",
+          "ref": "agent-context-budget@0.1.3",
+          "commit": "025eecdac2eb82fdd1c6cc86a0410f161e121028"
+        }
+      ],
       "expo-native-guard": [
         {
           "name": "v0.1",
           "ref": "expo-native-guard@0.1.4",
           "commit": "cf9027d4baa12517afb3d3c8597f34385f52e1e5"
+        }
+      ],
+      "expo-pnpm-catalog": [
+        {
+          "name": "v0.1",
+          "ref": "expo-pnpm-catalog@0.1.3",
+          "commit": "025eecdac2eb82fdd1c6cc86a0410f161e121028"
         }
       ],
       "shiplane-changesets": [
@@ -110,6 +124,11 @@
           "name": "v0.2",
           "ref": "shiplane-github@0.2.0",
           "commit": "d8f065e503fcf723a3f8ce0759d0e9a17859828b"
+        },
+        {
+          "name": "v0.1",
+          "ref": "shiplane-github@0.1.0",
+          "commit": "53e4fbb4e095e2bb82667dd2db93f3bc67d802bf"
         }
       ],
       "shiplane-npm": [
@@ -144,6 +163,11 @@
           "name": "v0.2",
           "ref": "shiplane@0.2.0",
           "commit": "d8f065e503fcf723a3f8ce0759d0e9a17859828b"
+        },
+        {
+          "name": "v0.1",
+          "ref": "shiplane@0.1.0",
+          "commit": "53e4fbb4e095e2bb82667dd2db93f3bc67d802bf"
         }
       ]
     }
@@ -190,11 +214,6 @@
           "name": "v0.2",
           "ref": "migration-preflight@0.2.4",
           "commit": "935b9dbe3c510d3792e3dd20371be00643486455"
-        },
-        {
-          "name": "v0.1",
-          "ref": "migration-preflight@0.1.0",
-          "commit": "116d51455c6494377be200def0650282d0b84252"
         }
       ]
     }

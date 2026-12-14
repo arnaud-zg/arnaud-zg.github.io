@@ -1,5 +1,15 @@
 # portfolio
 
+## 0.16.0
+
+### Minor Changes
+
+- [#577](https://github.com/arnaud-zg/arnaud-zg.github.io/pull/577) [`77a52ea`](https://github.com/arnaud-zg/arnaud-zg.github.io/commit/77a52ea3b897cef5d4b3a53b41d8360f9ff916f7) Thanks [@arnaud-zg](https://github.com/arnaud-zg)! - Visitors see no difference: the docs now keep every older version of a package, and the config can
+  leave some out.
+
+- [#578](https://github.com/arnaud-zg/arnaud-zg.github.io/pull/578) [`5b3e3ba`](https://github.com/arnaud-zg/arnaud-zg.github.io/commit/5b3e3ba05b762fff13fb6d856eb91e28bd80ddc0) Thanks [@arnaud-zg](https://github.com/arnaud-zg)! - Each package's docs read in zen mode, without the menus, or as slides; the Copy Markdown and Open in
+  Claude or ChatGPT buttons are gone.
+
 ## 0.15.0
 
 ### Minor Changes
