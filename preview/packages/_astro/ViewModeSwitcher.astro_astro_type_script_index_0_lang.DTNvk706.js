@@ -1,1 +1,0 @@
-import{o as e,r as t}from"./navigation.BnTUsRZ0.js";t(),e(),window.addEventListener(`hashchange`,e);
