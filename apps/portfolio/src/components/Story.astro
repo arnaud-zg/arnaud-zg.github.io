@@ -2,12 +2,13 @@
 // One part on show. With `variants`, the slot is a function of a choice: every combination is
 // rendered once, controls pick the one shown, the code follows (`{variants}` in `code` takes the
 // chosen props), the grid below lists them all, and the hash keeps the choice (`#pill?look=quiet`).
+// `grid={false}` leaves the grid out, for a part too large to repeat.
 // `theme` shows the stage in either theme, whatever the page's. Framed parts keep their own.
 import Copy from "@arnaud-zg/design/Copy.astro";
 import Segmented from "@arnaud-zg/design/Segmented.astro";
 import type { Axes, Choice, Variants } from "@arnaud-zg/design/variants";
-interface Props { name: string; use: string; code: string; variants?: Variants<Axes>; framed?: boolean }
-const { name, use, code, variants, framed = false } = Astro.props;
+interface Props { name: string; use: string; code: string; variants?: Variants<Axes>; framed?: boolean; grid?: boolean }
+const { name, use, code, variants, framed = false, grid = true } = Astro.props;
 const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const key = (c: Choice<Axes>) => Object.entries(c).map(([k, v]) => `${k}=${v}`).join("&");
 const label = (c: Choice<Axes>) => Object.entries(c).map(([k, v]) => `${k}: ${v}`).join(" · ");
@@ -23,14 +24,14 @@ const shown = variants ? await Promise.all(combos.map((c) => Astro.slots.render(
   <header class="story-head"><h3>{name}</h3><p>{use}</p></header>
   {!framed && (
     <div class="story-bar">
-      {variants && Object.entries(variants.axes).map(([axis, values]) => <span class="story-axis"><span class="label">{axis}</span><Segmented label={`${name}: ${axis}`} name={axis} options={values} value={variants.defaults[axis]} /></span>)}
+      {variants && Object.entries(variants.axes).map(([axis, values]) => <span class="story-axis"><span class="label">{axis}</span><Segmented label={`${name}: ${axis}`} name={axis} options={values} value={variants.defaults[axis]} look="tabs" /></span>)}
       <Segmented label={`${name}: theme`} name="theme" options={[{ value: "page", label: "Page theme" }, { value: "light", label: "Day" }, { value: "dark", label: "Night" }]} value="page" />
     </div>
   )}
   <div class="story-stage" data-stage>
     {variants ? combos.map((c, i) => <div data-combo={key(c)} hidden={i > 0} set:html={shown[i]} />) : <slot />}
   </div>
-  {variants && (
+  {variants && grid && (
     <details class="story-all">
       <summary>All {combos.length} variants</summary>
       <ul class="story-grid">
