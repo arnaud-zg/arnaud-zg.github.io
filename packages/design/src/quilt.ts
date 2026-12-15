@@ -1,8 +1,9 @@
 // A year drawn as a patch: one column per week, Sunday on top, one stitch per day.
 
 // What a Quilt shows of a year. `levels` start on 1 January, 0 (none) to 4 (busiest); a year under
-// way has fewer than its days, and the rest stay empty. `counts` are the same days'
-// figures, said one at a time under the pointer. // `events`: what made a day count, 0 for 1 January: in gold on the drawing, said before its figure.
+// way has fewer than its days, and the rest stay empty. `counts` are the same days' figures, said
+// one at a time under the pointer. `events`: what made a day count, 0 for 1 January, in gold on the
+// drawing and said before its figure.
 export type QuiltYear = {
   year: number;
   levels: readonly number[];
