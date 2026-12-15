@@ -1,4 +1,5 @@
 import type { PullRequest } from "./PullRequest.ts";
+import { PullRequestTitle } from "./PullRequestTitle.ts";
 
 // Every year of contributions, day by day, on one colour scale, so the years compare at a glance.
 
@@ -21,47 +22,56 @@ export const savedYearOf = ({ year, counts }: ContributionYear, today: Date): Sa
 // A few huge days, or one very busy year, leave the others their shades.
 const stepsTo = (busiest: number) => [0.25, 0.5, 0.75].map((share) => busiest ** share);
 
-type Job = { readonly name: string; readonly start: string; readonly end?: string };
+// `launched`: the day it came out, only when its maturity scorecard says it counts.
+type Tool = { readonly name: string; readonly line: string; readonly launched?: string };
 type Career = {
   saved: readonly SavedYear[];
   merged: readonly PullRequest[];
-  jobs: readonly Job[];
+  tools: readonly Tool[];
 };
+// What made a day count: a tool of mine launched, or a fix or a feature another project merged.
+export type KeyEvent = {
+  readonly kind: "launch" | "merge";
+  readonly name: string;
+  readonly text: string;
+  readonly day: number;
+};
+
+// Tests, docs and refactors are work, not events.
+const KEY_KINDS: ReadonlySet<string> = new Set(["Feature", "Fix", "Performance"]);
 
 const yearOf = (date: string) => Number(date.slice(0, 4));
 const dayOf = (date: string) => Math.floor((Date.parse(date) - startOf(yearOf(date))) / DAY);
 
-// One patch per year, oldest first: its days, where one worked, and what was merged. A day's level
-// is 0 without contributions, then 1 to 4, on one scale for every year.
-export const careerQuiltOf = ({ saved, merged, jobs }: Career) => {
+// One patch per year, oldest first: its days and its key events. A day's level is 0 without
+// contributions, then 1 to 4, on one scale for every year.
+export const careerQuiltOf = ({ saved, merged, tools }: Career) => {
   const years = saved
     .map(({ year, days }) => ({ year, counts: days.split(" ").map(Number) }))
     .sort((a, b) => a.year - b.year);
   const steps = stepsTo(Math.max(...years.map(({ counts }) => Math.max(...counts))));
   const levelOf = (count: number) =>
     count === 0 ? 0 : 1 + steps.filter((step) => count > step).length;
-  const mergedIn = Map.groupBy(merged, ({ date }) => yearOf(date));
+  const launches = tools.flatMap(({ name, line, launched }) =>
+    launched ? [{ kind: "launch" as const, name, text: line, date: launched }] : [],
+  );
+  const merges = merged.flatMap(({ repo, title, date }) => {
+    const { kind, title: text } = new PullRequestTitle(title).describe();
+    return KEY_KINDS.has(kind) ? [{ kind: "merge" as const, name: repo, text, date }] : [];
+  });
+  const eventsIn = Map.groupBy([...launches, ...merges], ({ date }) => yearOf(date));
 
   const patches = years.map(({ year, counts }) => {
-    const peak = Math.max(...counts);
-    const peakDate = new Date(startOf(year) + counts.indexOf(peak) * DAY);
-    const companies = jobs
-      .filter(({ start, end }) => yearOf(start) <= year && (!end || yearOf(end) >= year))
-      .map(({ name }) => name);
-    const work = (mergedIn.get(year) ?? []).map(({ repo, title, date }) => ({
-      repo,
-      title,
+    const events = (eventsIn.get(year) ?? []).map(({ date, ...event }): KeyEvent => ({
+      ...event,
       day: dayOf(date),
     }));
     return {
       year,
       total: sumOf(counts),
-      peak,
-      peakDate,
       counts,
       levels: counts.map(levelOf),
-      companies,
-      merged: work,
+      events,
     };
   });
   return { total: sumOf(patches.map(({ total }) => total)), patches };

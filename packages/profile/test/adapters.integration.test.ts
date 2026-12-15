@@ -10,6 +10,7 @@ import { memoryFeed } from "../src/articles/adapters/memory.feed.ts";
 import { substackFeed } from "../src/articles/adapters/substack.feed.ts";
 import { githubHost } from "../src/contributions/adapters/github.host.ts";
 import { memoryHost } from "../src/contributions/adapters/memory.host.ts";
+import { maturityScorecards } from "../src/quests/adapters/maturity-score.scorecards.ts";
 import { memoryRegistry } from "../src/quests/adapters/memory.registry.ts";
 import { npmRegistry } from "../src/quests/adapters/npm.registry.ts";
 import { ghWeb } from "../src/shared/adapters/gh.web.ts";
@@ -283,4 +284,18 @@ test("gh web: a missing gh says so", async () => {
   await assert.rejects(ghWeb("/missing/gh").json("https://api.github.com/ok"), {
     message: "gh is not installed: https://cli.github.com",
   });
+});
+
+test("maturity scorecards: a tool counts with a quest asked for, met and checked at that play", async () => {
+  const save = "https://example.com/save.json";
+  const met = { met: true, evidence: "5 releases" };
+  const subjects = {
+    kit: { level: 0, results: { Calm: met } },
+    "not-met": { level: 0, results: { Calm: { ...met, met: false } } },
+    stale: { level: 0, results: { Calm: { ...met, stale: true } } },
+    "not-asked": { level: 0, results: { Popular: met } },
+  };
+  const web = memoryWeb({ [save]: { subjects } });
+  const scores = maturityScorecards({ web, save, quests: ["Safe", "Calm"] });
+  assert.deepEqual([...(await scores.proven())], ["kit"]);
 });

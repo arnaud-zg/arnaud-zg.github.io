@@ -14,6 +14,8 @@ export type QuestFacts = {
   readonly releases: number;
   readonly monthlyReleases: number;
   readonly yearlyReleases?: number;
+  // The day of its first release, if its maturity scorecard has a quest met: a launch that counts.
+  readonly launched?: string;
 };
 export type Age = { months: number; today: Month };
 

@@ -11,10 +11,14 @@ test("quilt: a year starts on its own weekday, after as many empty cells", () =>
   assert.ok(patchOf({ year: 2023, levels: [4] }).drawn[4].startsWith("M2 2h"));
 });
 
-test("quilt: every day is drawn once, those to come apart", () => {
-  const { drawn, ahead } = patchOf({ year: 2024, levels: [0, 1, 1, 4] });
-  assert.deepEqual(drawn.map(days), [1, 2, 0, 0, 1]);
-  assert.equal(days(ahead), 362);
+test("quilt: every day past is drawn once, a key one in gold instead of its level", () => {
+  const events = [
+    { day: 1, title: "", text: "" },
+    { day: 1, title: "", text: "" },
+  ];
+  const { drawn, key } = patchOf({ year: 2024, levels: [0, 1, 1, 4], events });
+  assert.deepEqual(drawn.map(days), [1, 1, 0, 0, 1]);
+  assert.equal(days(key), 1);
 });
 
 test("quilt: a leap year that starts on a Saturday spans 54 weeks", () => {
@@ -39,9 +43,9 @@ test("quilt: the empty cells before 1 January are no day", () => {
 
 test("quilt: a day is said with its figure and its date", () => {
   const words = { none: "None on {date}", one: "1 on {date}", many: "{n} on {date}" };
-  assert.equal(sayDay(words, { year: 2024, day: 59, count: 1234 }), "1,234 on 29 Feb 2024");
-  assert.equal(sayDay(words, { year: 2025, day: 0, count: 1 }), "1 on 1 Jan 2025");
-  assert.equal(sayDay(words, { year: 2025, day: 364, count: 0 }), "None on 31 Dec 2025");
+  assert.equal(sayDay(words, { year: 2024, day: 59, count: 1234 }), "1,234 on 29 Feb");
+  assert.equal(sayDay(words, { year: 2025, day: 0, count: 1 }), "1 on 1 Jan");
+  assert.equal(sayDay(words, { year: 2025, day: 364, count: 0 }), "None on 31 Dec");
 });
 
 test("quilt: weekdays and months are named where GitHub names them", () => {

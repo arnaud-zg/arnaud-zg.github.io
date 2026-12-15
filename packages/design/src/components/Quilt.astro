@@ -6,22 +6,22 @@ import Dialog from "./Dialog.astro";
 import Pill from "./Pill.astro";
 import QuiltLegend from "./QuiltLegend.astro";
 import QuiltPatch from "./QuiltPatch.astro";
-interface Props { id: string; years: QuiltYear[]; labels: { all: (n: number) => string; allTitle: string; allLede: string; day: QuiltDay; legend: { less: string; more: string; merged: string } } }
+interface Props { id: string; years: QuiltYear[]; labels: { all: (n: number) => string; allTitle: string; allLede: string; day: QuiltDay; legend: { less: string; more: string; event: string } } }
 const { id, years, labels } = Astro.props;
 const several = years.length > 1;
-const hasMerged = (some: QuiltYear[]) => some.some(({ merged }) => merged?.length);
+const hasEvents = (some: QuiltYear[]) => some.some(({ events }) => events?.length);
 ---
 <div class="quilt">
   {years.slice(-1).map((latest) => <QuiltPatch {...latest} day={labels.day} />)}
   <div class="quilt-foot">
     {several && <Pill opens={`${id}-all`}>{labels.all(years.length)}</Pill>}
-    <QuiltLegend labels={labels.legend} merged={hasMerged(years.slice(-1))} />
+    <QuiltLegend labels={labels.legend} events={hasEvents(years.slice(-1))} />
   </div>
 </div>
 {several && (
 <Dialog id={`${id}-all`} title={labels.allTitle} lede={labels.allLede}>
   <div class="quilt-all">
-    <QuiltLegend labels={labels.legend} merged={hasMerged(years)} />
+    <QuiltLegend labels={labels.legend} events={hasEvents(years)} />
     <ol>{years.toReversed().map((year, i) => <li style={`--i:${Math.min(i, 7)}`}><QuiltPatch {...year} day={labels.day} /></li>)}</ol>
   </div>
 </Dialog>

@@ -12,6 +12,7 @@
   --surface-hi: #ffffff;
   --accent: #6b3fc4;
   --accent-soft: rgba(107, 63, 196, 0.1);
+  --key: #e89200;
   --added: #2c8a50;
   --removed: #c4483e;
   --night: 0;
@@ -27,6 +28,7 @@
   --surface-hi: rgba(236, 238, 255, 0.07);
   --accent: #c99bff;
   --accent-soft: rgba(201, 155, 255, 0.14);
+  --key: #ffd27a;
   --added: #3fae6a;
   --removed: #e0645a;
   --night: 1;

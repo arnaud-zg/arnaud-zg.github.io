@@ -49,6 +49,17 @@ const yearOf = (year: number, pace: Pace, days?: number): QuiltYear => {
   };
 };
 
+const launch = (day: number) => ({
+  day,
+  title: "Launched a-tool",
+  text: "What the tool is worth to the person who installs it, in one line",
+});
+const merge = (day: number) => ({
+  day,
+  title: "Merged into an-organisation/a-project",
+  text: "A title as long as they come, so that it takes two lines",
+});
+
 // Eighteen years: a timid start, 2015 and 2016 missing, a long leave in 2022, a year at full, and
 // one under way.
 export const longCareer: QuiltYear[] = [
@@ -63,17 +74,13 @@ export const longCareer: QuiltYear[] = [
   ...[2023, 2024, 2025].map((year) => yearOf(year, away(0.7, 210, 230))),
   {
     ...yearOf(2026, steady(2)),
-    impact: "A company, 2 pull requests merged into 1 open-source project",
-    merged: [100, 220].map((day) => ({ day, text: "Merged into an-org/a-project: a fix" })),
+    events: [launch(100)],
   },
   yearOf(2027, steady(0.9)),
   {
     ...yearOf(2028, (day) => 0.5 + day / 500, 250),
-    impact: "Two companies, 5 pull requests merged into 3 open-source projects",
-    merged: [0, 40, 41, 41, 230].map((day, i) => ({
-      day,
-      text: `Merged into an-org/a-project: fix number ${i + 1}, whose title is long enough to take two lines`,
-    })),
+    // The first day, a corner; and a day with two events.
+    events: [launch(0), launch(41), merge(41), merge(42), launch(230)],
   },
 ];
 

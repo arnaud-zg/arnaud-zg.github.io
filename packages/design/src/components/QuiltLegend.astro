@@ -1,11 +1,11 @@
 ---
-// What the colours of a Quilt mean: from a quiet day to a busy one, and a day with merged work.
+// What the colours of a Quilt mean: from a quiet day to a busy one, and a day with a key event.
 import "./parts/stitch.css";
-interface Props { labels: { less: string; more: string; merged: string }; merged: boolean }
-const { labels, merged } = Astro.props;
+interface Props { labels: { less: string; more: string; event: string }; events: boolean }
+const { labels, events } = Astro.props;
 ---
 <p class="quilt-legend">
-  {merged && <span><svg viewBox="0 0 12 12" aria-hidden="true"><rect class="stitch-merged" x="2" y="2" width="8" height="8" rx="2" /></svg>{labels.merged}</span>}
+  {events && <span><svg viewBox="0 0 9 9" aria-hidden="true"><path class="stitch" data-level="key" d="M2 2h5v5h-5z" /></svg>{labels.event}</span>}
   <span>{labels.less}<svg class="quilt-scale" viewBox="0 0 49 9" aria-hidden="true">{[0, 1, 2, 3, 4].map((level) => <path class="stitch" data-level={level} d={`M${level * 10 + 2} 2h5v5h-5z`} />)}</svg>{labels.more}</span>
 </p>
 
@@ -24,6 +24,6 @@ const { labels, merged } = Astro.props;
   gap: 8px;
 }
 .quilt-legend svg {
-  height: 12px;
+  height: 11px;
 }
 </style>
