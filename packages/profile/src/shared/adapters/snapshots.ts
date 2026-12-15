@@ -11,9 +11,13 @@ export const Snapshots = z.object({
     closes: z.record(text, z.array(text)),
     repos: z.record(text, z.object({ about: text })),
     lines: z.record(text, z.tuple([z.number(), z.number()])),
-    // `asOf` and `yearlyReleases` are missing from data saved before they were read: the release's
-    // refresh fills them in, and until then the figure is not shown.
+    // `asOf`, `years` and `yearlyReleases` are missing from data saved before they were read: the release's
+    // refresh fills them in, and until then what they show is left out.
     contributions: z.object({ total: z.number(), asOf: text.optional() }),
+    years: z
+      .array(z.object({ year: z.number(), days: text.regex(/^\d+( \d+)*$/) }))
+      .nonempty()
+      .optional(),
   }),
   npm: z.array(
     z.object({

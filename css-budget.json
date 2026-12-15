@@ -1,11 +1,11 @@
 {
   "portfolio:/": {
-    "raw": 55903,
-    "gzip": 13456
+    "raw": 57121,
+    "gzip": 13713
   },
   "portfolio:/design/": {
-    "raw": 61730,
-    "gzip": 14477
+    "raw": 63387,
+    "gzip": 14812
   },
   "portfolio:/design/preview/ending/": {
     "raw": 29105,

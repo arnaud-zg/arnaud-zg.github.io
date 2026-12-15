@@ -1,0 +1,73 @@
+---
+// One year of a Quilt: its name, what it adds up to, and its days. The drawing is only a picture,
+// hidden from screen readers: the summary says what it shows.
+import { patchOf, type QuiltYear } from "../quilt";
+type Props = QuiltYear;
+const { year, levels, summary } = Astro.props;
+const { width, height, drawn, ahead } = patchOf({ year, levels });
+const [none, ...active] = drawn;
+---
+<div class="patch">
+  <h3>{year}</h3>
+  <p>{summary}</p>
+  <svg viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
+    <path d={none} />
+    {ahead && <path d={ahead} />}
+    <g>{active.map((d, i) => d && <path data-level={i + 1} d={d} />)}</g>
+  </svg>
+</div>
+
+<style is:global>
+.patch {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px 14px;
+  container-type: inline-size;
+}
+.patch h3 {
+  font-size: var(--fs-h3);
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+.patch p {
+  font-size: var(--fs-small);
+  line-height: 1.4;
+  color: var(--ink-lo);
+  text-align: right;
+}
+.patch svg {
+  grid-column: 1 / -1;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.patch path {
+  --stitch: color-mix(in oklab, var(--ink) 10%, var(--bg));
+  fill: var(--stitch);
+  stroke: var(--stitch);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.patch [data-level="1"] {
+  --stitch: color-mix(in oklab, var(--accent) 30%, var(--bg));
+}
+.patch [data-level="2"] {
+  --stitch: color-mix(in oklab, var(--accent) 52%, var(--bg));
+}
+.patch [data-level="3"] {
+  --stitch: color-mix(in oklab, var(--accent) 76%, var(--bg));
+}
+.patch [data-level="4"] {
+  --stitch: var(--accent);
+}
+/* Too narrow for both on one line: the summary goes under the year. */
+@container (max-width: 480px) {
+.patch p {
+    grid-column: 1 / -1;
+    margin-top: -8px;
+    text-align: left;
+  }
+}
+</style>

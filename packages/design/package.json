@@ -15,6 +15,7 @@
     "./site": "./src/site.ts",
     "./links": "./src/links.ts",
     "./treemap": "./src/treemap.ts",
+    "./quilt": "./src/quilt.ts",
     "./photos": "./src/photos.ts",
     "./variants": "./src/variants.ts",
     "./flight": "./src/flight.ts"

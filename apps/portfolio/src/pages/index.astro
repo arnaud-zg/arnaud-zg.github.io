@@ -20,6 +20,7 @@ import Treemap from "@arnaud-zg/design/Treemap.astro";
 import Shelf from "@arnaud-zg/design/Shelf.astro";
 import Articles from "@arnaud-zg/design/Articles.astro";
 import Activity from "@arnaud-zg/design/Activity.astro";
+import Quilt from "@arnaud-zg/design/Quilt.astro";
 import SecretBird from "@arnaud-zg/design/SecretBird.astro";
 import Mission from "@arnaud-zg/design/Mission.astro";
 import Pill from "@arnaud-zg/design/Pill.astro";
@@ -35,6 +36,7 @@ import config from "../../portfolio.config";
 import { portrait, siteInfo } from "../site";
 import { profile } from "../profile";
 import { formatDate } from "../presenters/date";
+import { quiltOf } from "../presenters/quilt";
 import { profilePageOf } from "../presenters/structured-data";
 import { treemapOf } from "../presenters/treemap";
 
@@ -46,6 +48,9 @@ const quests = profile.sideQuests();
 const openSource = profile.contributions();
 const articles = profile.articles();
 const skills = profile.skills();
+// None until a release has read the years.
+const careerQuilt = profile.quilt();
+const quilt = careerQuilt && quiltOf(careerQuilt);
 
 // A figure not yet read is left out, never shown as something it is not.
 const numbers = [
@@ -178,6 +183,13 @@ const questKpis = [
         <Kpis items={openSourceKpis} label={labels.openSourceFigures} />
       </SectionHead>
       <Activity id="oss" items={activity} labels={{ merged: labels.merged, review: labels.inReview, reported: labels.reportedFirst, details: labels.allPrs, more: labels.smallerContributions, moreTitle: labels.smallerTitle, onGitHub: labels.prsOnGitHub }} />
+    </Section>
+    )}
+
+    {sections.quilt.show && quilt && (
+    <Section id="quilt" space="tight" labelledby="quilt-title">
+      <SectionHead id="quilt-title" title={sections.quilt.title} lede={quilt.lede} />
+      <Quilt id="quilt" years={quilt.years} labels={sections.quilt} />
     </Section>
     )}
 

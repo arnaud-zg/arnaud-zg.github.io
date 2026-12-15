@@ -1,7 +1,7 @@
 // The whole portfolio, configured in one place.
 //
 // Data is fetched when the site builds, from four sources, each with a saved snapshot if it is
-// down: GitHub (pull requests merged or in review, the profile's contributions in the last year), npm (tools, releases, downloads), the skills repo README
+// down: GitHub (pull requests merged or in review, the profile's contributions, day by day), npm (tools, releases, downloads), the skills repo README
 // (agent skills) and Substack (articles). This file holds everything else: who I am, the words
 // on the page, which sections show, and how fetched data is filtered and grouped.
 //
@@ -165,6 +165,18 @@ export default {
       nav: "Open source",
       title: "Open source",
       lede: "Fixes and features I send upstream, to tools other teams rely on. Largest first.",
+    },
+    // Every year of GitHub contributions: this year on the page, all of them behind the button.
+    quilt: {
+      show: true,
+      title: "Career quilt",
+      lede: (total: string, since: number) =>
+        `${total} contributions on GitHub since ${since}. One patch per year, one stitch per day: the stronger the colour, the busier the day.`,
+      year: (total: string, peak: string, date: string) =>
+        `${total} ${total === "1" ? "contribution" : "contributions"}, peak ${peak} on ${date}`,
+      all: (n: number) => `See all ${n} years`,
+      allTitle: "The whole quilt",
+      allLede: "A colour stands for the same count in every year.",
     },
     // The last words on the page, above the profile links.
     ending: {

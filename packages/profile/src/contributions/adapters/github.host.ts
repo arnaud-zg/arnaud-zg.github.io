@@ -32,11 +32,41 @@ const Closing = z.object({
   ),
 });
 
+const Years = z.object({
+  data: z.object({
+    user: z.object({
+      contributionsCollection: z.object({ contributionYears: z.array(z.number()) }),
+    }),
+  }),
+});
+
 type State = "merged" | "open";
 
 // The profile's heading, "10,494 contributions in the last year": GitHub's own count, which the
 // API undercounts when private work sits in an organisation behind single sign-on.
 const LAST_YEAR = /([\d,]+)\s+contributions?\s+in the last year/;
+
+// A year's calendar: each day is a cell, its count in the tooltip that names the cell.
+const CELL = /data-date="([\d-]+)" id="([\w-]+)"/g;
+const TOOLTIP = /for="([\w-]+)"[^>]*>(No|[\d,]+) contributions? on/g;
+const YEAR_TOTAL = /([\d,]+)\s+contributions?\s+in \d{4}/;
+
+const numberOf = (text: string) => (text === "No" ? 0 : Number(text.replaceAll(",", "")));
+
+// The total beside the calendar proves the reading: a day missed or misread fails the refresh.
+const countsIn = (page: string, year: number): number[] => {
+  const text = page.replace(/\s+/g, " ");
+  const said = new Map([...text.matchAll(TOOLTIP)].map(([, id, count]) => [id, numberOf(count)]));
+  const counts = [...text.matchAll(CELL)]
+    .sort(([, a], [, b]) => a.localeCompare(b))
+    .map(([, , id]) => said.get(id) ?? NaN);
+  const total = YEAR_TOTAL.exec(text)?.[1];
+  const sum = counts.reduce((all, count) => all + count, 0);
+  if (!counts.length || !total || sum !== numberOf(total)) {
+    throw new Error(`the contributions of ${year} could not be read day by day`);
+  }
+  return counts;
+};
 
 // `web` reaches the API; `site` reads github.com's pages as a visitor does.
 export const githubHost = (web: Web, site: Web = web): CodeHost => {
@@ -95,7 +125,20 @@ export const githubHost = (web: Web, site: Web = web): CodeHost => {
       );
       const found = LAST_YEAR.exec(page.replace(/\s+/g, " "))?.[1];
       if (!found) throw new Error(`no contributions count on ${user}'s profile`);
-      return Number(found.replaceAll(",", ""));
+      return numberOf(found);
+    },
+
+    async contributionYears(user) {
+      const login = JSON.stringify(user);
+      const query = `query { user(login: ${login}) { contributionsCollection { contributionYears } } }`;
+      const { data } = Years.parse(await web.json(`${API}/graphql`, { query }));
+      const profile = `https://github.com/users/${encodeURIComponent(user)}/contributions`;
+      return Promise.all(
+        data.user.contributionsCollection.contributionYears.map(async (year) => {
+          const page = await site.text(`${profile}?from=${year}-01-01&to=${year}-12-31`);
+          return { year, counts: countsIn(page, year) };
+        }),
+      );
     },
   };
 };
