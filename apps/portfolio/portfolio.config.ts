@@ -184,7 +184,7 @@ export default {
       // feature another project merged.
       event: {
         launch: (name: string) => `Launched ${name}`,
-        merge: (repo: string) => `Merged into ${repo}`,
+        merge: (repo: string) => `Contributed to ${repo}`,
       },
       legend: { less: "Less", more: "More", event: "Key event" },
       // One day, under the pointer.

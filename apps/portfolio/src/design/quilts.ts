@@ -1,5 +1,6 @@
 // Made-up careers for the workshop's Quilt: a long one as it happens, then the edges.
 import type { QuiltYear } from "@arnaud-zg/design/quilt";
+import { defineVariants } from "@arnaud-zg/design/variants";
 
 const daysIn = (year: number) => (Date.UTC(year + 1, 0, 1) - Date.UTC(year, 0, 1)) / 86_400_000;
 const weekdayOf = (year: number, day: number) => new Date(Date.UTC(year, 0, day + 1)).getUTCDay();
@@ -56,13 +57,13 @@ const launch = (day: number) => ({
 });
 const merge = (day: number) => ({
   day,
-  title: "Merged into an-organisation/a-project",
+  title: "Contributed to an-organisation/a-project",
   text: "A title as long as they come, so that it takes two lines",
 });
 
 // Eighteen years: a timid start, 2015 and 2016 missing, a long leave in 2022, a year at full, and
 // one under way.
-export const longCareer: QuiltYear[] = [
+const longCareer: QuiltYear[] = [
   yearOf(2009, steady(0.01)),
   yearOf(2010, steady(0.05)),
   yearOf(2011, steady(0.15)),
@@ -92,7 +93,7 @@ const drawn = (year: number, levels: number[], summary: string, busiest = 23): Q
   counts: countsOf(levels, [0, 1, 4, 9, busiest]),
   summary,
 });
-export const extremes: QuiltYear[] = [
+const extremes: QuiltYear[] = [
   drawn(2023, every(2023, 0), "0 contributions"),
   drawn(2024, every(2024, 0).with(-1, 4), "1 contribution, peak 1 on 31 Dec", 1),
   drawn(
@@ -110,4 +111,10 @@ export const extremes: QuiltYear[] = [
 ];
 
 // The first of January of a first year: one stitch, every other day to come.
-export const firstDay: QuiltYear[] = [drawn(2026, [1], "1 contribution, peak 1 on 1 Jan")];
+const firstDay: QuiltYear[] = [drawn(2026, [1], "1 contribution, peak 1 on 1 Jan")];
+
+export const careers = { long: longCareer, extremes, "first-day": firstDay };
+export const quiltCases = defineVariants(
+  { career: ["long", "extremes", "first-day"] },
+  { career: "long" },
+);
