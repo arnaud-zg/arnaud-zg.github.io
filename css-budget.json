@@ -8,95 +8,415 @@
     "gzip": 14812
   },
   "portfolio:/design/preview/ending/": {
-    "raw": 29105,
-    "gzip": 8545
+    "raw": 28994,
+    "gzip": 8520
   },
   "portfolio:/design/preview/hero-banner/": {
-    "raw": 29105,
-    "gzip": 8545
+    "raw": 28994,
+    "gzip": 8520
   },
   "portfolio:/design/preview/hero-full/": {
-    "raw": 29105,
-    "gzip": 8545
+    "raw": 28994,
+    "gzip": 8520
   },
   "portfolio:/design/preview/home/": {
-    "raw": 29105,
-    "gzip": 8545
+    "raw": 28994,
+    "gzip": 8520
   },
   "portfolio:/design/preview/masthead/": {
-    "raw": 29105,
-    "gzip": 8545
+    "raw": 28994,
+    "gzip": 8520
   },
   "portfolio:/design/preview/page-head/": {
-    "raw": 29105,
-    "gzip": 8545
+    "raw": 28994,
+    "gzip": 8520
   },
   "portfolio:/design/preview/page/": {
-    "raw": 29105,
-    "gzip": 8545
+    "raw": 28994,
+    "gzip": 8520
   },
   "portfolio:/design/starlight/home/": {
-    "raw": 87226,
-    "gzip": 17883
+    "raw": 87553,
+    "gzip": 17935
   },
   "portfolio:/design/starlight/page/": {
     "raw": 110680,
     "gzip": 22090
   },
   "portfolio:/packages/": {
-    "raw": 95067,
-    "gzip": 18868
+    "raw": 91024,
+    "gzip": 18233
   },
   "portfolio:/packages/404.html": {
-    "raw": 90859,
-    "gzip": 17983
+    "raw": 86816,
+    "gzip": 17360
   },
   "portfolio:/packages/expo-native-guard/": {
-    "raw": 118198,
-    "gzip": 23004
+    "raw": 114155,
+    "gzip": 22390
+  },
+  "portfolio:/packages/expo-native-guard/changelog/": {
+    "raw": 87980,
+    "gzip": 17629
+  },
+  "portfolio:/packages/expo-native-guard/changelog/version/0-1-1...latest/": {
+    "raw": 87980,
+    "gzip": 17629
+  },
+  "portfolio:/packages/expo-native-guard/changelog/version/0-1-1/": {
+    "raw": 87980,
+    "gzip": 17629
+  },
+  "portfolio:/packages/expo-native-guard/changelog/version/0-1-2...latest/": {
+    "raw": 87980,
+    "gzip": 17629
+  },
+  "portfolio:/packages/expo-native-guard/changelog/version/0-1-2/": {
+    "raw": 87980,
+    "gzip": 17629
+  },
+  "portfolio:/packages/expo-native-guard/changelog/version/0-1-3...latest/": {
+    "raw": 87980,
+    "gzip": 17629
+  },
+  "portfolio:/packages/expo-native-guard/changelog/version/0-1-3/": {
+    "raw": 87980,
+    "gzip": 17629
+  },
+  "portfolio:/packages/expo-native-guard/changelog/version/0-1-4...latest/": {
+    "raw": 87980,
+    "gzip": 17629
+  },
+  "portfolio:/packages/expo-native-guard/changelog/version/0-1-4/": {
+    "raw": 87980,
+    "gzip": 17629
+  },
+  "portfolio:/packages/expo-native-guard/changelog/version/0-2-0...latest/": {
+    "raw": 87980,
+    "gzip": 17629
+  },
+  "portfolio:/packages/expo-native-guard/changelog/version/0-2-0/": {
+    "raw": 87980,
+    "gzip": 17629
+  },
+  "portfolio:/packages/expo-native-guard/changelog/version/0-2-1...latest/": {
+    "raw": 87980,
+    "gzip": 17629
+  },
+  "portfolio:/packages/expo-native-guard/changelog/version/0-2-1/": {
+    "raw": 87980,
+    "gzip": 17629
+  },
+  "portfolio:/packages/expo-native-guard/changelog/version/0-2-2...latest/": {
+    "raw": 87980,
+    "gzip": 17629
+  },
+  "portfolio:/packages/expo-native-guard/changelog/version/0-2-2/": {
+    "raw": 87980,
+    "gzip": 17629
   },
   "portfolio:/packages/expo-native-guard/explanation/": {
-    "raw": 90859,
-    "gzip": 17983
+    "raw": 114155,
+    "gzip": 22390
   },
   "portfolio:/packages/expo-native-guard/how-to/": {
-    "raw": 118198,
-    "gzip": 23004
+    "raw": 114155,
+    "gzip": 22390
   },
   "portfolio:/packages/expo-native-guard/reference/": {
-    "raw": 118198,
-    "gzip": 23004
+    "raw": 114155,
+    "gzip": 22390
   },
   "portfolio:/packages/expo-native-guard/tutorial/": {
-    "raw": 118198,
-    "gzip": 23004
+    "raw": 114155,
+    "gzip": 22390
+  },
+  "portfolio:/packages/expo-native-guard/v0.1/": {
+    "raw": 114155,
+    "gzip": 22390
+  },
+  "portfolio:/packages/expo-native-guard/v0.1/explanation/": {
+    "raw": 86816,
+    "gzip": 17360
+  },
+  "portfolio:/packages/expo-native-guard/v0.1/how-to-fix-native-module-errors/": {
+    "raw": 114155,
+    "gzip": 22390
+  },
+  "portfolio:/packages/expo-native-guard/v0.1/how-to/": {
+    "raw": 114155,
+    "gzip": 22390
+  },
+  "portfolio:/packages/expo-native-guard/v0.1/reference/": {
+    "raw": 114155,
+    "gzip": 22390
+  },
+  "portfolio:/packages/expo-native-guard/v0.1/tutorial/": {
+    "raw": 114155,
+    "gzip": 22390
   },
   "portfolio:/packages/migration-preflight/": {
-    "raw": 118198,
-    "gzip": 23004
+    "raw": 114155,
+    "gzip": 22390
+  },
+  "portfolio:/packages/migration-preflight/changelog/": {
+    "raw": 87980,
+    "gzip": 17629
+  },
+  "portfolio:/packages/migration-preflight/changelog/version/0-1-0...latest/": {
+    "raw": 87980,
+    "gzip": 17629
+  },
+  "portfolio:/packages/migration-preflight/changelog/version/0-1-0/": {
+    "raw": 87980,
+    "gzip": 17629
+  },
+  "portfolio:/packages/migration-preflight/changelog/version/0-2-0...latest/": {
+    "raw": 87980,
+    "gzip": 17629
+  },
+  "portfolio:/packages/migration-preflight/changelog/version/0-2-0/": {
+    "raw": 87980,
+    "gzip": 17629
+  },
+  "portfolio:/packages/migration-preflight/changelog/version/0-2-1...latest/": {
+    "raw": 87980,
+    "gzip": 17629
+  },
+  "portfolio:/packages/migration-preflight/changelog/version/0-2-1/": {
+    "raw": 87980,
+    "gzip": 17629
+  },
+  "portfolio:/packages/migration-preflight/changelog/version/0-2-2...latest/": {
+    "raw": 87980,
+    "gzip": 17629
+  },
+  "portfolio:/packages/migration-preflight/changelog/version/0-2-2/": {
+    "raw": 87980,
+    "gzip": 17629
+  },
+  "portfolio:/packages/migration-preflight/changelog/version/0-2-3...latest/": {
+    "raw": 87980,
+    "gzip": 17629
+  },
+  "portfolio:/packages/migration-preflight/changelog/version/0-2-3/": {
+    "raw": 87980,
+    "gzip": 17629
+  },
+  "portfolio:/packages/migration-preflight/changelog/version/0-2-4...latest/": {
+    "raw": 87980,
+    "gzip": 17629
+  },
+  "portfolio:/packages/migration-preflight/changelog/version/0-2-4/": {
+    "raw": 87980,
+    "gzip": 17629
+  },
+  "portfolio:/packages/migration-preflight/changelog/version/0-3-5...latest/": {
+    "raw": 87980,
+    "gzip": 17629
+  },
+  "portfolio:/packages/migration-preflight/changelog/version/0-3-5/": {
+    "raw": 87980,
+    "gzip": 17629
+  },
+  "portfolio:/packages/migration-preflight/changelog/version/0-4-0...latest/": {
+    "raw": 87980,
+    "gzip": 17629
+  },
+  "portfolio:/packages/migration-preflight/changelog/version/0-4-0/": {
+    "raw": 87980,
+    "gzip": 17629
+  },
+  "portfolio:/packages/migration-preflight/changelog/version/0-4-1...latest/": {
+    "raw": 87980,
+    "gzip": 17629
+  },
+  "portfolio:/packages/migration-preflight/changelog/version/0-4-1/": {
+    "raw": 87980,
+    "gzip": 17629
+  },
+  "portfolio:/packages/migration-preflight/changelog/version/0-4-2...latest/": {
+    "raw": 87980,
+    "gzip": 17629
+  },
+  "portfolio:/packages/migration-preflight/changelog/version/0-4-2/": {
+    "raw": 87980,
+    "gzip": 17629
   },
   "portfolio:/packages/migration-preflight/explanation/": {
-    "raw": 90859,
-    "gzip": 17983
+    "raw": 86816,
+    "gzip": 17360
   },
   "portfolio:/packages/migration-preflight/how-to/": {
-    "raw": 118198,
-    "gzip": 23004
+    "raw": 114155,
+    "gzip": 22390
   },
   "portfolio:/packages/migration-preflight/plugins/postgres/": {
-    "raw": 118198,
-    "gzip": 23004
+    "raw": 114155,
+    "gzip": 22390
   },
   "portfolio:/packages/migration-preflight/plugins/sqlite/": {
-    "raw": 118198,
-    "gzip": 23004
+    "raw": 114155,
+    "gzip": 22390
   },
   "portfolio:/packages/migration-preflight/reference/": {
-    "raw": 118198,
-    "gzip": 23004
+    "raw": 114155,
+    "gzip": 22390
   },
   "portfolio:/packages/migration-preflight/tutorial/": {
-    "raw": 118198,
-    "gzip": 23004
+    "raw": 114155,
+    "gzip": 22390
+  },
+  "portfolio:/packages/migration-preflight/v0.2/": {
+    "raw": 114155,
+    "gzip": 22390
+  },
+  "portfolio:/packages/migration-preflight/v0.2/explanation/": {
+    "raw": 86816,
+    "gzip": 17360
+  },
+  "portfolio:/packages/migration-preflight/v0.2/how-to/": {
+    "raw": 114155,
+    "gzip": 22390
+  },
+  "portfolio:/packages/migration-preflight/v0.2/plugins/postgres/": {
+    "raw": 114155,
+    "gzip": 22390
+  },
+  "portfolio:/packages/migration-preflight/v0.2/plugins/sqlite/": {
+    "raw": 114155,
+    "gzip": 22390
+  },
+  "portfolio:/packages/migration-preflight/v0.2/reference/": {
+    "raw": 114155,
+    "gzip": 22390
+  },
+  "portfolio:/packages/migration-preflight/v0.2/tutorial/": {
+    "raw": 114155,
+    "gzip": 22390
+  },
+  "portfolio:/packages/migration-preflight/v0.3/": {
+    "raw": 114155,
+    "gzip": 22390
+  },
+  "portfolio:/packages/migration-preflight/v0.3/explanation/": {
+    "raw": 86816,
+    "gzip": 17360
+  },
+  "portfolio:/packages/migration-preflight/v0.3/how-to/": {
+    "raw": 114155,
+    "gzip": 22390
+  },
+  "portfolio:/packages/migration-preflight/v0.3/plugins/postgres/": {
+    "raw": 114155,
+    "gzip": 22390
+  },
+  "portfolio:/packages/migration-preflight/v0.3/plugins/sqlite/": {
+    "raw": 114155,
+    "gzip": 22390
+  },
+  "portfolio:/packages/migration-preflight/v0.3/reference/": {
+    "raw": 114155,
+    "gzip": 22390
+  },
+  "portfolio:/packages/migration-preflight/v0.3/tutorial/": {
+    "raw": 114155,
+    "gzip": 22390
+  },
+  "portfolio:/packages/presentation-mode/expo-native-guard/": {
+    "raw": 181357,
+    "gzip": 35774
+  },
+  "portfolio:/packages/presentation-mode/expo-native-guard/explanation/": {
+    "raw": 181357,
+    "gzip": 35774
+  },
+  "portfolio:/packages/presentation-mode/expo-native-guard/how-to/": {
+    "raw": 181357,
+    "gzip": 35774
+  },
+  "portfolio:/packages/presentation-mode/expo-native-guard/reference/": {
+    "raw": 181357,
+    "gzip": 35774
+  },
+  "portfolio:/packages/presentation-mode/expo-native-guard/tutorial/": {
+    "raw": 181357,
+    "gzip": 35774
+  },
+  "portfolio:/packages/presentation-mode/migration-preflight/": {
+    "raw": 181357,
+    "gzip": 35774
+  },
+  "portfolio:/packages/presentation-mode/migration-preflight/explanation/": {
+    "raw": 154018,
+    "gzip": 30675
+  },
+  "portfolio:/packages/presentation-mode/migration-preflight/how-to/": {
+    "raw": 181357,
+    "gzip": 35774
+  },
+  "portfolio:/packages/presentation-mode/migration-preflight/plugins/postgres/": {
+    "raw": 181357,
+    "gzip": 35774
+  },
+  "portfolio:/packages/presentation-mode/migration-preflight/plugins/sqlite/": {
+    "raw": 181357,
+    "gzip": 35774
+  },
+  "portfolio:/packages/presentation-mode/migration-preflight/reference/": {
+    "raw": 181357,
+    "gzip": 35774
+  },
+  "portfolio:/packages/presentation-mode/migration-preflight/tutorial/": {
+    "raw": 181357,
+    "gzip": 35774
+  },
+  "portfolio:/packages/zen-mode/expo-native-guard/": {
+    "raw": 126322,
+    "gzip": 23364
+  },
+  "portfolio:/packages/zen-mode/expo-native-guard/explanation/": {
+    "raw": 126322,
+    "gzip": 23364
+  },
+  "portfolio:/packages/zen-mode/expo-native-guard/how-to/": {
+    "raw": 126322,
+    "gzip": 23364
+  },
+  "portfolio:/packages/zen-mode/expo-native-guard/reference/": {
+    "raw": 126322,
+    "gzip": 23364
+  },
+  "portfolio:/packages/zen-mode/expo-native-guard/tutorial/": {
+    "raw": 126322,
+    "gzip": 23364
+  },
+  "portfolio:/packages/zen-mode/migration-preflight/": {
+    "raw": 126322,
+    "gzip": 23364
+  },
+  "portfolio:/packages/zen-mode/migration-preflight/explanation/": {
+    "raw": 98983,
+    "gzip": 18219
+  },
+  "portfolio:/packages/zen-mode/migration-preflight/how-to/": {
+    "raw": 126322,
+    "gzip": 23364
+  },
+  "portfolio:/packages/zen-mode/migration-preflight/plugins/postgres/": {
+    "raw": 126322,
+    "gzip": 23364
+  },
+  "portfolio:/packages/zen-mode/migration-preflight/plugins/sqlite/": {
+    "raw": 126322,
+    "gzip": 23364
+  },
+  "portfolio:/packages/zen-mode/migration-preflight/reference/": {
+    "raw": 126322,
+    "gzip": 23364
+  },
+  "portfolio:/packages/zen-mode/migration-preflight/tutorial/": {
+    "raw": 126322,
+    "gzip": 23364
   }
 }
