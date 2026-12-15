@@ -194,17 +194,17 @@ importers:
         specifier: ^4.7.1
         version: 4.7.1(prettier@3.10.1)(supports-color@9.4.0)
       '@shiplane/changesets':
-        specifier: 0.6.0-rc.11
-        version: 0.6.0-rc.11(shiplane@0.6.0-rc.11)
+        specifier: 0.6.0-rc.16
+        version: 0.6.0-rc.16(shiplane@0.6.0-rc.16)
       '@shiplane/git':
-        specifier: 0.6.0-rc.11
-        version: 0.6.0-rc.11(shiplane@0.6.0-rc.11)
+        specifier: 0.6.0-rc.16
+        version: 0.6.0-rc.16(shiplane@0.6.0-rc.16)
       '@shiplane/github':
-        specifier: 0.6.0-rc.11
-        version: 0.6.0-rc.11(shiplane@0.6.0-rc.11)
+        specifier: 0.6.0-rc.16
+        version: 0.6.0-rc.16(shiplane@0.6.0-rc.16)
       '@shiplane/github-pages':
-        specifier: 0.6.0-rc.11
-        version: 0.6.0-rc.11(shiplane@0.6.0-rc.11)
+        specifier: 0.6.0-rc.16
+        version: 0.6.0-rc.16(shiplane@0.6.0-rc.16)
       '@types/node':
         specifier: ^24.19.2
         version: 24.19.2
@@ -239,8 +239,8 @@ importers:
         specifier: ^7.0.1
         version: 7.0.1(supports-color@9.4.0)
       shiplane:
-        specifier: 0.6.0-rc.11
-        version: 0.6.0-rc.11
+        specifier: 0.6.0-rc.16
+        version: 0.6.0-rc.16
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
@@ -310,13 +310,13 @@ importers:
         version: 3.7.6
       '@astrojs/starlight':
         specifier: ^0.43.1
-        version: 0.43.1(astro@7.4.13(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(supports-color@9.4.0)(typescript@6.0.3)
+        version: 0.43.1(@astrojs/markdown-remark@7.4.0(supports-color@9.4.0))(astro@7.4.13(@astrojs/markdown-remark@7.4.0(supports-color@9.4.0))(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(supports-color@9.4.0)(typescript@6.0.3)
       astro:
         specifier: ^7.4.13
-        version: 7.4.13(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
+        version: 7.4.13(@astrojs/markdown-remark@7.4.0(supports-color@9.4.0))(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
       astro-seo-schema:
         specifier: ^7.0.2
-        version: 7.0.2(astro@7.4.13(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(schema-dts@1.1.5)
+        version: 7.0.2(astro@7.4.13(@astrojs/markdown-remark@7.4.0(supports-color@9.4.0))(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(schema-dts@1.1.5)
       schema-dts:
         specifier: ^1.1.5
         version: 1.1.5
@@ -352,10 +352,10 @@ importers:
         version: 5.3.1
       astro:
         specifier: ^7.4.13
-        version: 7.4.13(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
+        version: 7.4.13(@astrojs/markdown-remark@7.4.0(supports-color@9.4.0))(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
       expressive-code-fullscreen:
         specifier: ^2.0.0
-        version: 2.0.0(@astrojs/starlight@0.43.1(astro@7.4.13(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(supports-color@9.4.0)(typescript@6.0.3))(@expressive-code/core@0.44.4)
+        version: 2.0.0(@astrojs/starlight@0.43.1(@astrojs/markdown-remark@7.4.0(supports-color@9.4.0))(astro@7.4.13(@astrojs/markdown-remark@7.4.0(supports-color@9.4.0))(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(supports-color@9.4.0)(typescript@6.0.3))(@expressive-code/core@0.44.4)
       marked:
         specifier: ^18.3.0
         version: 18.3.0
@@ -368,7 +368,7 @@ importers:
     devDependencies:
       '@astrojs/starlight':
         specifier: ^0.43.1
-        version: 0.43.1(astro@7.4.13(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(supports-color@9.4.0)(typescript@6.0.3)
+        version: 0.43.1(@astrojs/markdown-remark@7.4.0(supports-color@9.4.0))(astro@7.4.13(@astrojs/markdown-remark@7.4.0(supports-color@9.4.0))(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(supports-color@9.4.0)(typescript@6.0.3)
 
   packages/mission:
     dependencies:
@@ -389,13 +389,13 @@ importers:
         version: link:../../packages/design
       '@astrojs/starlight':
         specifier: ^0.43.1
-        version: 0.43.1(astro@7.4.13(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(supports-color@9.4.0)(typescript@6.0.3)
+        version: 0.43.1(@astrojs/markdown-remark@7.4.0(supports-color@9.4.0))(astro@7.4.13(@astrojs/markdown-remark@7.4.0(supports-color@9.4.0))(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(supports-color@9.4.0)(typescript@6.0.3)
       astro:
         specifier: ^7.4.13
-        version: 7.4.13(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
+        version: 7.4.13(@astrojs/markdown-remark@7.4.0(supports-color@9.4.0))(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
       astro-mermaid:
         specifier: ^2.2.2
-        version: 2.2.2(astro@7.4.13(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(mermaid@12.4.1)
+        version: 2.2.2(astro@7.4.13(@astrojs/markdown-remark@7.4.0(supports-color@9.4.0))(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(mermaid@12.4.1)
       mermaid:
         specifier: ^12.4.1
         version: 12.4.1
@@ -1807,25 +1807,25 @@ packages:
   '@shikijs/vscode-textmate@10.1.0':
     resolution: {integrity: sha512-cVBuhDQjBZaNMTwBquYfPydrUP+E3hE6oYGasx8h6ZrODIM7/r+gxLDXdd66oszbrggZHEntdE6j+5gYIVyMWQ==}
 
-  '@shiplane/changesets@0.6.0-rc.11':
-    resolution: {integrity: sha512-Ag7G4S8v2wu/roHIDkpsd+Dm+THConKza3BnYcp2msusScv8MTNPp5Np/jSp5TRb4N2116OXkOA1/JIQvjFyyg==}
+  '@shiplane/changesets@0.6.0-rc.16':
+    resolution: {integrity: sha512-PXXVocVVX6GukWB+YzdsonA8jCLiemV9fJXqiR1kEIhrDudBth41c1Mh0D54QsuUIIlvpQciMqn/nrvshZjLSg==}
     peerDependencies:
-      shiplane: 0.6.0-rc.11
+      shiplane: 0.6.0-rc.16
 
-  '@shiplane/git@0.6.0-rc.11':
-    resolution: {integrity: sha512-LIcrft0rI70dVGuLD3k1g4Y9XTpAUDV+XuFl1JBFoJ4+rPJNP00bpXb/FQ9lD9rG7zXguXANVAajhbxJo3RnRg==}
+  '@shiplane/git@0.6.0-rc.16':
+    resolution: {integrity: sha512-jFAcpR+/ImaTh0Spt1bIISH7V2qLJPw46EUxDg2fjRjyDq27Csq+Z9flDucntjzNm+9udEfCQEgDNfkVhQZ5Xg==}
     peerDependencies:
-      shiplane: 0.6.0-rc.11
+      shiplane: 0.6.0-rc.16
 
-  '@shiplane/github-pages@0.6.0-rc.11':
-    resolution: {integrity: sha512-5lmKri4EYdVR4MQA4hJfCY6jiWoB9TKKIAmKn24dK2+wdg8HjBjL4v2cO+3vEFAfJ6z1BRDGg5rnNWvj1jbexQ==}
+  '@shiplane/github-pages@0.6.0-rc.16':
+    resolution: {integrity: sha512-DwT9Xf706zsWDceBQV8kZpP4qVYbrUFfzwlKsC/tc1OmpcGUTru6jWVn1Dzq6Kpi9nLZlNNsUz+lBu+c5YYYhw==}
     peerDependencies:
-      shiplane: 0.6.0-rc.11
+      shiplane: 0.6.0-rc.16
 
-  '@shiplane/github@0.6.0-rc.11':
-    resolution: {integrity: sha512-lLJcBuPU3/6pNfz9Sv3aoqspZLnLnLJ+Xyx8crwWzeNtsYPO1+fE4YWMmlr7f5C0UGMfj2R1gWaYUqLsLCZtWA==}
+  '@shiplane/github@0.6.0-rc.16':
+    resolution: {integrity: sha512-swdFtDwszHXMeMwyJ91v7nVY1GmsgKjk9sPwUUZSyZruD+6qGJPYIv8dWaY2S2iNSQRkNeCu2IJPCxSKhMxBsA==}
     peerDependencies:
-      shiplane: 0.6.0-rc.11
+      shiplane: 0.6.0-rc.16
 
   '@simple-libs/child-process-utils@2.0.0':
     resolution: {integrity: sha512-dvNoRKLijXnD0XoJAz94pbNuB5GQgDr55UhpSPhffDkTT0Cmcqh9jSCOtwfT2d4H6MI9E7c4SgtMuJXZ6F3c6A==}
@@ -4117,8 +4117,8 @@ packages:
     resolution: {integrity: sha512-imjLsVHgPuWhvpU3P+zOekvMYqnel7QmKsFC4Sn0fCuAvaaalBsxwKEsrU8Ko5BdFnZA6Go/8a0RzahS634UgA==}
     engines: {node: '>=20'}
 
-  shiplane@0.6.0-rc.11:
-    resolution: {integrity: sha512-04zumCYZRlwymN3gWhEpwGf0ezSRq7YNV98lxNU85JriobFFU9+IOxoewkynSPvJjuV2J1C107OdB3ZMMO7vQw==}
+  shiplane@0.6.0-rc.16:
+    resolution: {integrity: sha512-XGyY8f85pub3DLtt1eY2FiW8MHZk44Att0XbGTe4P6mc2FDlToVK1ZNPdnbrNBcQN4DyszCiuNrAtdJfaOVCbg==}
     hasBin: true
 
   signal-exit@4.1.0:
@@ -4950,13 +4950,6 @@ snapshots:
     optionalDependencies:
       '@astrojs/markdown-remark': 7.4.0(supports-color@9.4.0)
 
-  '@astrojs/mdx@8.1.6(@astrojs/markdown-satteri@0.4.10)(astro@7.4.13(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))':
-    dependencies:
-      '@astrojs/internal-helpers': 0.13.2
-      '@astrojs/markdown-satteri': 0.4.10
-      astro: 7.4.13(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
-      es-module-lexer: 3.0.5
-
   '@astrojs/prism@4.1.2':
     dependencies:
       prismjs: 1.30.0
@@ -5003,40 +4996,6 @@ snapshots:
       yaml: 2.9.1
     optionalDependencies:
       '@astrojs/markdown-remark': 7.4.0(supports-color@9.4.0)
-    transitivePeerDependencies:
-      - supports-color
-      - typescript
-
-  '@astrojs/starlight@0.43.1(astro@7.4.13(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(supports-color@9.4.0)(typescript@6.0.3)':
-    dependencies:
-      '@astrojs/markdown-satteri': 0.4.10
-      '@astrojs/mdx': 8.1.6(@astrojs/markdown-satteri@0.4.10)(astro@7.4.13(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
-      '@astrojs/sitemap': 3.7.6
-      '@pagefind/default-ui': 1.6.0
-      '@types/hast': 3.0.5
-      '@types/mdast': 4.0.4
-      astro: 7.4.13(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
-      astro-expressive-code: 0.44.4(astro@7.4.13(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
-      bcp-47: 2.1.2
-      hast-util-format: 1.1.0
-      hast-util-select: 6.0.5
-      hast-util-to-html: 9.0.7
-      hast-util-to-string: 3.0.1
-      hastscript: 9.0.3
-      i18next: 27.2.3(typescript@6.0.3)
-      klona: 2.0.6
-      magic-string: 1.4.5
-      mdast-util-directive: 3.2.1(supports-color@9.4.0)
-      mdast-util-to-markdown: 2.2.4
-      mdast-util-to-string: 4.0.0
-      pagefind: 1.6.0
-      remark-directive: 4.0.0(supports-color@9.4.0)
-      satteri: 0.10.5
-      ultrahtml: 1.7.0
-      unified: 11.0.5
-      unist-util-visit: 5.2.0
-      vfile: 6.0.3
-      yaml: 2.9.1
     transitivePeerDependencies:
       - supports-color
       - typescript
@@ -6153,22 +6112,22 @@ snapshots:
 
   '@shikijs/vscode-textmate@10.1.0': {}
 
-  '@shiplane/changesets@0.6.0-rc.11(shiplane@0.6.0-rc.11)':
+  '@shiplane/changesets@0.6.0-rc.16(shiplane@0.6.0-rc.16)':
     dependencies:
       '@changesets/config': 4.0.1
-      shiplane: 0.6.0-rc.11
+      shiplane: 0.6.0-rc.16
 
-  '@shiplane/git@0.6.0-rc.11(shiplane@0.6.0-rc.11)':
+  '@shiplane/git@0.6.0-rc.16(shiplane@0.6.0-rc.16)':
     dependencies:
-      shiplane: 0.6.0-rc.11
+      shiplane: 0.6.0-rc.16
 
-  '@shiplane/github-pages@0.6.0-rc.11(shiplane@0.6.0-rc.11)':
+  '@shiplane/github-pages@0.6.0-rc.16(shiplane@0.6.0-rc.16)':
     dependencies:
-      shiplane: 0.6.0-rc.11
+      shiplane: 0.6.0-rc.16
 
-  '@shiplane/github@0.6.0-rc.11(shiplane@0.6.0-rc.11)':
+  '@shiplane/github@0.6.0-rc.16(shiplane@0.6.0-rc.16)':
     dependencies:
-      shiplane: 0.6.0-rc.11
+      shiplane: 0.6.0-rc.16
 
   '@simple-libs/child-process-utils@2.0.0':
     dependencies:
@@ -6584,12 +6543,6 @@ snapshots:
       rehype-expressive-code: 0.44.4
       url-extras: 0.1.0
 
-  astro-expressive-code@0.44.4(astro@7.4.13(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)):
-    dependencies:
-      astro: 7.4.13(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
-      rehype-expressive-code: 0.44.4
-      url-extras: 0.1.0
-
   astro-mermaid@2.2.2(astro@7.4.13(@astrojs/markdown-remark@7.4.0(supports-color@9.4.0))(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(mermaid@12.4.1):
     dependencies:
       astro: 7.4.13(@astrojs/markdown-remark@7.4.0(supports-color@9.4.0))(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
@@ -6598,17 +6551,9 @@ snapshots:
       mermaid: 12.4.1
       unist-util-visit: 5.2.0
 
-  astro-mermaid@2.2.2(astro@7.4.13(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(mermaid@12.4.1):
+  astro-seo-schema@7.0.2(astro@7.4.13(@astrojs/markdown-remark@7.4.0(supports-color@9.4.0))(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(schema-dts@1.1.5):
     dependencies:
-      astro: 7.4.13(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
-      import-meta-resolve: 4.2.0
-      mdast-util-to-string: 4.0.0
-      mermaid: 12.4.1
-      unist-util-visit: 5.2.0
-
-  astro-seo-schema@7.0.2(astro@7.4.13(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(schema-dts@1.1.5):
-    dependencies:
-      astro: 7.4.13(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
+      astro: 7.4.13(@astrojs/markdown-remark@7.4.0(supports-color@9.4.0))(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
       schema-dts: 1.1.5
 
   astro@7.4.13(@astrojs/markdown-remark@7.4.0(supports-color@9.4.0))(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1):
@@ -6667,95 +6612,6 @@ snapshots:
       zod: 4.6.7
     optionalDependencies:
       '@astrojs/markdown-remark': 7.4.0(supports-color@9.4.0)
-      sharp: 0.35.5(@types/node@24.19.2)
-    transitivePeerDependencies:
-      - '@azure/app-configuration'
-      - '@azure/cosmos'
-      - '@azure/data-tables'
-      - '@azure/identity'
-      - '@azure/keyvault-secrets'
-      - '@azure/storage-blob'
-      - '@capacitor/preferences'
-      - '@deno/kv'
-      - '@netlify/blobs'
-      - '@planetscale/database'
-      - '@types/node'
-      - '@upstash/redis'
-      - '@vercel/blob'
-      - '@vercel/functions'
-      - '@vercel/kv'
-      - '@vitejs/devtools'
-      - aws4fetch
-      - db0
-      - esbuild
-      - idb-keyval
-      - ioredis
-      - jiti
-      - less
-      - sass
-      - sass-embedded
-      - stylus
-      - sugarss
-      - terser
-      - tsx
-      - uploadthing
-      - yaml
-
-  astro@7.4.13(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1):
-    dependencies:
-      '@astrojs/compiler-rs': 0.5.3
-      '@astrojs/internal-helpers': 0.13.2
-      '@astrojs/markdown-satteri': 0.4.10
-      '@astrojs/runtime': 0.1.2
-      '@astrojs/telemetry': 3.4.2
-      '@astrojs/vite-plugin-astro': 0.1.3(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
-      '@capsizecss/unpack': 4.0.1
-      '@clack/prompts': 1.9.0
-      '@oslojs/encoding': 1.1.0
-      am-i-vibing: 0.5.0
-      aria-query: 5.3.2
-      axobject-query: 4.1.0
-      ci-info: 4.5.0
-      cookie: 2.0.2
-      devalue: 6.0.3
-      diff: 9.0.0
-      dset: 3.1.4
-      es-module-lexer: 3.0.5
-      flattie: 1.1.1
-      fontace: 0.4.1
-      get-tsconfig: 5.0.0-beta.6
-      github-slugger: 2.0.0
-      html-escaper: 3.0.3
-      http-cache-semantics: 4.3.0
-      jsonc-parser: 3.3.1
-      magic-string: 1.4.5
-      magicast: 0.5.5
-      mri: 1.2.0
-      mrmime: 2.0.1
-      neotraverse: 1.0.2
-      obug: 3.0.0
-      p-limit: 7.3.3
-      p-queue: 10.0.0
-      package-manager-detector: 1.9.0
-      piccolore: 0.1.3
-      picomatch: 4.0.7
-      rolldown: 1.3.3
-      shiki: 4.6.0
-      smol-toml: 1.9.1
-      svgo: 4.1.0
-      tinyclip: 1.0.3
-      tinyexec: 1.3.1
-      tinyglobby: 0.2.17
-      tinyps: 0.5.2
-      ultrahtml: 1.7.0
-      unifont: 1.0.3
-      unstorage: 1.17.6
-      verkit: 0.5.0
-      vite: 8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
-      vitefu: 1.1.4(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
-      xxhash-wasm: 1.1.0
-      zod: 4.6.7
-    optionalDependencies:
       sharp: 0.35.5(@types/node@24.19.2)
     transitivePeerDependencies:
       - '@azure/app-configuration'
@@ -7411,9 +7267,9 @@ snapshots:
 
   esutils@2.0.3: {}
 
-  expressive-code-fullscreen@2.0.0(@astrojs/starlight@0.43.1(astro@7.4.13(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(supports-color@9.4.0)(typescript@6.0.3))(@expressive-code/core@0.44.4):
+  expressive-code-fullscreen@2.0.0(@astrojs/starlight@0.43.1(@astrojs/markdown-remark@7.4.0(supports-color@9.4.0))(astro@7.4.13(@astrojs/markdown-remark@7.4.0(supports-color@9.4.0))(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(supports-color@9.4.0)(typescript@6.0.3))(@expressive-code/core@0.44.4):
     dependencies:
-      '@astrojs/starlight': 0.43.1(astro@7.4.13(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(supports-color@9.4.0)(typescript@6.0.3)
+      '@astrojs/starlight': 0.43.1(@astrojs/markdown-remark@7.4.0(supports-color@9.4.0))(astro@7.4.13(@astrojs/markdown-remark@7.4.0(supports-color@9.4.0))(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(supports-color@9.4.0)(typescript@6.0.3)
       '@expressive-code/core': 0.44.4
 
   expressive-code@0.44.4:
@@ -9376,7 +9232,7 @@ snapshots:
       '@shikijs/vscode-textmate': 10.1.0
       '@types/hast': 3.0.5
 
-  shiplane@0.6.0-rc.11:
+  shiplane@0.6.0-rc.16:
     dependencies:
       '@clack/prompts': 1.9.0
       jiti: 2.7.0
