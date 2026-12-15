@@ -17,10 +17,7 @@ flow:
         - [pnpm, data:refresh]
         - [pnpm, exec, changeset, version]
 # Apps ship to preview first; promote sends what preview validated to production.
-deployApps:
-  promote:
-    - from: preview
-      to: production
+releasePath: [preview, production]
 # What gets released, in this order. The first app is the repository's Latest release.
 modules:
   - use: web-app

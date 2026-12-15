@@ -1,4 +1,4 @@
-# Ships with shiplane: `pnpm shiplane ship --via ci`, or Run workflow here.
+# Ships with shiplane: `pnpm shiplane --via ci`, or Run workflow here.
 # Written by `shiplane setup`; `shiplane doctor` keeps the pin current.
 name: Ship
 run-name: Ship to ${{ inputs.destination }}${{ inputs.dry-run && ' (dry run)' || '' }}
@@ -11,9 +11,9 @@ on:
         type: string
         default: ""
       destination:
-        description: "Where to ship the ref this runs on: <provider>/<environment> for apps, a channel for npm packages"
+        description: "Where to ship the ref this runs on: <provider>/<step>, or <provider>/try for a branch"
         type: choice
-        options: [github-pages/preview, github-pages/production]
+        options: [github-pages/preview, github-pages/production, github-pages/try]
         default: github-pages/preview
       ref:
         description: "The tag to ship; shiplane sets it (empty: the ref this runs on)"
@@ -49,9 +49,9 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ contains(fromJSON('["github-pages/preview", "github-pages/production"]'), inputs.destination) && inputs.ref || '' }}
+          ref: ${{ inputs.ref }}
           fetch-depth: 0
-      - uses: arnaud-zg/js-packages/packages/shiplane/.github/actions/ship@35ece7f699faeaf2699100ee979d6e5d32578180 # shiplane@0.6.0-rc.11
+      - uses: arnaud-zg/js-packages/packages/shiplane/.github/actions/ship@219bf4ee5ea48f40fcae677aad07c8f694ae8338 # shiplane@0.6.0-rc.16
         with:
           units: ${{ inputs.units }}
           destination: ${{ inputs.destination }}
