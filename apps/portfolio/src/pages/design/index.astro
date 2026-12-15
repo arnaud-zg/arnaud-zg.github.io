@@ -33,6 +33,7 @@ import Pills from "@arnaud-zg/design/Pills.astro";
 import Section from "@arnaud-zg/design/Section.astro";
 import Segmented from "@arnaud-zg/design/Segmented.astro";
 import { heroVariants } from "@arnaud-zg/design/Hero.variants";
+import { segmentedVariants } from "@arnaud-zg/design/Segmented.variants";
 import { pillVariants } from "@arnaud-zg/design/Pill.variants";
 import { dialogVariants } from "@arnaud-zg/design/Dialog.variants";
 import { sectionVariants } from "@arnaud-zg/design/Section.variants";
@@ -41,6 +42,7 @@ import DocsIndex from "@arnaud-zg/design/DocsIndex.astro";
 import { squarify, TREEMAP_BOX } from "@arnaud-zg/design/treemap";
 import { portrait, siteInfo } from "../../site";
 import Story from "../../components/Story.astro";
+import { careers, quiltCases } from "../../design/quilts";
 import { frames, starlightFrames } from "../../design/stories";
 import config from "../../../portfolio.config";
 import "../../styles/workshop.css";
@@ -50,11 +52,10 @@ const id = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 const nav = levels.map((l) => ({ href: `#${id(l)}`, label: l }));
 // The first docs page portfolio.config.ts serves, else a stand-in.
 const { name: docsName, href: docsHref } = config.docsPages[0] ?? { name: "a-package", href: "#molecules" };
-const colors = [["--bg", "Page"], ["--bg-deep", "Page, end of the gradient"], ["--surface", "Card"], ["--surface-hi", "Card, raised"], ["--ink", "Text"], ["--ink-lo", "Secondary text"], ["--line", "Hairline"], ["--accent", "Accent"], ["--accent-soft", "Accent, tint"]];
+const colors = [["--bg", "Page"], ["--bg-deep", "Page, end of the gradient"], ["--surface", "Card"], ["--surface-hi", "Card, raised"], ["--ink", "Text"], ["--ink-lo", "Secondary text"], ["--line", "Hairline"], ["--accent", "Accent"], ["--accent-soft", "Accent, tint"], ["--key", "Key event"]];
 const type = [["--fs-h2", "Section title", 300], ["--fs-h3", "Card title", 400], ["--fs-body", "Body text", 400], ["--fs-small", "Secondary text", 400], ["--fs-label", "Label", 400]] as const;
 const spaces = [["--edge", "Page edge"], ["--section", "Between sections"], ["--head", "Under a section head"], ["--radius", "Corner"]];
-// Two made-up years, the second still under way.
-const quiltYears = [{ year: 2025, days: 365 }, { year: 2026, days: 250 }].map(({ year, days }) => ({ year, summary: `${days} days, made up`, levels: Array.from({ length: days }, (_, day) => (day * day) % 5) }));
+const quiltLabels = { all: (n: number) => `See all ${n} years`, allTitle: "The whole quilt", allLede: "One scale for every year", day: config.sections.quilt.day, legend: config.sections.quilt.legend };
 const src = (frame: string) => `${import.meta.env.BASE_URL}design/preview/${frame}/`;
 type Framed = { id: string; name: string; use: string; code: string; height: number; src: string; sizes?: { value: string; src: string; height: number }[] };
 // The hero's sizes open in frames of their own; on show, they are one story with a size control.
@@ -129,6 +130,7 @@ const icons = ["github", "linkedin", "substack", "star", "arrow", "pr", "bird"] 
           <Story name="Avatar" use="A portrait, square with the shared corner." code={'<Avatar src={photo} alt="…" />'}><Avatar {...portrait} /></Story>
           <Story name="Tags" use="Short facts, read together." code={'<Tags items={["TypeScript", "Astro"]} label="Stack" />'}><Tags items={["TypeScript", "Astro"]} label="Stack" /></Story>
           <Story name="Pill" use="A quiet action. Arrow leads somewhere, plain answers or chooses, quiet is for what few look for." code={'<Pill{variants} opens="my-dialog">3 more projects</Pill>'} variants={pillVariants}>{(v: { look: "arrow" | "plain" | "quiet" }) => <Pills><Pill look={v.look} opens={v.look === "plain" ? undefined : "ws-dialog"} aria-pressed={v.look === "plain" ? "true" : undefined}>{v.look === "plain" ? "Chosen" : v.look === "quiet" ? "Privacy" : "Open the dialog"}</Pill></Pills>}</Story>
+          <Story name="Segmented" use="One choice among a few. Pills for a setting, tabs for what is on show: side by side, they stay apart." code={'<Segmented label="Period" name="period" options={["Day", "Week", "Month"]} value="Week"{variants} />'} variants={segmentedVariants}>{(v: { look: "pills" | "tabs" }) => <Segmented label="Period" name="period" options={["Day", "Week", "Month"]} value="Week" {...v} />}</Story>
           <Story name="Rich" use="Marks the words that matter. Two or three per text." code={'<Rich text="Now I build **tools**." />'}><p><Rich text="Now I build **tools other engineers rely on**." /></p></Story>
           <Story name="Version" use="Never on the page: in the head, and in the console. Open it to see." code={'<Version site={site} />'}><p class="label">v{siteInfo.version}</p></Story>
           <Story name="Link and label" use="Links in running text, labels on data." code={'<a class="inline" href="…">…</a>  <span class="label">…</span>'}><p class="ws-row"><a class="inline" href="#atoms">An inline link</a><span class="label">A label</span></p></Story>
@@ -162,7 +164,7 @@ const icons = ["github", "linkedin", "substack", "star", "arrow", "pr", "bird"] 
           <Story name="Treemap" use="Tools by group, sized by weight. Open one: the rest glides aside and its card rises, sized to its figures. A list on small screens." code={'<Treemap groups={groups} labels={labels} />'}><Treemap groups={groups} labels={config.labels} /></Story>
           <Story name="Articles" use="Covers in a row, newest first." code={'<Articles items={articles} />'}><Articles items={[2, 1].map((n) => ({ title: `Article ${n}`, url: config.links[0].href, date: `2026-0${n}-01`, dateText: `0${n}/2026`, image: portrait.src }))} /></Story>
           <Story name="Activity" use="The record by repository, largest first: years, pull requests and lines merged, as a bar against the largest, the lines in review dotted after it. Each row shows its two latest pull requests (filled dot: merged, hollow: in review); more open in the repository's dialog. The smaller repositories open in one dialog, as the same rows with the figures on the right and the bar below, each opening its own on top." code={'<Activity id="oss" items={repos} top={3} labels={labels} />'}><Activity id="ws-act" items={activity} top={3} labels={{ merged: "merged", review: "in review", reported: (n) => `reported it first (#${n})`, details: (n) => `All ${n} pull requests`, more: (n) => `See ${n} smaller contributions`, moreTitle: "Smaller contributions", onGitHub: "Pull requests on GitHub" }} /></Story>
-          <Story name="Quilt" use="Years of daily work, one patch per year, one stitch per day, on one colour scale. The latest sews itself in as it scrolls into view, its days to come as dots; all the years open side by side in a dialog. The drawing is a picture: the summary says it in words." code={'<Quilt id="quilt" years={[{ year, levels, summary }]} labels={{ all: (n) => `See all ${n} years`, allTitle, allLede }} />'}><Quilt id="ws-quilt" years={quiltYears} labels={{ all: (n) => `See all ${n} years`, allTitle: "The whole quilt", allLede: "One scale for every year" }} /></Story>
+          <Story name="Quilt" use="Years of daily work, one patch per year, one stitch per day, on one colour scale, key events in gold. Point at a day, or tap it, for its events and its figure. The years before the latest open in a dialog." code={'<Quilt id="quilt" years={[{ year, levels, counts, summary, events: [{ day, title, text }] }]} labels={{ all: (n) => `See all ${n} years`, allTitle, allLede, day: { none, one, many }, legend: { less, more, event } }} />'} variants={quiltCases} grid={false}>{(v: { career: keyof typeof careers }) => <Quilt id={`ws-quilt-${v.career}`} years={careers[v.career]} labels={quiltLabels} />}</Story>
           <Story name="DocsIndex" use="The home of a docs site: one card per project. The name opens its docs, beside its version; the guides open one kind each, counted, the links leave for npm and the source. Inside Starlight's Markdown too." code={'<DocsIndex items={[{ name, mark: "🛡️", version, href, text, install, guides, links }]} labels={{ install: "Install", guides: "Guides" }} />'}><DocsIndex labels={{ install: "Install", guides: "Guides" }} items={[{ name: "shiplane", mark: "🚀", version: "v1.2.0", href: "#sections", text: "Release and deploy a monorepo in one command.", install: "npm install -D shiplane", guides: ["Tutorial", "How-to guides", "Reference", "Explanation"].map((label) => ({ label, href: "#sections" })), links: [{ label: "npm", href: "https://www.npmjs.com" }, { label: "GitHub", href: config.links[0].href }] }, { name: "a-kit", mark: "🧰", href: "#sections", text: "Without an install command or links: the name and its guides.", guides: [{ label: "Reference", href: "#sections" }], links: [] }]} /></Story>
           <Story name="Diffstat" use="Contributions by repository, largest first. The rest open in a dialog." code={'<Diffstat id="more" items={repos} top={2} labels={labels} />'}><Diffstat id="ws-diff" items={diffs} top={2} labels={{ added: "added", removed: "removed", more: (n) => `${n} more`, moreTitle: "More projects" }} /></Story>
         </section>
@@ -174,7 +176,7 @@ const icons = ["github", "linkedin", "substack", "star", "arrow", "pr", "bird"] 
               <Story name={f.name} use={f.use} code={f.code} framed>
                 <div class="ws-frame" data-frame data-sizes={f.sizes && JSON.stringify(f.sizes)}>
                   <div class="ws-sizes">
-                    {f.sizes && <Segmented label={`${f.name}: size`} name="size" options={f.sizes.map((z) => z.value)} value={f.sizes[0].value} />}
+                    {f.sizes && <Segmented label={`${f.name}: size`} name="size" options={f.sizes.map((z) => z.value)} value={f.sizes[0].value} look="tabs" />}
                     <Segmented label={`${f.name}: preview width`} name="width" options={[{ value: "390px", label: "Phone" }, { value: "768px", label: "Tablet" }, { value: "100%", label: "Full" }]} value="100%" />
                     <a class="inline" href={f.src} target="_blank" rel="noopener" data-open-alone>Open alone</a>
                   </div>

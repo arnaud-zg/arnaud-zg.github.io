@@ -1,0 +1,25 @@
+/* One day of a quilt, by how busy it was: in the patches and in their legend. */
+.stitch {
+  --stitch: color-mix(in oklab, var(--ink) 10%, var(--bg));
+  fill: var(--stitch);
+  stroke: var(--stitch);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.stitch[data-level="1"] {
+  --stitch: color-mix(in oklab, var(--accent) 30%, var(--bg));
+}
+.stitch[data-level="2"] {
+  --stitch: color-mix(in oklab, var(--accent) 52%, var(--bg));
+}
+.stitch[data-level="3"] {
+  --stitch: color-mix(in oklab, var(--accent) 76%, var(--bg));
+}
+.stitch[data-level="4"] {
+  --stitch: var(--accent);
+}
+/* A day with a key event: gold thread, the accent's opposite, so it shows from afar. */
+.stitch[data-level="key"] {
+  --stitch: var(--key);
+}

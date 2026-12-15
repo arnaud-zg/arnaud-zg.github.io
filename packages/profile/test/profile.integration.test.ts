@@ -6,8 +6,10 @@ import type { Ports, Saved } from "../src/profile.ts";
 import { memoryFeed } from "../src/articles/adapters/memory.feed.ts";
 import { createProfile } from "../src/composition.ts";
 import { memoryHost } from "../src/contributions/adapters/memory.host.ts";
+import { careerQuiltOf } from "../src/contributions/domain/CareerQuilt.ts";
 import { profileOf } from "../src/profile.ts";
 import { memoryRegistry } from "../src/quests/adapters/memory.registry.ts";
+import { memoryScorecards } from "../src/quests/adapters/memory.scorecards.ts";
 import { memoryWeb } from "../src/shared/adapters/memory.web.ts";
 import { memorySkills } from "../src/skills/adapters/memory.skills.ts";
 import { readmeSkills } from "../src/skills/adapters/readme.skills.ts";
@@ -45,6 +47,7 @@ const settings = {
     parkedVersion: /^0\.0\.0(-|$)/,
     activeMonths: 24,
     lines: {},
+    maturity: { save: "", quests: [] },
     groups: [{ name: "Ship", emoji: "S", match: ["release"] }],
     otherGroup: "Other",
     otherEmoji: "O",
@@ -147,6 +150,7 @@ const registryOf = (some: typeof packages) => memoryRegistry({ packages: some, m
 const profileOn = (some: Partial<Ports>, data: Saved) => {
   const ports = {
     registry: registryOf(packages),
+    scores: memoryScorecards(),
     host: memoryHost({ pullRequests, repositories, lastYear }),
     feed: memoryFeed([article]),
     list: memorySkills([skill]),
@@ -168,6 +172,7 @@ const profileWith = async (some: Partial<Ports> = {}) => {
 const down = () => Promise.reject(new Error("down"));
 const allDown: Partial<Ports> = {
   registry: { publishedBy: down, versionsOf: down, downloadsIn: down },
+  scores: { proven: down },
   host: {
     mergedPullRequests: down,
     openPullRequests: down,
@@ -461,21 +466,59 @@ test("quilt: a count has the same level in every year, and the year under way st
   const quilt = (await profileWith({ host })).quilt();
   assert.equal(quilt?.total, 30);
   assert.deepEqual(
-    quilt.patches.map(({ year, total, peak, peakDate }) => [
-      year,
-      total,
-      peak,
-      peakDate.toISOString().slice(0, 10),
-    ]),
+    quilt.patches.map(({ year, total }) => [year, total]),
     [
-      [2025, 21, 8, "2025-01-05"],
-      [2026, 9, 8, "2026-01-01"],
+      [2025, 21],
+      [2026, 9],
     ],
   );
   const [before, now] = quilt.patches;
+  assert.deepEqual(before.counts, [0, 1, 2, 4, 8, 4, 2]);
   assert.deepEqual(before.levels, [0, 1, 2, 3, 4, 3, 2]);
   assert.deepEqual(now.levels.slice(0, 3), [4, 1, 0]);
   assert.equal(now.levels.length, 15);
+});
+
+test("quilt: one very busy day leaves the other days their shades", async () => {
+  const years = [{ year: 2025, counts: [1, 5, 40, 200, 2, 30] }];
+  const host = memoryHost({ pullRequests, repositories, lastYear, years });
+  const quilt = (await profileWith({ host })).quilt();
+  assert.deepEqual(quilt?.patches[0].levels, [1, 2, 3, 4, 1, 3]);
+});
+
+test("quilt: a year has its key events, launches that count and fixes merged, on their day", () => {
+  const pr = (title: string) => ({ repo: "a/b", title, url: "u", date: "2025-02-01T23:30:00Z" });
+  const quilt = careerQuiltOf({
+    saved: [
+      { year: 2024, days: "1" },
+      { year: 2025, days: "0 2" },
+    ],
+    merged: [pr("fix(core): keep the range"), pr("test: cover it")],
+    tools: [
+      { name: "kit", line: "Does this", launched: "2025-01-02" },
+      { name: "unscored", line: "No scorecard" },
+    ],
+  });
+  const [before, after] = quilt.patches;
+  assert.deepEqual(before.events, []);
+  assert.deepEqual(after.events, [
+    { kind: "launch", name: "kit", text: "Does this", day: 1 },
+    { kind: "merge", name: "a/b", text: "Keep the range", day: 31 },
+  ]);
+});
+
+test("side quests: the scorecard says which launches count", async () => {
+  const versions = { "0.0.0": "2015-01-01", "0.2.0": "2025-07-01", "0.1.0": "2025-06-01" };
+  const registry = registryOf([published("scored", { versions }), published("not", { versions })]);
+  const scores = memoryScorecards(["scored"]);
+  const npm = await profileOn({ registry, scores }, saved).live.npm();
+  assert.deepEqual(
+    npm.map(({ name, launched }) => [name, launched]),
+    [
+      ["not", undefined],
+      ["scored", "2025-06-01"],
+    ],
+  );
 });
 
 test("quilt: saved data from before the years were read shows none", () => {

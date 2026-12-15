@@ -32,6 +32,8 @@ export const Snapshots = z.object({
       releases: z.number(),
       monthlyReleases: z.number(),
       yearlyReleases: z.number().optional(),
+      // Only of a tool whose launch counts.
+      launched: text.optional(),
     }),
   ),
   skills: z.array(

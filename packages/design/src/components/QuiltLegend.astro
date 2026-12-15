@@ -1,0 +1,29 @@
+---
+// What the colours of a Quilt mean: from a quiet day to a busy one, and a day with a key event.
+import "./parts/stitch.css";
+interface Props { labels: { less: string; more: string; event: string }; events: boolean }
+const { labels, events } = Astro.props;
+---
+<p class="quilt-legend">
+  {events && <span><svg viewBox="0 0 9 9" aria-hidden="true"><path class="stitch" data-level="key" d="M2 2h5v5h-5z" /></svg>{labels.event}</span>}
+  <span>{labels.less}<svg class="quilt-scale" viewBox="0 0 49 9" aria-hidden="true">{[0, 1, 2, 3, 4].map((level) => <path class="stitch" data-level={level} d={`M${level * 10 + 2} 2h5v5h-5z`} />)}</svg>{labels.more}</span>
+</p>
+
+<style is:global>
+.quilt-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  font-size: var(--fs-label);
+  line-height: 1.4;
+  color: var(--ink-lo);
+}
+.quilt-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.quilt-legend svg {
+  height: 11px;
+}
+</style>
