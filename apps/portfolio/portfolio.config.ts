@@ -1,7 +1,7 @@
 // The whole portfolio, configured in one place.
 //
 // Data is fetched when the site builds, from four sources, each with a saved snapshot if it is
-// down: GitHub (pull requests merged or in review, the profile's contributions in the last year), npm (tools, releases, downloads), the skills repo README
+// down: GitHub (pull requests merged or in review, the profile's contributions, day by day), npm (tools, releases, downloads), the skills repo README
 // (agent skills) and Substack (articles). This file holds everything else: who I am, the words
 // on the page, which sections show, and how fetched data is filtered and grouped.
 //
@@ -166,6 +166,13 @@ export default {
       title: "Open source",
       lede: "Fixes and features I send upstream, to tools other teams rely on. Largest first.",
     },
+    // Every year of GitHub contributions. The lede names the total and the first year.
+    quilt: {
+      show: true,
+      title: "Career quilt",
+      lede: (total: string, since: number) =>
+        `${total} contributions on GitHub since ${since}. One patch per year, one stitch per day: the stronger the colour, the busier the day.`,
+    },
     // The last words on the page, above the profile links.
     ending: {
       show: true,
@@ -221,6 +228,11 @@ export default {
     smallerTitle: "Smaller contributions",
     prsOnGitHub: "Pull requests on GitHub",
     projects: (n: number) => (n === 1 ? "project" : "projects"),
+    quiltYear: (total: string, n: number, most: string, date: string) =>
+      `${total} ${n === 1 ? "contribution" : "contributions"}, peak ${most} on ${date}`,
+    allYears: (n: number) => `See all ${n} years`,
+    allYearsTitle: "The whole quilt",
+    allYearsLede: "A colour stands for the same count in every year.",
     openSourceFigures: "Open source, merged code",
   },
 

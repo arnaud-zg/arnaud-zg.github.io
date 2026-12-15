@@ -20,6 +20,7 @@ import Treemap from "@arnaud-zg/design/Treemap.astro";
 import Shelf from "@arnaud-zg/design/Shelf.astro";
 import Articles from "@arnaud-zg/design/Articles.astro";
 import Activity from "@arnaud-zg/design/Activity.astro";
+import Quilt from "@arnaud-zg/design/Quilt.astro";
 import SecretBird from "@arnaud-zg/design/SecretBird.astro";
 import Mission from "@arnaud-zg/design/Mission.astro";
 import Pill from "@arnaud-zg/design/Pill.astro";
@@ -34,7 +35,7 @@ import { analytics } from "../analytics";
 import config from "../../portfolio.config";
 import { portrait, siteInfo } from "../site";
 import { profile } from "../profile";
-import { formatDate } from "../presenters/date";
+import { formatDate, formatDay } from "../presenters/date";
 import { profilePageOf } from "../presenters/structured-data";
 import { treemapOf } from "../presenters/treemap";
 
@@ -46,6 +47,7 @@ const quests = profile.sideQuests();
 const openSource = profile.contributions();
 const articles = profile.articles();
 const skills = profile.skills();
+const quilt = profile.quilt();
 
 // A figure not yet read is left out, never shown as something it is not.
 const numbers = [
@@ -82,6 +84,9 @@ const openSourceKpis = [
   { value: `−${figures.removed.toLocaleString("en-GB")}`, label: labels.removed, tone: "removed" as const },
   { value: figures.projects, label: labels.projects(figures.projects) },
 ];
+// Not shown until a refresh has read the years.
+const count = (n: number) => n.toLocaleString("en-GB");
+const quiltYears = (quilt?.patches ?? []).map(({ year, total, busiest, levels }) => ({ year, levels, summary: labels.quiltYear(count(total), total, count(busiest.count), formatDay(busiest.date)) }));
 // The secret mission: one chapter per map, each with the stack of its stations, most used first.
 // Its debrief leads to LinkedIn.
 const chapters = config.mission.chapters.map(({ title, line, stations }) => ({
@@ -178,6 +183,13 @@ const questKpis = [
         <Kpis items={openSourceKpis} label={labels.openSourceFigures} />
       </SectionHead>
       <Activity id="oss" items={activity} labels={{ merged: labels.merged, review: labels.inReview, reported: labels.reportedFirst, details: labels.allPrs, more: labels.smallerContributions, moreTitle: labels.smallerTitle, onGitHub: labels.prsOnGitHub }} />
+    </Section>
+    )}
+
+    {sections.quilt.show && quilt && (
+    <Section id="quilt" labelledby="quilt-title">
+      <SectionHead id="quilt-title" title={sections.quilt.title} lede={sections.quilt.lede(count(quilt.total), quiltYears[0].year)} />
+      <Quilt id="quilt" years={quiltYears} labels={{ all: labels.allYears, title: labels.allYearsTitle, lede: labels.allYearsLede }} />
     </Section>
     )}
 

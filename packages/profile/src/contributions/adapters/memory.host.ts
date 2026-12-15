@@ -1,3 +1,4 @@
+import type { ContributionYear } from "../domain/CareerQuilt.ts";
 import type { Issue, Lines, PullRequest } from "../domain/PullRequest.ts";
 import type { CodeHost } from "../ports/CodeHost.ts";
 
@@ -14,6 +15,7 @@ export type MemoryHost = {
   repositories: Readonly<Record<string, MemoryRepository | undefined>>;
   // The profile's contributions in the last year.
   lastYear?: number;
+  years?: readonly ContributionYear[];
 };
 
 const found = <T>({ value, name }: { value: T | undefined; name: string }): T => {
@@ -21,7 +23,12 @@ const found = <T>({ value, name }: { value: T | undefined; name: string }): T =>
   return value;
 };
 
-export const memoryHost = ({ pullRequests, repositories, lastYear }: MemoryHost): CodeHost => {
+export const memoryHost = ({
+  pullRequests,
+  repositories,
+  lastYear,
+  years = [],
+}: MemoryHost): CodeHost => {
   const byAuthor = (open: boolean, { author, outside }: { author: string; outside: string[] }) => {
     const isOutside = ({ repo }: PullRequest) => !outside.includes(repo.split("/")[0]);
     const own = pullRequests.filter(
@@ -49,6 +56,8 @@ export const memoryHost = ({ pullRequests, repositories, lastYear }: MemoryHost)
 
     contributionsInLastYear: (user) =>
       Promise.resolve(lastYear).then((value) => found({ value, name: user })),
+
+    contributionYears: () => Promise.resolve([...years]),
 
     linesOf: (url) =>
       Promise.resolve(pullRequests.find((one) => one.url === url)).then(

@@ -175,6 +175,7 @@ const allDown: Partial<Ports> = {
     repository: down,
     linesOf: down,
     contributionsInLastYear: down,
+    contributionYears: down,
   },
   feed: { articles: down, coverOf: (image) => image },
   list: { skills: down },
@@ -449,6 +450,31 @@ test("saved data from before the last year was read shows neither figure", () =>
   const profile = profileOn(allDown, { ...before, npm: [quest] });
   assert.equal(profile.contributions().calendar, undefined);
   assert.equal(profile.sideQuests().yearlyReleases, undefined);
+});
+
+test("quilt: a count has the same level in every year, and the year under way stops today", async () => {
+  const years = [
+    { year: 2026, counts: [8, 1, 0, ...Array.from({ length: 362 }, () => 0)] },
+    { year: 2025, counts: [0, 1, 2, 4, 8, 4, 2] },
+  ];
+  const host = memoryHost({ pullRequests, repositories, lastYear, years });
+  const quilt = (await profileWith({ host })).quilt();
+  assert.equal(quilt?.total, 30);
+  assert.deepEqual(
+    quilt.patches.map(({ year, total, busiest }) => [year, total, busiest.count, busiest.date]),
+    [
+      [2025, 21, 8, "2025-01-05"],
+      [2026, 9, 8, "2026-01-01"],
+    ],
+  );
+  const [before, now] = quilt.patches;
+  assert.deepEqual(before.levels, [0, 1, 2, 3, 4, 3, 2]);
+  assert.deepEqual(now.levels.slice(0, 3), [4, 1, 0]);
+  assert.equal(now.levels.length, 15);
+});
+
+test("quilt: saved data from before the years were read shows none", () => {
+  assert.equal(profileOn(allDown, saved).quilt(), undefined);
 });
 
 test("articles and skills are given as they are", async () => {

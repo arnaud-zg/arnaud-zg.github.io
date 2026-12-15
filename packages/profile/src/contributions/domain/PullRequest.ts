@@ -1,3 +1,5 @@
+import type { SavedYear } from "./CareerQuilt.ts";
+
 export type PullRequest = {
   readonly repo: string;
   readonly title: string;
@@ -23,4 +25,6 @@ export type Records = {
   repos: Repositories;
   lines: LinesByUrl;
   contributions: YearOfContributions;
+  // Every year, day by day. Missing from data saved before it was read.
+  years?: readonly SavedYear[];
 };

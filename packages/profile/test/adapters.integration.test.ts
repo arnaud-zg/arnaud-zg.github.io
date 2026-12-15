@@ -133,6 +133,37 @@ test("github host: a profile page without its count fails the refresh, never sho
   );
 });
 
+// A year's page: the cells by weekday, as GitHub lays them out, not by date.
+const cell = (date: string, id: string) =>
+  `<td tabindex="0" data-date="${date}" id="day-${id}" data-level="1"></td>`;
+const tip = (id: string, text: string) =>
+  `<tool-tip id="t-${id}" for="day-${id}" popover="manual">${text}</tool-tip>`;
+const calendarOf = (total: string) => `<h2>
+      ${total}
+      contributions
+        in 2025
+    </h2>${cell("2025-01-02", "0-1")}${cell("2025-01-01", "1-0")}${cell("2025-01-03", "2-0")}
+    ${tip("0-1", "1,200 contributions on January 2nd.")}
+    ${tip("1-0", "No contributions on January 1st.")}${tip("2-0", "1 contribution on January 3rd.")}`;
+const yearsAsked = memoryWeb({
+  "https://api.github.com/graphql": {
+    data: { user: { contributionsCollection: { contributionYears: [2025] } } },
+  },
+});
+const yearHostOn = (page: string) =>
+  githubHost(yearsAsked, memoryWeb({ "https://github.com/users/me/contributions": page }));
+
+test("github host: a year is read day by day, in order, from the profile's calendar", async () => {
+  assert.deepEqual(await yearHostOn(calendarOf("1,201")).contributionYears("me"), [
+    { year: 2025, counts: [0, 1200, 1] },
+  ]);
+});
+
+test("github host: a calendar that does not add up to its total fails the refresh", async () => {
+  for (const page of [calendarOf("1,202"), "<h2>Sign in</h2>"])
+    await assert.rejects(yearHostOn(page).contributionYears("me"), /2025 could not be read/);
+});
+
 const url = "https://me.dev/feed";
 const xml = `<item><title><![CDATA[Q &amp; A]]></title>
   <description>Why ?</description><link>https://me.dev/1</link>

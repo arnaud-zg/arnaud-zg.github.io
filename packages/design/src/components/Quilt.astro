@@ -1,0 +1,54 @@
+---
+// Years of daily work, one patch per year. The latest is on the page; all of them, the oldest
+// first, are side by side in a dialog, small enough to be one picture on a wide screen.
+import type { QuiltYear } from "../quilt";
+import Dialog from "./Dialog.astro";
+import Pill from "./Pill.astro";
+import QuiltPatch from "./QuiltPatch.astro";
+interface Props { id: string; years: QuiltYear[]; labels: { all: (n: number) => string; title: string; lede: string } }
+const { id, years, labels } = Astro.props;
+const latest = years.at(-1);
+---
+{latest && (
+  <div class="quilt">
+    <QuiltPatch item={latest} />
+    {years.length > 1 && <div><Pill opens={`${id}-all`}>{labels.all(years.length)}</Pill></div>}
+  </div>
+)}
+{years.length > 1 && (
+  <Dialog id={`${id}-all`} title={labels.title} lede={labels.lede}>
+    <ol class="quilt-all">{years.map((item) => <li><QuiltPatch item={item} /></li>)}</ol>
+  </Dialog>
+)}
+
+<style is:global>
+.quilt {
+  display: grid;
+  gap: 26px;
+  view-timeline: --quilt;
+}
+.quilt-all {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 16px 32px;
+  padding: 20px 0 8px;
+}
+/* The year sews itself in, January first, as it scrolls into view. */
+@media (prefers-reduced-motion: no-preference) {
+@supports (animation-timeline: view()) {
+.quilt g {
+      animation: quilt-sew linear both;
+      animation-timeline: --quilt;
+      animation-range: entry 40% cover 45%;
+    }
+@keyframes quilt-sew {
+      from {
+        clip-path: inset(0 100% 0 0);
+      }
+      to {
+        clip-path: inset(0);
+      }
+    }
+}
+}
+</style>

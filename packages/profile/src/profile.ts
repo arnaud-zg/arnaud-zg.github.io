@@ -12,6 +12,7 @@ import type { Skill } from "./skills/domain/Skill.ts";
 import type { SkillList } from "./skills/ports/SkillList.ts";
 import { Career } from "./career/domain/Career.ts";
 import { ContributionLog } from "./contributions/application/ContributionLog.ts";
+import { CareerQuilt } from "./contributions/domain/CareerQuilt.ts";
 import { ContributionPolicy } from "./contributions/domain/ContributionPolicy.ts";
 import { OpenSource } from "./contributions/domain/OpenSource.ts";
 import { QuestCatalog } from "./quests/application/QuestCatalog.ts";
@@ -100,6 +101,12 @@ export const profileOf = ({ settings, ports, run }: Profile) => {
         // saved total is not one.
         calendar: saved.github.contributions.asOf ? saved.github.contributions : undefined,
       };
+    },
+    // Every year of contributions, oldest first; none until a refresh has read them.
+    quilt() {
+      if (!saved.github.years?.length) return undefined;
+      const quilt = new CareerQuilt(saved.github.years);
+      return { total: quilt.total(), patches: quilt.patches() };
     },
     articles: () =>
       saved.substack.map((article) => ({ ...article, image: feed.coverOf(article.image) })),
