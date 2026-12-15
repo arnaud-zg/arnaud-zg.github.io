@@ -15,6 +15,7 @@ import { ContributionLog } from "./contributions/application/ContributionLog.ts"
 import { careerQuiltOf } from "./contributions/domain/CareerQuilt.ts";
 import { ContributionPolicy } from "./contributions/domain/ContributionPolicy.ts";
 import { OpenSource } from "./contributions/domain/OpenSource.ts";
+import { shownPullRequests } from "./contributions/domain/ShownChanges.ts";
 import { QuestCatalog } from "./quests/application/QuestCatalog.ts";
 import { QuestMap } from "./quests/domain/QuestMap.ts";
 import { Quests } from "./quests/domain/Quests.ts";
@@ -103,7 +104,13 @@ export const profileOf = ({ settings, ports, run }: Profile) => {
       };
     },
     // Every year of contributions, oldest first; none until a refresh has read them.
-    quilt: () => saved.github.years && careerQuiltOf(saved.github.years),
+    quilt: () =>
+      saved.github.years &&
+      careerQuiltOf({
+        saved: saved.github.years,
+        merged: shownPullRequests({ prs: saved.github.prs, policy }),
+        jobs: settings.career.stations,
+      }),
     articles: () =>
       saved.substack.map((article) => ({ ...article, image: feed.coverOf(article.image) })),
     skills: () => saved.skills,

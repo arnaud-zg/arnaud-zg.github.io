@@ -1,28 +1,92 @@
 ---
-// One year of a Quilt: its name, what it adds up to, and its days. The drawing is only a picture,
-// hidden from screen readers: the summary says what it shows.
-import { patchOf, type QuiltYear } from "../quilt";
-type Props = QuiltYear;
-const { year, levels, summary } = Astro.props;
-const { width, height, drawn, ahead } = patchOf({ year, levels });
+// One year of a Quilt: its name, what it adds up to, what came of it, and its days. The drawing is
+// only a picture, hidden from screen readers: the words above say what it shows. Point at a day, or
+// tap it, and its figure shows above it, with the work merged that day.
+import { monthsOf, patchOf, WEEKDAYS, type QuiltDay, type QuiltYear } from "../quilt";
+import "./parts/stitch.css";
+type Props = QuiltYear & { day: QuiltDay };
+const { year, levels, counts, summary, impact, merged = [], day } = Astro.props;
+const { width, height, drawn, ahead, cellOf } = patchOf({ year, levels });
 const [none, ...active] = drawn;
 ---
 <div class="patch">
   <h3>{year}</h3>
-  <p>{summary}</p>
-  <svg viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
-    <path d={none} />
-    {ahead && <path d={ahead} />}
-    <g>{active.map((d, i) => d && <path data-level={i + 1} d={d} />)}</g>
-  </svg>
+  <p class="patch-sum">{summary}</p>
+  {impact && <p class="patch-impact">{impact}</p>}
+  <div class="patch-grid" aria-hidden="true">
+    <div class="patch-months">{monthsOf(year).map(({ name, left }) => <span style={`left:${(left / width) * 100}%`}>{name}</span>)}</div>
+    <div class="patch-weekdays">{WEEKDAYS.map((name) => <span>{name}</span>)}</div>
+    <div class="patch-days" data-year={year} data-counts={counts.join(" ")} data-none={day.none} data-one={day.one} data-many={day.many}>
+      <svg viewBox={`0 0 ${width} ${height}`}>
+        <path class="stitch" d={none} />
+        {ahead && <path class="stitch" d={ahead} />}
+        <g>
+          {active.map((d, i) => d && <path class="stitch" data-level={i + 1} d={d} />)}
+          {merged.map((one) => <rect class="stitch-merged" {...cellOf(one.day)} width="9" height="9" rx="2" />)}
+        </g>
+        <rect class="patch-mark" width="9" height="9" rx="2" />
+      </svg>
+      {merged.map((one) => <span hidden data-merged={one.day}>{one.text}</span>)}
+      <div class="patch-tip"></div>
+    </div>
+  </div>
 </div>
+<script>
+  import { dayAt, sayDay } from "../quilt";
+
+  let shown: HTMLElement | undefined;
+  let counts: string[] = [];
+  const hide = () => {
+    shown?.removeAttribute("data-on");
+    shown = undefined;
+  };
+  const line = (tag: "b" | "span", text: string | null) => {
+    const one = document.createElement(tag);
+    one.textContent = text;
+    return one;
+  };
+  // One listener for every patch. A tap counts as pointing, and stays until the next one.
+  const point = ({ target, clientX, clientY }: PointerEvent) => {
+    const patch = target instanceof Element ? target.closest<HTMLElement>(".patch-days") : null;
+    const svg = patch?.querySelector("svg");
+    const tip = patch?.querySelector<HTMLElement>(".patch-tip");
+    const mark = patch?.querySelector<SVGElement>(".patch-mark");
+    if (!patch || !svg || !tip || !mark) return hide();
+
+    const { width, height } = svg.viewBox.baseVal;
+    const box = svg.getBoundingClientRect();
+    const { none = "", one = "", many = "" } = patch.dataset;
+    const year = Number(patch.dataset.year);
+    const { day, left, top } = dayAt({ year, x: ((clientX - box.left) / box.width) * width, y: ((clientY - box.top) / box.height) * height });
+    const key = String(day);
+    if (patch === shown && patch.dataset.on === key) return;
+    if (patch !== shown) {
+      hide();
+      shown = patch;
+      counts = patch.dataset.counts?.split(" ") ?? [];
+    }
+    if (!(day in counts)) return hide();
+
+    patch.dataset.on = key;
+    const merged = [...patch.querySelectorAll(`[data-merged="${day}"]`)];
+    tip.replaceChildren(line("b", sayDay({ none, one, many }, { year, day, count: Number(counts[day]) })), ...merged.map((work) => line("span", work.textContent)));
+    // Moved back by its own share of the width: it never leaves the patch, at either end.
+    const along = `${((left + 4.5) / width) * 100}%`;
+    tip.style.left = along;
+    tip.style.top = `${(top / height) * 100}%`;
+    tip.style.translate = `-${along} calc(-100% - 6px)`;
+    mark.style.translate = `${left}px ${top}px`;
+  };
+  document.addEventListener("pointermove", point, { passive: true });
+  document.addEventListener("pointerdown", point, { passive: true });
+</script>
 
 <style is:global>
 .patch {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: baseline;
-  gap: 8px 14px;
+  gap: 4px 14px;
   container-type: inline-size;
 }
 .patch h3 {
@@ -30,44 +94,110 @@ const [none, ...active] = drawn;
   line-height: 1.3;
   font-variant-numeric: tabular-nums;
 }
-.patch p {
+.patch-sum {
   font-size: var(--fs-small);
   line-height: 1.4;
   color: var(--ink-lo);
   text-align: right;
 }
-.patch svg {
+.patch-impact {
   grid-column: 1 / -1;
+  font-size: var(--fs-small);
+  line-height: 1.4;
+}
+.patch-grid {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 10px;
+  margin-top: 10px;
+  font-size: var(--fs-label);
+  line-height: 1;
+  color: var(--ink-lo);
+}
+.patch-months {
+  grid-column: 2;
+  position: relative;
+  height: 1em;
+}
+.patch-months span {
+  position: absolute;
+}
+/* As tall as the drawing beside it, whatever its text asks for. */
+.patch-weekdays {
+  display: grid;
+  grid-template-rows: repeat(7, minmax(0, 1fr));
+  align-items: center;
+  height: 0;
+  min-height: 100%;
+}
+.patch-days {
+  grid-column: 2;
+  position: relative;
+}
+.patch-days svg {
   display: block;
+  overflow: visible;
   width: 100%;
   height: auto;
 }
-.patch path {
-  --stitch: color-mix(in oklab, var(--ink) 10%, var(--bg));
-  fill: var(--stitch);
-  stroke: var(--stitch);
-  stroke-width: 3;
-  stroke-linejoin: round;
-  stroke-linecap: round;
+.patch-mark {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
 }
-.patch [data-level="1"] {
-  --stitch: color-mix(in oklab, var(--accent) 30%, var(--bg));
+.patch-tip {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  gap: 4px;
+  width: max-content;
+  max-width: min(100%, 340px);
+  padding: 7px 11px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--bg);
+  line-height: 1.4;
+  pointer-events: none;
 }
-.patch [data-level="2"] {
-  --stitch: color-mix(in oklab, var(--accent) 52%, var(--bg));
+.patch-tip b {
+  font-weight: 600;
 }
-.patch [data-level="3"] {
-  --stitch: color-mix(in oklab, var(--accent) 76%, var(--bg));
+.patch-days:not([data-on]) :is(.patch-mark, .patch-tip) {
+  display: none;
 }
-.patch [data-level="4"] {
-  --stitch: var(--accent);
-}
-/* Too narrow for both on one line: the summary goes under the year. */
+/* Too narrow for both on one line: the summary goes under the year, the weekdays go, and every
+   other month stays. */
 @container (max-width: 480px) {
-.patch p {
+.patch-sum {
     grid-column: 1 / -1;
-    margin-top: -8px;
     text-align: left;
   }
+.patch-weekdays,
+.patch-months span:nth-child(even) {
+    display: none;
+  }
+.patch-months,
+.patch-days {
+    grid-column: 1 / -1;
+  }
+}
+/* It appears in place, then glides from day to day. */
+@media (prefers-reduced-motion: no-preference) {
+.patch-tip {
+    transition:
+      opacity 160ms var(--ease-out),
+      left 160ms var(--ease-out),
+      top 160ms var(--ease-out),
+      translate 160ms var(--ease-out);
+  }
+.patch-mark {
+    transition: translate 160ms var(--ease-out);
+  }
+@starting-style {
+.patch-tip {
+      opacity: 0;
+    }
+}
 }
 </style>
