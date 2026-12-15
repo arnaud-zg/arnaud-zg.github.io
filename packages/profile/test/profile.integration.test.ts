@@ -6,6 +6,7 @@ import type { Ports, Saved } from "../src/profile.ts";
 import { memoryFeed } from "../src/articles/adapters/memory.feed.ts";
 import { createProfile } from "../src/composition.ts";
 import { memoryHost } from "../src/contributions/adapters/memory.host.ts";
+import { careerQuiltOf } from "../src/contributions/domain/CareerQuilt.ts";
 import { profileOf } from "../src/profile.ts";
 import { memoryRegistry } from "../src/quests/adapters/memory.registry.ts";
 import { memoryWeb } from "../src/shared/adapters/memory.web.ts";
@@ -473,9 +474,35 @@ test("quilt: a count has the same level in every year, and the year under way st
     ],
   );
   const [before, now] = quilt.patches;
+  assert.deepEqual(before.counts, [0, 1, 2, 4, 8, 4, 2]);
   assert.deepEqual(before.levels, [0, 1, 2, 3, 4, 3, 2]);
   assert.deepEqual(now.levels.slice(0, 3), [4, 1, 0]);
   assert.equal(now.levels.length, 15);
+});
+
+test("quilt: one very busy day leaves the other days their shades", async () => {
+  const years = [{ year: 2025, counts: [1, 5, 40, 200, 2, 30] }];
+  const host = memoryHost({ pullRequests, repositories, lastYear, years });
+  const quilt = (await profileWith({ host })).quilt();
+  assert.deepEqual(quilt?.patches[0].levels, [1, 2, 3, 4, 1, 3]);
+});
+
+test("quilt: a year says where one worked and what was merged, on its day", () => {
+  const quilt = careerQuiltOf({
+    saved: [
+      { year: 2024, days: "1" },
+      { year: 2025, days: "0 2" },
+    ],
+    merged: [{ repo: "a/b", title: "fix", url: "u", date: "2025-02-01T23:30:00Z" }],
+    jobs: [
+      { name: "First", start: "2023-04", end: "2025-01" },
+      { name: "Second", start: "2025-02" },
+    ],
+  });
+  const [before, after] = quilt.patches;
+  assert.deepEqual([before.companies, before.merged], [["First"], []]);
+  assert.deepEqual(after.companies, ["First", "Second"]);
+  assert.deepEqual(after.merged, [{ repo: "a/b", title: "fix", day: 31 }]);
 });
 
 test("quilt: saved data from before the years were read shows none", () => {

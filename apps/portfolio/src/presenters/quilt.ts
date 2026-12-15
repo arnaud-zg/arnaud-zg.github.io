@@ -12,9 +12,18 @@ const said = (count: number) => count.toLocaleString("en-GB");
 
 export const quiltOf = ({ total, patches }: CareerQuilt) => ({
   lede: words.lede(said(total), patches[0].year),
-  years: patches.map(({ year, levels, total, peak, peakDate }): QuiltYear => ({
-    year,
-    levels,
-    summary: words.year(said(total), said(peak), formatDay(peakDate)),
-  })),
+  years: patches.map(
+    ({ year, levels, counts, total, peak, peakDate, companies, merged }): QuiltYear => ({
+      year,
+      levels,
+      counts,
+      impact: words.impact({
+        companies: companies.join(", "),
+        merged: merged.length,
+        projects: new Set(merged.map(({ repo }) => repo)).size,
+      }),
+      merged: merged.map(({ day, repo, title }) => ({ day, text: words.mergedInto(repo, title) })),
+      summary: words.year(said(total), said(peak), formatDay(peakDate)),
+    }),
+  ),
 });

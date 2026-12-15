@@ -175,6 +175,31 @@ export default {
       year: (total: string, peak: string, date: string) =>
         `${total} ${total === "1" ? "contribution" : "contributions"}, peak ${peak} on ${date}`,
       all: (n: number) => `See all ${n} years`,
+      // What came of a year: where I worked, and what other projects merged.
+      impact: ({
+        companies,
+        merged,
+        projects,
+      }: {
+        companies: string;
+        merged: number;
+        projects: number;
+      }) =>
+        [
+          companies,
+          merged > 0 &&
+            `${merged} ${merged === 1 ? "pull request" : "pull requests"} merged into ${projects} open-source ${projects === 1 ? "project" : "projects"}`,
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      mergedInto: (repo: string, title: string) => `Merged into ${repo}: ${title}`,
+      legend: { less: "Less", more: "More", merged: "Merged into open source" },
+      // One day, under the pointer.
+      day: {
+        none: "No contributions on {date}",
+        one: "1 contribution on {date}",
+        many: "{n} contributions on {date}",
+      },
       allTitle: "The whole quilt",
       allLede: "A colour stands for the same count in every year.",
     },

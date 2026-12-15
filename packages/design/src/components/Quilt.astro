@@ -1,49 +1,78 @@
 ---
-// Years of daily work, one patch per year, oldest first. The latest is on the page; all of them are
-// side by side in a dialog, small enough to be one picture on a wide screen.
-import type { QuiltYear } from "../quilt";
+// Years of daily work, one patch per year, given oldest first. The latest is on the page; all of them
+// are two by two in a dialog, newest first. A single year is already whole: no dialog.
+import type { QuiltDay, QuiltYear } from "../quilt";
 import Dialog from "./Dialog.astro";
 import Pill from "./Pill.astro";
+import QuiltLegend from "./QuiltLegend.astro";
 import QuiltPatch from "./QuiltPatch.astro";
-interface Props { id: string; years: QuiltYear[]; labels: { all: (n: number) => string; allTitle: string; allLede: string } }
+interface Props { id: string; years: QuiltYear[]; labels: { all: (n: number) => string; allTitle: string; allLede: string; day: QuiltDay; legend: { less: string; more: string; merged: string } } }
 const { id, years, labels } = Astro.props;
+const several = years.length > 1;
+const hasMerged = (some: QuiltYear[]) => some.some(({ merged }) => merged?.length);
 ---
 <div class="quilt">
-  {years.slice(-1).map((latest) => <QuiltPatch {...latest} />)}
-  <div><Pill opens={`${id}-all`}>{labels.all(years.length)}</Pill></div>
+  {years.slice(-1).map((latest) => <QuiltPatch {...latest} day={labels.day} />)}
+  <div class="quilt-foot">
+    {several && <Pill opens={`${id}-all`}>{labels.all(years.length)}</Pill>}
+    <QuiltLegend labels={labels.legend} merged={hasMerged(years.slice(-1))} />
+  </div>
 </div>
+{several && (
 <Dialog id={`${id}-all`} title={labels.allTitle} lede={labels.allLede}>
-  <ol class="quilt-all">{years.map((year) => <li><QuiltPatch {...year} /></li>)}</ol>
+  <div class="quilt-all">
+    <QuiltLegend labels={labels.legend} merged={hasMerged(years)} />
+    <ol>{years.toReversed().map((year, i) => <li style={`--i:${Math.min(i, 7)}`}><QuiltPatch {...year} day={labels.day} /></li>)}</ol>
+  </div>
 </Dialog>
+)}
 
 <style is:global>
 .quilt {
   display: grid;
-  gap: 26px;
+  gap: 22px;
   view-timeline: --quilt;
+}
+.quilt-foot {
+  display: flex;
+  /* On a small screen the legend goes above the button, under the drawing it explains. */
+  flex-wrap: wrap-reverse;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px 24px;
 }
 .quilt-all {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
-  gap: 16px 32px;
-  padding: 20px 0 8px;
+  gap: 24px;
+  padding: 20px 0 16px;
 }
-/* The year sews itself in, January first, as it scrolls into view. */
+.quilt-all ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  align-items: end;
+  gap: 36px 32px;
+}
+/* A year sews itself in, January first: on the page as it scrolls into view, in the dialog as it
+   opens, one year after the other. */
 @media (prefers-reduced-motion: no-preference) {
+.quilt-all g {
+    animation: quilt-sew 900ms var(--ease-out) both;
+    animation-delay: calc(var(--i) * 70ms);
+  }
 @supports (animation-timeline: view()) {
 .quilt g {
       animation: quilt-sew linear both;
       animation-timeline: --quilt;
       animation-range: entry 40% cover 45%;
     }
-@keyframes quilt-sew {
-      from {
-        clip-path: inset(0 100% 0 0);
-      }
-      to {
-        clip-path: inset(0);
-      }
-    }
 }
+@keyframes quilt-sew {
+    from {
+      clip-path: inset(-2px 100% -2px -2px);
+    }
+    to {
+      clip-path: inset(-2px);
+    }
+  }
 }
 </style>
