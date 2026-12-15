@@ -2,7 +2,7 @@ import type { ContributionPolicy } from "../domain/ContributionPolicy.ts";
 import type { ClosedIssues, PullRequest, Records, Repository } from "../domain/PullRequest.ts";
 import type { CodeHost } from "../ports/CodeHost.ts";
 import { aboutFrom } from "../domain/about.ts";
-import { savedYearOf, upTo } from "../domain/CareerQuilt.ts";
+import { savedYearOf } from "../domain/CareerQuilt.ts";
 import { shownChanges, shownPullRequests } from "../domain/ShownChanges.ts";
 
 export type ContributionLogNeeds = {
@@ -54,10 +54,7 @@ export class ContributionLog {
       repos,
       lines,
       contributions: { total, asOf },
-      years: years
-        .map((year) => upTo(now, year))
-        .filter(({ counts }) => counts.length > 0)
-        .map(savedYearOf),
+      years: years.map((year) => savedYearOf(year, now)),
     };
   }
 

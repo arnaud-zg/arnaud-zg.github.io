@@ -2,17 +2,17 @@
 // One year of a Quilt: its name, what it adds up to, and its days. The drawing is only a picture,
 // hidden from screen readers: the summary says what it shows.
 import { patchOf, type QuiltYear } from "../quilt";
-interface Props { item: QuiltYear }
-const { item } = Astro.props;
-const { width, height, drawn, ahead } = patchOf(item);
+type Props = QuiltYear;
+const { year, levels, summary } = Astro.props;
+const { width, height, drawn, ahead } = patchOf({ year, levels });
 const [none, ...active] = drawn;
 ---
 <div class="patch">
-  <h3>{item.year}</h3>
-  <p>{item.summary}</p>
+  <h3>{year}</h3>
+  <p>{summary}</p>
   <svg viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
     <path d={none} />
-    {ahead && <path class="patch-ahead" d={ahead} />}
+    {ahead && <path d={ahead} />}
     <g>{active.map((d, i) => d && <path data-level={i + 1} d={d} />)}</g>
   </svg>
 </div>

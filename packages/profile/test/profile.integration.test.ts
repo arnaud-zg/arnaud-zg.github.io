@@ -461,7 +461,12 @@ test("quilt: a count has the same level in every year, and the year under way st
   const quilt = (await profileWith({ host })).quilt();
   assert.equal(quilt?.total, 30);
   assert.deepEqual(
-    quilt.patches.map(({ year, total, busiest }) => [year, total, busiest.count, busiest.date]),
+    quilt.patches.map(({ year, total, peak, peakDate }) => [
+      year,
+      total,
+      peak,
+      peakDate.toISOString().slice(0, 10),
+    ]),
     [
       [2025, 21, 8, "2025-01-05"],
       [2026, 9, 8, "2026-01-01"],

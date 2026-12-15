@@ -133,9 +133,8 @@ export const githubHost = (web: Web, site: Web = web): CodeHost => {
       const query = `query { user(login: ${login}) { contributionsCollection { contributionYears } } }`;
       const { data } = Years.parse(await web.json(`${API}/graphql`, { query }));
       const profile = `https://github.com/users/${encodeURIComponent(user)}/contributions`;
-      const years = data.user.contributionsCollection.contributionYears.toSorted((a, b) => a - b);
       return Promise.all(
-        years.map(async (year) => {
+        data.user.contributionsCollection.contributionYears.map(async (year) => {
           const page = await site.text(`${profile}?from=${year}-01-01&to=${year}-12-31`);
           return { year, counts: countsIn(page, year) };
         }),

@@ -166,12 +166,17 @@ export default {
       title: "Open source",
       lede: "Fixes and features I send upstream, to tools other teams rely on. Largest first.",
     },
-    // Every year of GitHub contributions. The lede names the total and the first year.
+    // Every year of GitHub contributions: this year on the page, all of them behind the button.
     quilt: {
       show: true,
       title: "Career quilt",
       lede: (total: string, since: number) =>
         `${total} contributions on GitHub since ${since}. One patch per year, one stitch per day: the stronger the colour, the busier the day.`,
+      year: (total: string, peak: string, date: string) =>
+        `${total} ${total === "1" ? "contribution" : "contributions"}, peak ${peak} on ${date}`,
+      all: (n: number) => `See all ${n} years`,
+      allTitle: "The whole quilt",
+      allLede: "A colour stands for the same count in every year.",
     },
     // The last words on the page, above the profile links.
     ending: {
@@ -228,11 +233,6 @@ export default {
     smallerTitle: "Smaller contributions",
     prsOnGitHub: "Pull requests on GitHub",
     projects: (n: number) => (n === 1 ? "project" : "projects"),
-    quiltYear: (total: string, n: number, most: string, date: string) =>
-      `${total} ${n === 1 ? "contribution" : "contributions"}, peak ${most} on ${date}`,
-    allYears: (n: number) => `See all ${n} years`,
-    allYearsTitle: "The whole quilt",
-    allYearsLede: "A colour stands for the same count in every year.",
     openSourceFigures: "Open source, merged code",
   },
 

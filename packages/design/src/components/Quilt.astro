@@ -1,25 +1,20 @@
 ---
-// Years of daily work, one patch per year. The latest is on the page; all of them, the oldest
-// first, are side by side in a dialog, small enough to be one picture on a wide screen.
+// Years of daily work, one patch per year, oldest first. The latest is on the page; all of them are
+// side by side in a dialog, small enough to be one picture on a wide screen.
 import type { QuiltYear } from "../quilt";
 import Dialog from "./Dialog.astro";
 import Pill from "./Pill.astro";
 import QuiltPatch from "./QuiltPatch.astro";
-interface Props { id: string; years: QuiltYear[]; labels: { all: (n: number) => string; title: string; lede: string } }
+interface Props { id: string; years: QuiltYear[]; labels: { all: (n: number) => string; allTitle: string; allLede: string } }
 const { id, years, labels } = Astro.props;
-const latest = years.at(-1);
 ---
-{latest && (
-  <div class="quilt">
-    <QuiltPatch item={latest} />
-    {years.length > 1 && <div><Pill opens={`${id}-all`}>{labels.all(years.length)}</Pill></div>}
-  </div>
-)}
-{years.length > 1 && (
-  <Dialog id={`${id}-all`} title={labels.title} lede={labels.lede}>
-    <ol class="quilt-all">{years.map((item) => <li><QuiltPatch item={item} /></li>)}</ol>
-  </Dialog>
-)}
+<div class="quilt">
+  {years.slice(-1).map((latest) => <QuiltPatch {...latest} />)}
+  <div><Pill opens={`${id}-all`}>{labels.all(years.length)}</Pill></div>
+</div>
+<Dialog id={`${id}-all`} title={labels.allTitle} lede={labels.allLede}>
+  <ol class="quilt-all">{years.map((year) => <li><QuiltPatch {...year} /></li>)}</ol>
+</Dialog>
 
 <style is:global>
 .quilt {
