@@ -8,6 +8,7 @@ import type { CodeHost } from "./contributions/ports/CodeHost.ts";
 import type { QuestFacts } from "./quests/domain/Quest.ts";
 import type { QuestMapRules } from "./quests/domain/QuestMap.ts";
 import type { PackageRegistry } from "./quests/ports/PackageRegistry.ts";
+import type { Scorecards } from "./quests/ports/Scorecards.ts";
 import type { Skill } from "./skills/domain/Skill.ts";
 import type { SkillList } from "./skills/ports/SkillList.ts";
 import { Career } from "./career/domain/Career.ts";
@@ -29,12 +30,18 @@ export type ProfileSettings = {
     readonly parkedVersion: RegExp;
     readonly activeMonths: number;
     readonly lines: Readonly<Record<string, string | undefined>>;
+    // The save file of the tools' maturity game, and the quests that make a launch count.
+    readonly maturity: {
+      readonly save: string;
+      readonly quests: readonly string[];
+    };
   };
   readonly skills: { readonly repo: string };
   readonly substack: { readonly feed: string };
 };
 export type Ports = {
   readonly registry: PackageRegistry;
+  readonly scores: Scorecards;
   readonly host: CodeHost;
   readonly feed: Feed;
   readonly list: SkillList;
@@ -51,7 +58,7 @@ export type Profile = { settings: ProfileSettings; ports: Ports; run: Run };
 
 export const profileOf = ({ settings, ports, run }: Profile) => {
   const { github, npm } = settings;
-  const { registry, host, feed, list } = ports;
+  const { registry, scores, host, feed, list } = ports;
   const { saved } = run;
   const today = Month.at(run.now);
   const policy = new ContributionPolicy(github);
@@ -59,6 +66,7 @@ export const profileOf = ({ settings, ports, run }: Profile) => {
   const since = policy.since(run.now);
   const catalog = new QuestCatalog({
     registry,
+    scores,
     today,
     maintainer: npm.maintainer,
     parked: npm.parkedVersion,
@@ -109,7 +117,7 @@ export const profileOf = ({ settings, ports, run }: Profile) => {
       careerQuiltOf({
         saved: saved.github.years,
         merged: shownPullRequests({ prs: saved.github.prs, policy }),
-        jobs: settings.career.stations,
+        tools: saved.npm,
       }),
     articles: () =>
       saved.substack.map((article) => ({ ...article, image: feed.coverOf(article.image) })),

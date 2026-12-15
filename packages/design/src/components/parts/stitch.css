@@ -19,9 +19,7 @@
 .stitch[data-level="4"] {
   --stitch: var(--accent);
 }
-/* A day whose work was merged: the colour of merged lines, around the day's own. */
-.stitch-merged {
-  fill: none;
-  stroke: var(--added);
-  stroke-width: 2.5;
+/* A day with a key event: gold thread, the accent's opposite, so it shows from afar. */
+.stitch[data-level="key"] {
+  --stitch: var(--key);
 }

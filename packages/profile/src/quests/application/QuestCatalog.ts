@@ -2,11 +2,13 @@ import type { Month } from "../../shared/domain/Month.ts";
 import type { Lead } from "../domain/PackageFamilies.ts";
 import type { QuestFacts } from "../domain/Quest.ts";
 import type { PackageRegistry } from "../ports/PackageRegistry.ts";
+import type { Scorecards } from "../ports/Scorecards.ts";
 import { PackageFamilies } from "../domain/PackageFamilies.ts";
 import { Quest } from "../domain/Quest.ts";
 
 export type QuestCatalogNeeds = {
   registry: PackageRegistry;
+  scores: Scorecards;
   today: Month;
   maintainer: string;
   parked: RegExp;
@@ -21,13 +23,29 @@ export class QuestCatalog {
   }
 
   async read(): Promise<QuestFacts[]> {
-    const { registry, maintainer, parked } = this.#needs;
+    const { registry, scores, maintainer, parked } = this.#needs;
     const packages = await registry.publishedBy(maintainer);
     const leads = new PackageFamilies({ packages, parked }).leads();
-    const downloads = await this.#downloadsOf(leads.map(({ lead }) => lead.name));
-    const quests = await Promise.all(leads.map((lead) => this.#questOf({ ...lead, downloads })));
+    const [downloads, proven] = await Promise.all([
+      this.#downloadsOf(leads.map(({ lead }) => lead.name)),
+      scores.proven(),
+    ]);
+    const quests = await Promise.all(
+      leads.map((lead) =>
+        this.#questOf({ ...lead, downloads, counts: proven.has(lead.lead.name) }),
+      ),
+    );
     // By name, a key no refresh changes: the saved file keeps its order. Pages sort their own.
     return quests.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  }
+
+  // The days of every release, its plugins' too: a tool releases through them.
+  async #releasesOf(names: readonly string[]): Promise<string[]> {
+    const { registry, parked } = this.#needs;
+    const versions = await Promise.all(names.map((one) => registry.versionsOf(one)));
+    return versions.flatMap((some) =>
+      Object.entries(some).flatMap(([one, date]) => (Quest.isRelease(one, parked) ? [date] : [])),
+    );
   }
 
   async #questOf({
@@ -36,16 +54,12 @@ export class QuestCatalog {
     members,
     names,
     downloads,
-  }: Lead & { downloads: Map<string, number> }) {
-    const { registry, parked, lines, today } = this.#needs;
+    counts,
+  }: Lead & { downloads: Map<string, number>; counts: boolean }) {
+    const { lines, today } = this.#needs;
     const { name, href, keywords, description } = lead;
-    // A tool releases through its plugins too: every package of the family counts.
-    const dates = (await Promise.all(names.map((one) => registry.versionsOf(one)))).flatMap(
-      (versions) =>
-        Object.entries(versions).flatMap(([one, date]) =>
-          Quest.isRelease(one, parked) ? [date] : [],
-        ),
-    );
+    const dates = await this.#releasesOf(names);
+    const [launched] = dates.filter(Boolean).sort();
     const month = today.previous();
     // This month so far and the eleven before it: the last year, up to the refresh.
     const isInYear = (date: string) => date !== "" && today.monthsSince(date) < 12;
@@ -61,6 +75,8 @@ export class QuestCatalog {
       releases: dates.length,
       monthlyReleases: dates.filter((date) => date && month.includes(date)).length,
       yearlyReleases: dates.filter(isInYear).length,
+      // The scorecard alone says whether a launch counts.
+      ...(counts && launched ? { launched } : {}),
     };
   }
 

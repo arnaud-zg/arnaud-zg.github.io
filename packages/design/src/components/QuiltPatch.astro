@@ -1,32 +1,35 @@
 ---
-// One year of a Quilt: its name, what it adds up to, what came of it, and its days. The drawing is
-// only a picture, hidden from screen readers: the words above say what it shows. Point at a day, or
-// tap it, and its figure shows above it, with the work merged that day.
+// One year of a Quilt: its name, what it adds up to, and its days. The drawing is
+// only a picture, hidden from screen readers: the words above say what it adds up to. Point at a day, or
+// tap it, and its figure shows beside it, after the key events of that day.
 import { monthsOf, patchOf, WEEKDAYS, type QuiltDay, type QuiltYear } from "../quilt";
 import "./parts/stitch.css";
 type Props = QuiltYear & { day: QuiltDay };
-const { year, levels, counts, summary, impact, merged = [], day } = Astro.props;
-const { width, height, drawn, ahead, cellOf } = patchOf({ year, levels });
+const { year, levels, counts, summary, events = [], day } = Astro.props;
+const { width, height, drawn, key } = patchOf({ year, levels, events });
 const [none, ...active] = drawn;
 ---
 <div class="patch">
   <h3>{year}</h3>
   <p class="patch-sum">{summary}</p>
-  {impact && <p class="patch-impact">{impact}</p>}
   <div class="patch-grid" aria-hidden="true">
     <div class="patch-months">{monthsOf(year).map(({ name, left }) => <span style={`left:${(left / width) * 100}%`}>{name}</span>)}</div>
     <div class="patch-weekdays">{WEEKDAYS.map((name) => <span>{name}</span>)}</div>
     <div class="patch-days" data-year={year} data-counts={counts.join(" ")} data-none={day.none} data-one={day.one} data-many={day.many}>
       <svg viewBox={`0 0 ${width} ${height}`}>
         <path class="stitch" d={none} />
-        {ahead && <path class="stitch" d={ahead} />}
         <g>
           {active.map((d, i) => d && <path class="stitch" data-level={i + 1} d={d} />)}
-          {merged.map((one) => <rect class="stitch-merged" {...cellOf(one.day)} width="9" height="9" rx="2" />)}
+          {key && <path class="stitch" data-level="key" d={key} />}
         </g>
         <rect class="patch-mark" width="9" height="9" rx="2" />
       </svg>
-      {merged.map((one) => <span hidden data-merged={one.day}>{one.text}</span>)}
+      {events.map((one) => (
+        <div class="patch-event" hidden data-event={one.day}>
+          <b>{one.title}</b>
+          <span>{one.text}</span>
+        </div>
+      ))}
       <div class="patch-tip"></div>
     </div>
   </div>
@@ -40,10 +43,10 @@ const [none, ...active] = drawn;
     shown?.removeAttribute("data-on");
     shown = undefined;
   };
-  const line = (tag: "b" | "span", text: string | null) => {
-    const one = document.createElement(tag);
-    one.textContent = text;
-    return one;
+  // What hides a tip shown above the day: the header of the dialog, or of the page.
+  const ceilingOf = (patch: HTMLElement) => {
+    const body = patch.closest("dialog")?.querySelector(".dialog-body");
+    return (body ? body.getBoundingClientRect().top : document.querySelector(".masthead")?.getBoundingClientRect().bottom) ?? 0;
   };
   // One listener for every patch. A tap counts as pointing, and stays until the next one.
   const point = ({ target, clientX, clientY }: PointerEvent) => {
@@ -68,13 +71,22 @@ const [none, ...active] = drawn;
     if (!(day in counts)) return hide();
 
     patch.dataset.on = key;
-    const merged = [...patch.querySelectorAll(`[data-merged="${day}"]`)];
-    tip.replaceChildren(line("b", sayDay({ none, one, many }, { year, day, count: Number(counts[day]) })), ...merged.map((work) => line("span", work.textContent)));
+    const events = [...patch.querySelectorAll<HTMLElement>(`:scope > [data-event="${day}"]`)].map((event) => {
+      const copy = document.createElement("div");
+      copy.className = "patch-event";
+      copy.append(...[...event.children].map((part) => part.cloneNode(true)));
+      return copy;
+    });
+    const figure = document.createElement("p");
+    figure.textContent = sayDay({ none, one, many }, { year, day, count: Number(counts[day]) });
+    tip.replaceChildren(...events, figure);
     // Moved back by its own share of the width: it never leaves the patch, at either end.
     const along = `${((left + 4.5) / width) * 100}%`;
     tip.style.left = along;
-    tip.style.top = `${(top / height) * 100}%`;
-    tip.style.translate = `-${along} calc(-100% - 6px)`;
+    // Above the day, or below it when the top of the window or of the dialog would cut it.
+    const isCut = box.top + (top / height) * box.height - tip.offsetHeight - 6 < ceilingOf(patch);
+    tip.style.top = `${((isCut ? top + 9 : top) / height) * 100}%`;
+    tip.style.translate = `-${along} ${isCut ? "6px" : "calc(-100% - 6px)"}`;
     mark.style.translate = `${left}px ${top}px`;
   };
   document.addEventListener("pointermove", point, { passive: true });
@@ -99,11 +111,6 @@ const [none, ...active] = drawn;
   line-height: 1.4;
   color: var(--ink-lo);
   text-align: right;
-}
-.patch-impact {
-  grid-column: 1 / -1;
-  font-size: var(--fs-small);
-  line-height: 1.4;
 }
 .patch-grid {
   grid-column: 1 / -1;
@@ -150,17 +157,22 @@ const [none, ...active] = drawn;
   position: absolute;
   z-index: 1;
   display: grid;
-  gap: 4px;
+  gap: 10px;
   width: max-content;
-  max-width: min(100%, 340px);
-  padding: 7px 11px;
+  max-width: min(100%, 360px);
+  padding: 8px 12px;
   border-radius: 6px;
   background: var(--ink);
   color: var(--bg);
   line-height: 1.4;
   pointer-events: none;
 }
-.patch-tip b {
+.patch-event:not([hidden]) {
+  display: grid;
+  gap: 2px;
+  font-size: var(--fs-small);
+}
+.patch-event b {
   font-weight: 600;
 }
 .patch-days:not([data-on]) :is(.patch-mark, .patch-tip) {

@@ -171,29 +171,22 @@ export default {
       show: true,
       title: "Career quilt",
       lede: (total: string, since: number) =>
-        `${total} contributions on GitHub since ${since}. One patch per year, one stitch per day: the stronger the colour, the busier the day.`,
-      year: (total: string, peak: string, date: string) =>
-        `${total} ${total === "1" ? "contribution" : "contributions"}, peak ${peak} on ${date}`,
-      all: (n: number) => `See all ${n} years`,
-      // What came of a year: where I worked, and what other projects merged.
-      impact: ({
-        companies,
-        merged,
-        projects,
-      }: {
-        companies: string;
-        merged: number;
-        projects: number;
-      }) =>
+        `${total} contributions on GitHub since ${since}, one stitch per day.`,
+      year: (total: string, events: number) =>
         [
-          companies,
-          merged > 0 &&
-            `${merged} ${merged === 1 ? "pull request" : "pull requests"} merged into ${projects} open-source ${projects === 1 ? "project" : "projects"}`,
+          `${total} ${total === "1" ? "contribution" : "contributions"}`,
+          events > 0 && `${events} key ${events === 1 ? "event" : "events"}`,
         ]
           .filter(Boolean)
           .join(" · "),
-      mergedInto: (repo: string, title: string) => `Merged into ${repo}: ${title}`,
-      legend: { less: "Less", more: "More", merged: "Merged into open source" },
+      all: (n: number) => `See all ${n} years`,
+      // A key event: a tool launched, when its maturity scorecard has a quest met, or a fix or a
+      // feature another project merged.
+      event: {
+        launch: (name: string) => `Launched ${name}`,
+        merge: (repo: string) => `Merged into ${repo}`,
+      },
+      legend: { less: "Less", more: "More", event: "Key event" },
       // One day, under the pointer.
       day: {
         none: "No contributions on {date}",
@@ -201,7 +194,7 @@ export default {
         many: "{n} contributions on {date}",
       },
       allTitle: "The whole quilt",
-      allLede: "A colour stands for the same count in every year.",
+      allLede: "One colour scale for every year.",
     },
     // The last words on the page, above the profile links.
     ending: {
@@ -537,10 +530,19 @@ export default {
     minTileShare: 0.075,
     // And at least this share of the largest tile in its group, so it never reads as a sliver.
     minTileBeside: 0.6,
-    // Optional shorter descriptions, by package name, when the npm one is too long for a tile.
+    // Optional descriptions, by package name, when the npm one is too long for a tile or does not say
+    // what the tool is for.
     lines: {
+      "maturity-score": "Scores how mature each package or service is, and shows its next step",
       "vite-workspace-resolver": "Resolves workspace package imports in Vite and Vitest",
     } as Record<string, string>,
+    // The maturity game of the tools (maturity-score, on npm), played at each of their releases.
+    // One of these quests met makes a tool's launch a key event of the quilt. "Popular" is left out:
+    // npm downloads are inflated.
+    maturity: {
+      save: "https://raw.githubusercontent.com/arnaud-zg/js-packages/main/.maturity-score/save.json",
+      quests: ["Calm API", "Bug free", "Has friends"],
+    },
   },
 
   // Agent skills, read from the "Available skills" table in this repo's README.
