@@ -74,18 +74,18 @@ set: see [`packages/analytics`](./packages/analytics).
 ## Release
 
 With [Shiplane](https://www.npmjs.com/package/shiplane), from this machine or from GitHub Actions
-(`pnpm shiplane ship --via ci`, or Run workflow on Ship). This machine needs `gh auth login`, and
+(`pnpm shiplane --via ci`, or Run workflow on Ship). This machine needs `gh auth login`, and
 `apps/portfolio/.env` for analytics. GitHub Actions reads `POSTHOG_KEY` and `POSTHOG_REGION` from
 the repository's variables.
 
 ```sh
 pnpm changeset   # in your pull request: what changed
-pnpm release     # on main: refreshes the data, opens the release PR; once merged, ships the preview
-pnpm release promote   # ships the preview to production
+pnpm release     # on main: ships a test version to the preview
+pnpm release promote   # refreshes the data, opens the release PR; once merged, ships to production
 ```
 
-The preview is at [/preview/](https://arnaud-zg.github.io/preview/), and production ships after it.
-See what would run with `pnpm shiplane ship --dry-run`.
+The preview is at [/__preview/](https://arnaud-zg.github.io/__preview/), and production ships after
+it. See what would run with `pnpm shiplane --dry-run`.
 
 ## Credits
 

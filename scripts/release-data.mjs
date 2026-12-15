@@ -1,5 +1,6 @@
 // pnpm release:data: ships a data refresh when nothing else waits to be released.
-// Run it on an up-to-date main. `pnpm release` refreshes the data itself (shiplane.yml).
+// Run it on an up-to-date main: it ships the preview. Then `pnpm release promote` refreshes the data
+// in the release PR (shiplane.yml) and ships production.
 
 import { execFileSync } from "node:child_process";
 import { readdirSync, writeFileSync } from "node:fs";
@@ -25,7 +26,9 @@ function stopIfOtherChangesetsWait() {
   if (waiting.length === 0) return;
 
   console.error(`✖ Changesets already wait to be released: ${waiting.join(", ")}`);
-  console.error("  Run `pnpm release` instead: it refreshes the data too.");
+  console.error(
+    "  Run `pnpm release`, then `pnpm release promote` instead: it refreshes the data too.",
+  );
   process.exit(1);
 }
 

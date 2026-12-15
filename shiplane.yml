@@ -4,10 +4,13 @@ flow:
   sourceControl: git
   codeHost: github
   ciPipeline: github-actions
-  # Release notes from @changesets/changelog-github: each line links its PR and thanks its author.
+  # Release notes: one line per change, with a link to its PR.
   versioning:
     use: changesets
     with:
+      line: compact
+      thanks: none
+      headings: impact
       # Run in order, each stopping the release if it fails. The release PR commits what they
       # write, and the tag holds it.
       version:
@@ -17,10 +20,7 @@ flow:
         - [pnpm, data:refresh]
         - [pnpm, exec, changeset, version]
 # Apps ship to preview first; promote sends what preview validated to production.
-deployApps:
-  promote:
-    - from: preview
-      to: production
+releasePath: [preview, production]
 # What gets released, in this order. The first app is the repository's Latest release.
 modules:
   - use: web-app
@@ -30,4 +30,9 @@ modules:
 watch: true
 # Each PR in a shipped version, and the issues it relates to, gets a comment saying it shipped.
 features:
-  - release-comments
+  # One comment per PR for the preview, edited at each test version, then a new one at production.
+  # Issues only hear at production.
+  - use: release-comments
+    with:
+      comment: standard
+      commentOnReleasesTo: [preview, production]

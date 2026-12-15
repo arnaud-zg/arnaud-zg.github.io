@@ -3,12 +3,12 @@ packages:
   - packages/*
   - templates/*
 minimumReleaseAgeExclude:
-  - "@shiplane/changesets@0.6.0-rc.11"
-  - "@shiplane/git@0.6.0-rc.11"
-  - "@shiplane/github-pages@0.6.0-rc.11"
-  - "@shiplane/github@0.6.0-rc.11"
+  - "@shiplane/changesets@0.6.0-rc.16"
+  - "@shiplane/git@0.6.0-rc.16"
+  - "@shiplane/github-pages@0.6.0-rc.16"
+  - "@shiplane/github@0.6.0-rc.16"
   - maturity-score@0.2.0-rc.0
-  - shiplane@0.6.0-rc.11
+  - shiplane@0.6.0-rc.16
   - "@starlight-importer/github@0.1.0-nightly.3"
   - starlight-importer@0.1.0-nightly.3
 
