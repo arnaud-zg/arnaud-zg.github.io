@@ -288,14 +288,15 @@ test("gh web: a missing gh says so", async () => {
 
 test("maturity scorecards: a tool counts with a quest asked for, met and checked at that play", async () => {
   const save = "https://example.com/save.json";
-  const met = { met: true, evidence: "5 releases" };
+  const playedAt = "2026-12-14T21:22:48.193Z";
+  const met = { met: true, evidence: "5 releases", checkedAt: playedAt };
   const subjects = {
     kit: { level: 0, results: { Calm: met } },
     "not-met": { level: 0, results: { Calm: { ...met, met: false } } },
     stale: { level: 0, results: { Calm: { ...met, stale: true } } },
     "not-asked": { level: 0, results: { Popular: met } },
   };
-  const web = memoryWeb({ [save]: { subjects } });
+  const web = memoryWeb({ [save]: { playedAt, subjects } });
   const scores = maturityScorecards({ web, save, quests: ["Safe", "Calm"] });
   assert.deepEqual([...(await scores.proven())], ["kit"]);
 });

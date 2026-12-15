@@ -378,6 +378,9 @@ importers:
 
   packages/profile:
     dependencies:
+      maturity-score:
+        specifier: 0.2.0-rc.0
+        version: 0.2.0-rc.0
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -3405,6 +3408,15 @@ packages:
     resolution: {integrity: sha512-ed8zmPXlBb3UfGXN5iHMQyMhFpdqLgoV5umUXx/Q1R+FW3q8VpqpyoKUwlENL9appo2UMvNLURDVaT3AMOryGA==}
     engines: {node: '>= 20'}
     hasBin: true
+
+  maturity-score@0.2.0-rc.0:
+    resolution: {integrity: sha512-CSi+1U7CHHRuj/lVTSfiP/EUaiBE9Gwv6cEdLarj+wY2B4SffgQf9RCaOmYMH9AM6k1PJsnLV0ljLs1fvHgJZQ==}
+    hasBin: true
+    peerDependencies:
+      vitest: '*'
+    peerDependenciesMeta:
+      vitest:
+        optional: true
 
   mdast-comment-marker@3.0.0:
     resolution: {integrity: sha512-bt08sLmTNg00/UtVDiqZKocxqvQqqyQZAg1uaRuO/4ysXV5motg7RolF5o5yy/sY1rG0v2XgZEqFWho1+2UquA==}
@@ -8039,6 +8051,11 @@ snapshots:
   marked@16.4.2: {}
 
   marked@18.3.0: {}
+
+  maturity-score@0.2.0-rc.0:
+    dependencies:
+      yaml: 2.9.1
+      zod: 4.6.7
 
   mdast-comment-marker@3.0.0(supports-color@9.4.0):
     dependencies:
