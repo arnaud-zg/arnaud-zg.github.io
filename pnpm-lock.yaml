@@ -194,17 +194,17 @@ importers:
         specifier: ^4.7.1
         version: 4.7.1(prettier@3.10.1)(supports-color@9.4.0)
       '@shiplane/changesets':
-        specifier: 0.6.0-rc.16
-        version: 0.6.0-rc.16(shiplane@0.6.0-rc.16)
+        specifier: 0.6.0-rc.24
+        version: 0.6.0-rc.24(shiplane@0.6.0-rc.24)
       '@shiplane/git':
-        specifier: 0.6.0-rc.16
-        version: 0.6.0-rc.16(shiplane@0.6.0-rc.16)
+        specifier: 0.6.0-rc.24
+        version: 0.6.0-rc.24(shiplane@0.6.0-rc.24)
       '@shiplane/github':
-        specifier: 0.6.0-rc.16
-        version: 0.6.0-rc.16(shiplane@0.6.0-rc.16)
+        specifier: 0.6.0-rc.24
+        version: 0.6.0-rc.24(shiplane@0.6.0-rc.24)
       '@shiplane/github-pages':
-        specifier: 0.6.0-rc.16
-        version: 0.6.0-rc.16(shiplane@0.6.0-rc.16)
+        specifier: 0.6.0-rc.24
+        version: 0.6.0-rc.24(shiplane@0.6.0-rc.24)
       '@types/node':
         specifier: ^24.19.2
         version: 24.19.2
@@ -239,8 +239,8 @@ importers:
         specifier: ^7.0.1
         version: 7.0.1(supports-color@9.4.0)
       shiplane:
-        specifier: 0.6.0-rc.16
-        version: 0.6.0-rc.16
+        specifier: 0.6.0-rc.24
+        version: 0.6.0-rc.24
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
@@ -1810,25 +1810,25 @@ packages:
   '@shikijs/vscode-textmate@10.1.0':
     resolution: {integrity: sha512-cVBuhDQjBZaNMTwBquYfPydrUP+E3hE6oYGasx8h6ZrODIM7/r+gxLDXdd66oszbrggZHEntdE6j+5gYIVyMWQ==}
 
-  '@shiplane/changesets@0.6.0-rc.16':
-    resolution: {integrity: sha512-PXXVocVVX6GukWB+YzdsonA8jCLiemV9fJXqiR1kEIhrDudBth41c1Mh0D54QsuUIIlvpQciMqn/nrvshZjLSg==}
+  '@shiplane/changesets@0.6.0-rc.24':
+    resolution: {integrity: sha512-J2ZlQUAP/sD2BQAI/TP23KPhiON0jwIaGrJ2hfTjQ6qX6j5wW4/JbXKMkjH0ojS9dNnYAhkv+TDWlunFVpoqYg==}
     peerDependencies:
-      shiplane: 0.6.0-rc.16
+      shiplane: 0.6.0-rc.24
 
-  '@shiplane/git@0.6.0-rc.16':
-    resolution: {integrity: sha512-jFAcpR+/ImaTh0Spt1bIISH7V2qLJPw46EUxDg2fjRjyDq27Csq+Z9flDucntjzNm+9udEfCQEgDNfkVhQZ5Xg==}
+  '@shiplane/git@0.6.0-rc.24':
+    resolution: {integrity: sha512-JF7iJVfaFvFjF150+A8xn8LZq93kjYHOwiRUNPwrTYFX6qIcMjhmoWRQywN4c1oKNuLMq5huOsAm4durO2B0TA==}
     peerDependencies:
-      shiplane: 0.6.0-rc.16
+      shiplane: 0.6.0-rc.24
 
-  '@shiplane/github-pages@0.6.0-rc.16':
-    resolution: {integrity: sha512-DwT9Xf706zsWDceBQV8kZpP4qVYbrUFfzwlKsC/tc1OmpcGUTru6jWVn1Dzq6Kpi9nLZlNNsUz+lBu+c5YYYhw==}
+  '@shiplane/github-pages@0.6.0-rc.24':
+    resolution: {integrity: sha512-j9daSkDouHYekizGKlMXxGFGrGEZlo89SiMy9IKHjLUIx2ECHNui9+uW9J9Zf5OyXCSUSBvosVophllCpvIVHA==}
     peerDependencies:
-      shiplane: 0.6.0-rc.16
+      shiplane: 0.6.0-rc.24
 
-  '@shiplane/github@0.6.0-rc.16':
-    resolution: {integrity: sha512-swdFtDwszHXMeMwyJ91v7nVY1GmsgKjk9sPwUUZSyZruD+6qGJPYIv8dWaY2S2iNSQRkNeCu2IJPCxSKhMxBsA==}
+  '@shiplane/github@0.6.0-rc.24':
+    resolution: {integrity: sha512-8dPXr60bZ4MdNdZrZK4IGu/XanAIADTDoCdxxxtZ5YiMyUFkp0v3On+gDnUS1NimgoxPvix17wyhO8lgGVsovg==}
     peerDependencies:
-      shiplane: 0.6.0-rc.16
+      shiplane: 0.6.0-rc.24
 
   '@simple-libs/child-process-utils@2.0.0':
     resolution: {integrity: sha512-dvNoRKLijXnD0XoJAz94pbNuB5GQgDr55UhpSPhffDkTT0Cmcqh9jSCOtwfT2d4H6MI9E7c4SgtMuJXZ6F3c6A==}
@@ -4129,8 +4129,8 @@ packages:
     resolution: {integrity: sha512-imjLsVHgPuWhvpU3P+zOekvMYqnel7QmKsFC4Sn0fCuAvaaalBsxwKEsrU8Ko5BdFnZA6Go/8a0RzahS634UgA==}
     engines: {node: '>=20'}
 
-  shiplane@0.6.0-rc.16:
-    resolution: {integrity: sha512-XGyY8f85pub3DLtt1eY2FiW8MHZk44Att0XbGTe4P6mc2FDlToVK1ZNPdnbrNBcQN4DyszCiuNrAtdJfaOVCbg==}
+  shiplane@0.6.0-rc.24:
+    resolution: {integrity: sha512-qDzHQKrFuWjQkkyhc0lrmHEjVr3QXa8djnmA486r6QoZPoj6Zf7L61kLECgBBfp87lQFnlqVBljLOu2cki+ObQ==}
     hasBin: true
 
   signal-exit@4.1.0:
@@ -6124,22 +6124,22 @@ snapshots:
 
   '@shikijs/vscode-textmate@10.1.0': {}
 
-  '@shiplane/changesets@0.6.0-rc.16(shiplane@0.6.0-rc.16)':
+  '@shiplane/changesets@0.6.0-rc.24(shiplane@0.6.0-rc.24)':
     dependencies:
       '@changesets/config': 4.0.1
-      shiplane: 0.6.0-rc.16
+      shiplane: 0.6.0-rc.24
 
-  '@shiplane/git@0.6.0-rc.16(shiplane@0.6.0-rc.16)':
+  '@shiplane/git@0.6.0-rc.24(shiplane@0.6.0-rc.24)':
     dependencies:
-      shiplane: 0.6.0-rc.16
+      shiplane: 0.6.0-rc.24
 
-  '@shiplane/github-pages@0.6.0-rc.16(shiplane@0.6.0-rc.16)':
+  '@shiplane/github-pages@0.6.0-rc.24(shiplane@0.6.0-rc.24)':
     dependencies:
-      shiplane: 0.6.0-rc.16
+      shiplane: 0.6.0-rc.24
 
-  '@shiplane/github@0.6.0-rc.16(shiplane@0.6.0-rc.16)':
+  '@shiplane/github@0.6.0-rc.24(shiplane@0.6.0-rc.24)':
     dependencies:
-      shiplane: 0.6.0-rc.16
+      shiplane: 0.6.0-rc.24
 
   '@simple-libs/child-process-utils@2.0.0':
     dependencies:
@@ -9249,7 +9249,7 @@ snapshots:
       '@shikijs/vscode-textmate': 10.1.0
       '@types/hast': 3.0.5
 
-  shiplane@0.6.0-rc.16:
+  shiplane@0.6.0-rc.24:
     dependencies:
       '@clack/prompts': 1.9.0
       jiti: 2.7.0
