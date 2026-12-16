@@ -1,0 +1,64 @@
+# Sources
+
+[📚 Docs](README.md) · **Sources**
+
+**Every number in brackets in these docs points to a row here.** Each address was opened on
+2026-12-16 and the claim it supports was read on the page. A source that could not be opened was
+dropped, with the claim it carried.
+
+| #   | Source                                                                                                                                                                                                                                          |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Chen, J. (2006). _Flow in Games_, MFA thesis, introduction. <https://www.jenovachen.com/flowingames/introduction.htm>                                                                                                                           |
+| 2   | Wikipedia. _Flow (psychology)_: Csikszentmihalyi's 1975 studies, the 1990 book, the anxiety and boredom channels. <https://en.wikipedia.org/wiki/Flow_(psychology)>                                                                             |
+| 3   | Ryan, R. M., Rigby, C. S., Przybylski, A. (2006). _The Motivational Pull of Video Games: A Self-Determination Theory Approach_. Motivation and Emotion. <https://selfdeterminationtheory.org/SDT/documents/2006_RyanRigbyPrzybylski_MandE.pdf>  |
+| 4   | Koster, R. _A Theory of Fun for Game Design_. <https://www.theoryoffun.com/>                                                                                                                                                                    |
+| 5   | Alexander, L. (2012). _Raph Koster's Theory of Fun, ten years on_. Game Developer. <https://gamedeveloper.com/design/raph-koster-s-theory-of-fun-ten-years-on>                                                                                  |
+| 6   | Bryan, K. (2012). _GDC Online 2012: Raph Koster's keynote on a Theory of Fun, 10 years later_. Engadget. <https://www.engadget.com/2012/10/10/gdc-online-2012-raph-kosters-keynote-on-a-theory-of-fun-10-ye/>                                   |
+| 7   | Hunicke, R., LeBlanc, M., Zubek, R. _MDA: A Formal Approach to Game Design and Game Research_. GDC workshop 2001 to 2004. <https://users.cs.northwestern.edu/~hunicke/MDA.pdf>                                                                  |
+| 8   | Lazzaro, N. (2004). _Why We Play Games: Four Keys to More Emotion Without Story_. XEODesign. Mirror: <https://killscreen.com/content/files/xeodesign_whyweplaygames.pdf>                                                                        |
+| 9   | Juul, J. (2009). _Fear of Failing? The Many Meanings of Difficulty in Video Games_. In The Video Game Theory Reader 2. <https://www.jesperjuul.net/text/fearoffailing/>                                                                         |
+| 10  | Swink, S. (2007). _Game Feel: The Secret Ingredient_. Game Developer. <https://www.gamedeveloper.com/design/game-feel-the-secret-ingredient>                                                                                                    |
+| 11  | Jonasson, M., Purho, P. (2012). _Juice It or Lose It_. GDC Europe 2012, Independent Games Summit. <https://gdcvault.com/play/1016487/Juice-It-or-Lose>                                                                                          |
+| 12  | Hunicke, R., Chapman, V. _AI for Dynamic Difficulty Adjustment in Games_ (the Hamlet system). Northwestern University. <https://users.cs.northwestern.edu/~hunicke/pubs/Hamlet.pdf>                                                             |
+| 13  | Booth, M. (2009). _The AI Systems of Left 4 Dead_. Valve. <https://steamcdn-a.akamaihd.net/apps/valve/2009/ai_systems_of_l4d_mike_booth.pdf>                                                                                                    |
+| 14  | Summers, N. (2015). _'Resident Evil 4' secretly adjusted its difficulty for you_. Engadget. <https://www.engadget.com/2015-06-03-resident-evil-4-difficulty.html>                                                                               |
+| 15  | Klepek, P. (2018). _Why The Very Hard 'Celeste' is Perfectly Fine With You Breaking Its Rules_. Vice. <https://www.vice.com/en/article/celeste-difficulty-assist-mode>                                                                          |
+| 16  | Super Mario Wiki. _Mario Kart Wii item probability distributions_. <https://www.mariowiki.com/Mario_Kart_Wii_item_probability_distributions>                                                                                                    |
+| 17  | Super Mario Wiki. _Mario Kart 8 item probability distributions_ (version 4.1). <https://www.mariowiki.com/Mario_Kart_8_item_probability_distributions>                                                                                          |
+| 18  | Super Mario Wiki. _Mario Kart 8 Deluxe_. <https://www.mariowiki.com/Mario_Kart_8_Deluxe>                                                                                                                                                        |
+| 19  | Woods et al. (2015). _Factors influencing the latency of simple reaction time_. Frontiers in Human Neuroscience. <https://pmc.ncbi.nlm.nih.gov/articles/PMC4374455/>                                                                            |
+| 20  | Woods et al. (2015). _The Effects of Repeated Testing, Simulated Malingering, and Traumatic Brain Injury on Visual Choice Reaction Time_. Frontiers in Human Neuroscience. <https://www.frontiersin.org/articles/10.3389/fnhum.2015.00595/full> |
+| 21  | Interaction Design Foundation. _Hick's Law_. <https://ixdf.org/literature/topics/hick-s-law>                                                                                                                                                    |
+| 22  | Budiu, R. (2022). _Fitts's Law and Its Applications in UX_. Nielsen Norman Group. <https://www.nngroup.com/articles/fitts-law/>                                                                                                                 |
+| 23  | W3C. _Understanding Success Criterion 2.5.5: Target Size_ (Level AAA, 44 by 44 CSS pixels). <https://www.w3.org/WAI/WCAG21/Understanding/target-size.html>                                                                                      |
+| 24  | Wikipedia. _Cognitive load_: Sweller (1988), the three kinds of load, working memory limits. <https://en.wikipedia.org/wiki/Cognitive_load>                                                                                                     |
+| 25  | Fagerholt, E., Lorentzon, M. (2009). _Beyond the HUD: User Interfaces for Increased Player Immersion in FPS Games_. Chalmers University of Technology. <https://publications.lib.chalmers.se/records/fulltext/111921.pdf>                       |
+| 26  | Game Developer (2013). _Video: Designing Dead Space's immersive user interface_ (Dino Ignacio, GDC 2013). <https://gamedeveloper.com/design/video-designing-i-dead-space-i-s-immersive-user-interface>                                          |
+| 27  | Apple. _iPhone SE (2nd generation) Technical Specifications_. <https://support.apple.com/en-us/111882>                                                                                                                                          |
+| 28  | Combine OverWiki. _Developer commentary, Half-Life 2_. <https://combineoverwiki.net/wiki/Developer_commentary/Half-Life_2>                                                                                                                      |
+| 29  | McAloon, A. (2019). _Half-Life 2 devs explore when developers should ignore playtester feedback_. Game Developer. <https://gamedeveloper.com/production/-i-half-life-2-i-devs-explore-when-developers-should-ignore-playtester-feedback>        |
+| 30  | Loudy, K., Campbell, J. (2018). _Embracing Push Forward Combat in 'DOOM'_. GDC 2018. <https://gdcvault.com/play/1024940/Embracing-Push-Forward-Combat-in>                                                                                       |
+| 31  | Nintendo Life (2012). _Super Mario 3D Land Director Shares Level Design Inspirations_. <https://www.nintendolife.com/news/2012/04/super_mario_3d_land_director_shares_level_design_inspirations>                                                |
+| 32  | Seppala, T. J. (2015). _This is why 'Mario' levels are brilliant_. Engadget. <https://www.engadget.com/2015/03/17/super-mario-3d-world-design/>                                                                                                 |
+| 33  | Hardcore Gaming 101. _Metal Slug_. <http://www.hardcoregaming101.net/metal-slug/>                                                                                                                                                               |
+| 34  | Hardcore Gaming 101. _Metamoqester_. <https://www.hardcoregaming101.net/metamoqester/>                                                                                                                                                          |
+| 35  | Kerr, C. (2015). _How Miyamoto built Super Mario Bros.' legendary World 1-1_. Game Developer. <https://gamedeveloper.com/design/how-miyamoto-built-i-super-mario-bros-i-legendary-world-1-1>                                                    |
+| 36  | Egoraptor. _Sequelitis: Mega Man Classic vs. Mega Man X_ (video essay). <https://www.youtube.com/watch?v=8FpigqfcvlM>                                                                                                                           |
+| 37  | Game Accessibility Guidelines, full list. <https://gameaccessibilityguidelines.com/full-list/>                                                                                                                                                  |
+| 38  | Microsoft. _Xbox Accessibility Guidelines_, version 3.2. <https://docs.xbox.com/build/game-principles/accessibility/xbox-accessibility-guidelines>                                                                                              |
+| 39  | Nielsen, J. (2000). _Why You Only Need to Test with 5 Users_. Nielsen Norman Group. <https://www.nngroup.com/articles/why-you-only-need-to-test-with-5-users/>                                                                                  |
+| 40  | Wikipedia. _Konami Code_. <https://en.wikipedia.org/wiki/Konami_Code>                                                                                                                                                                           |
+| 41  | MDN. _prefers-reduced-motion_. <https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion>                                                                                                                                 |
+| 42  | W3C. _Understanding Success Criterion 2.3.3: Animation from Interactions_ (Level AAA). <https://www.w3.org/WAI/WCAG21/Understanding/animation-from-interactions.html>                                                                           |
+
+## Dropped, and what went with them
+
+| Source                                                            | Why                                                       | What we did instead                 |
+| ----------------------------------------------------------------- | --------------------------------------------------------- | ----------------------------------- |
+| Hunicke (2005), _The case for dynamic difficulty adjustment_, ACM | the ACM page refuses robots                               | the Hamlet paper, row 12            |
+| Booth (2009), _Replayable Cooperative Game Design_, GDC Vault     | behind a login                                            | the Valve PDF, row 13               |
+| Apple Human Interface Guidelines, the 44 pt hit region            | the page renders only with JavaScript                     | WCAG 2.5.5, row 23, 44 CSS pixels   |
+| Sweller (1988), the original paper                                | refused at Wiley, ScienceDirect, PhilArchive and a mirror | the encyclopedia entry, row 24      |
+| Jain et al. (2015), visual and auditory reaction times            | the numbers sit in an image                               | Woods et al., rows 19 and 20        |
+| Mario Kart 8 Deluxe item tables on the Super Mario Wiki           | the page does not exist                                   | Mario Kart Wii and 8, rows 16 to 18 |
+| Mega Man X intro stage, the essay's argument                      | the video page shows only its title                       | row 36 is cited for the title alone |
