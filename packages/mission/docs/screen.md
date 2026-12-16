@@ -7,12 +7,12 @@
 teaches each key at the moment the player needs it, once. Every effect that can hurt someone has a
 switch. Numbers in brackets point to the [Sources](sources.md).
 
-| Figure       | Counts                                                                                 |
-| ------------ | -------------------------------------------------------------------------------------- |
-| 11           | HUD elements drawn during a fight today, `canvas.game.ts:4777-4833` and `3817-3835`    |
-| 5            | of them stay as they are                                                               |
-| 43 of 227 px | stage height the HUD takes on an iPhone SE held upright, 19%. The target is 12 px, 5%  |
-| 0            | settings a player can change today: sound is the only switch, `canvas.game.ts:815-822` |
+| Figure     | Counts                                                                                 |
+| ---------- | -------------------------------------------------------------------------------------- |
+| 11         | HUD elements drawn during a fight today, `canvas.game.ts:4777-4833` and `3817-3835`    |
+| 3          | stay in view: lives, the weapon with its ammo, bombs. The rest shows when it changes   |
+| 43 → 11 px | stage height the HUD takes on an iPhone SE held upright, of 227: 19% before, 4.8% now  |
+| 0          | settings a player can change today: sound is the only switch, `canvas.game.ts:815-822` |
 
 ## Why less
 
@@ -36,20 +36,21 @@ Four rules:
 
 | Element                 | Lines                    | Drives a decision now?        | Verdict                                                                 |
 | ----------------------- | ------------------------ | ----------------------------- | ----------------------------------------------------------------------- |
-| SCORE, 7 digits         | `4756-4758`, `4784`      | no                            | fade: pops for 2 s when a chain ends, with its total                    |
+| SCORE, 7 digits         | `4756-4758`, `4784`      | no                            | fade: shows while it climbs and for 2 s after, with its total           |
 | ARMS letter and ammo    | `4752-4755`, `4785`      | yes, when to switch or ration | keep, and drop `P --`: the pistol needs no counter                      |
 | BOMB count              | `4759`, `4785`           | yes                           | keep                                                                    |
 | Lives, one head each    | `4787-4793`              | yes                           | keep                                                                    |
 | SKILLS x/y              | `4794-4802`              | no                            | fade: 2 s after a crate unlocks one                                     |
-| DEBT n                  | `4760-4761`, `4803-4813` | no                            | remove: the HOTFIX banner already says it, the review shows it          |
-| Chain X multiplier      | `4814-4815`              | yes, keep the chain alive     | keep, already fades after 1.6 s                                         |
-| HITS counter            | `4816-4817`              | yes                           | keep, already windowed                                                  |
+| DEBT n                  | `4760-4761`, `4803-4813` | no                            | fade: 2 s when it grows, with its total; the banner says the step       |
+| Chain X multiplier      | `4814-4815`              | yes, keep the chain alive     | fade: 2 s after the last kill, by the one rule                          |
+| HITS counter            | `4816-4817`              | yes                           | fade: 2 s after the last blow, by the one rule                          |
 | EN energy bar and label | `4818-4832`              | yes, can I afford a move      | replace: the hero's outline glows with energy, the aura at full, no bar |
-| Key strip, 8 keycaps    | `3762`, `3817-3835`      | only while learning           | fade: first 10 s of the first map, 3 s after a pause, after 5 s idle    |
+| Key strip, 8 keycaps    | `3762`, `3817-3835`      | only while learning           | fade: 2 s after a key is first used, 2 s after a pause                  |
 | Turret and boss bar     | `4836-4859`              | yes for the boss              | keep for the boss, show the turret's only while it takes a hit          |
 
-Five stay: ammo, bombs, lives, chain, hits. The dark HUD box, 33 px plus 8 for energy at `4782` and
-`4822`, becomes one row of 12 px.
+Three stay: lives, ammo, bombs. The chain and the hits follow the one rule like the rest, so the
+cabinet holds no case per element: `arcade/domain/hud.ts` decides, the cabinet draws. The dark HUD
+box, 33 px plus 8 for energy at `4782` and `4822`, becomes one row of 11 px.
 
 Four elements already follow the rule:
 
