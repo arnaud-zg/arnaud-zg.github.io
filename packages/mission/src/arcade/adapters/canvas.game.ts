@@ -7,7 +7,8 @@
 // checkpoints, mid-boss and boss; its crates hold the chapter's skills and unlock its weapons.
 // One hit and you are down; three lives, then a continue. The difficulty follows the player
 // (rules.ts), never the score. Every message stops the game until Space carries on.
-// Reduced motion gets the loadout, still.
+// Reduced motion plays too, with the shake, the weather, the afterimages and the flashes off
+// (settings.ts); the pause menu holds every switch.
 import type { FoeLook, Shift, Trait } from "../../campaign/domain/levels/catalog/foes.ts";
 import type { PropId } from "../../campaign/domain/levels/catalog/items.ts";
 import type { Chapter, Pickup } from "../../campaign/domain/loadout.ts";
@@ -18,10 +19,12 @@ import type { Mechanic as BossMechanic } from "../../combat/domain/bosses.ts";
 import type { ReviewId, ReviewRow } from "../../combat/domain/score.ts";
 import type { WeaponId } from "../../combat/domain/weapons.ts";
 import type { Hand, Loot } from "../../director/domain/difficulty.ts";
-import type { Deck, Key } from "../../input/domain/controls.ts";
+import type { Deck, Key, Thumb, ThumbResult } from "../../input/domain/controls.ts";
 import type { Move } from "../../moves/domain/combos.ts";
+import type { Hints } from "../domain/hints.ts";
 import type { Hud, Line } from "../domain/hud.ts";
 import type { MissionData } from "../domain/mission.ts";
+import type { Settings, Row as Switch } from "../domain/settings.ts";
 import type { Arena, Mechanic, Target } from "./canvas.bosses.ts";
 import type { Played } from "./web.share.ts";
 import { COLLEAGUES } from "../../campaign/domain/levels/catalog/colleagues.ts";
@@ -71,7 +74,15 @@ import {
   Tracker,
   tuningOf,
 } from "../../director/domain/director.ts";
-import { deckOf, keyOf, playable, scaleOf, STRIP } from "../../input/domain/controls.ts";
+import {
+  deckOf,
+  keyOf,
+  nameOf,
+  playable,
+  scaleOf,
+  stripOf,
+  thumbOf,
+} from "../../input/domain/controls.ts";
 import { Combos, ENERGY, inputOf, MOVES } from "../../moves/domain/combos.ts";
 import { followGround, keptInLock, STRANDED } from "../../moves/domain/ground.ts";
 import { HITSTOP, JUMP, Jumper, pullToward, sideOf, stopFor } from "../../moves/domain/motion.ts";
@@ -89,6 +100,7 @@ import {
 import { barOf, heatOf } from "../../music/domain/song.ts";
 import { fadeOf, flakesOf, GHOST, ghostOf, landed, poseOf, sprayAngle } from "../domain/effects.ts";
 import { beatOf, FINALE, flameOf, outlineOf, spiralAt } from "../domain/finale.ts";
+import { cue, LESSONS, settle, HINTS as UNTAUGHT } from "../domain/hints.ts";
 import {
   feed,
   frameOf,
@@ -112,11 +124,13 @@ import {
   pagesOf,
   zonesOf,
 } from "../domain/layout.ts";
+import { effectsOf, firesAlone, toggle } from "../domain/settings.ts";
 import { mechanicOf } from "./canvas.bosses.ts";
 import { Colleagues } from "./canvas.colleagues.ts";
 import * as art from "./canvas.draw.ts";
 import { Whiteboard } from "./canvas.exercise.ts";
 import { drawPlaced } from "./canvas.layout.ts";
+import { Menu } from "./canvas.menu.ts";
 import { ARM, darker, GOLD, HERO, INK, paper, sprites, TERM } from "./canvas.sprites.ts";
 import { closestTo } from "./dom.target.ts";
 import { themeOf } from "./dom.theme.ts";
@@ -130,6 +144,7 @@ import {
   textWidth,
   wrap,
 } from "./pixel.font.ts";
+import { settingsStoreOf } from "./storage.settings.ts";
 import { hapticsOf } from "./vibrate.haptics.ts";
 import { fill, messageRun, scoreCard, shareRun } from "./web.share.ts";
 import { Sound } from "./webaudio.sound.ts";
@@ -144,8 +159,7 @@ type Phase =
   | "fall"
   | "continue"
   | "over"
-  | "clear"
-  | "still";
+  | "clear";
 type Pt = { x: number; y: number };
 type Box = { x: number; y: number; w: number; h: number };
 type Foe = {
@@ -326,7 +340,6 @@ const visibleArea = () => {
   if (!view) return { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
   return { left: view.offsetLeft, top: view.offsetTop, width: view.width, height: view.height };
 };
-const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 // The boss's finale starts so that its implosion ends as the boss bursts, 1.5 s into its fall.
 const VORTEX_AT = 1.5 - FINALE.pull - FINALE.feed - FINALE.implode;
 const RING = { time: 0.5, reach: 120 } as const;
@@ -469,8 +482,16 @@ class Mission {
   private heat: number = HEAT.start;
   private tracker = new Tracker(); // what the player does, for the difficulty
   private hand: Hand = handOf(START, false); // what the ladder's tier hands out, read at checkpoints
-  private assist = false; // the one switch a player sees, in the pause menu
   private shield = 0; // Assist: the next hit bounces off
+  // Every switch a player sees, kept between visits; the pause menu is their one screen.
+  private readonly store = settingsStoreOf({
+    storage: () => localStorage,
+    reduced: () => matchMedia("(prefers-reduced-motion: reduce)").matches,
+  });
+  private settings: Settings = this.store.read();
+  private readonly menu: Menu;
+  private hints: Hints = UNTAUGHT; // the keys taught so far, and the one up (arcade/domain/hints.ts)
+  private thumb: Thumb; // the one-thumb mode's one button, while pressed
   private readonly showTier = flag("tier"); // a tester reads the tier on the HUD; a player never does
   private countdown = 0;
   private score = 0;
@@ -501,7 +522,7 @@ class Mission {
   private carriedAt = 0;
   private caffeineUntil = 0;
   private debugUntil = 0; // a rubber duck heard it all: the boss's weak points show
-  private readonly haptics = hapticsOf({ allowed: () => !this.sound.muted && !reduced() });
+  private readonly haptics = hapticsOf({ allowed: () => this.settings.haptics });
   private targetsNow: readonly Target[] = []; // the weak points a blow was just tested against
   // Light: office hours; dark: the night shift. Read once from the site, as the mission opens.
   private readonly shift: Shift;
@@ -555,14 +576,24 @@ class Mission {
     this.L = data.labels;
     this.shift = themeOf(data.theme ?? { attribute: "theme", storageKey: "theme" }).read();
     this.ctx = paper(this.canvas);
+    this.menu = new Menu({
+      frame: () => ({ ctx: this.ctx, W: this.W, top: this.zones().bar.bottom, bottom: this.gy }),
+      labels: this.L,
+      touch,
+      upright: () => this.H > this.W,
+      settings: () => this.settings,
+      change: (settings) => this.apply(settings),
+      resume: () => this.pause(false),
+      sound: this.sound,
+      say: (text) => this.say(text),
+    });
     this.mount();
     this.resize();
     this.sound.start();
-    this.go(reduced() ? "still" : "boot");
+    this.sound.mute(!this.settings.sound);
+    this.go("boot");
     this.haptics.buzz(HAPTICS.start); // ↑ ↑ ↓ ↓, in the hand
-    this.say(
-      reduced() ? this.loadoutWords() : `${this.L.boot}. ${this.map.title}. ${this.L.press}.`,
-    );
+    this.say(`${this.L.boot}. ${this.map.title}. ${this.L.press}.`);
     this.last = performance.now();
     this.raf = requestAnimationFrame(this.frame);
   }
@@ -635,7 +666,7 @@ class Mission {
     mute.dataset.look = "dark";
     mute.type = "button";
     this.paintMute();
-    mute.addEventListener("click", () => this.toggleMute());
+    mute.addEventListener("click", () => this.flip("sound"));
     const close = this.button(L.close, () => this.close(), "dark");
     close.classList.add("op-icon");
     close.innerHTML = ICONS.close;
@@ -681,6 +712,7 @@ class Mission {
       }),
     );
     this.mountPad();
+    root.toggleAttribute("data-thumb", this.settings.oneThumb);
     root.append(this.styleTag(), canvas, tools, card, this.pad, end, toast, live);
     for (const el of document.body.children)
       if (!el.hasAttribute("inert")) {
@@ -699,8 +731,9 @@ class Mission {
     window.addEventListener(
       "keyup",
       (e) => {
-        const k = keyOf(e.key);
-        if (k) this.release(k);
+        const k = keyOf(e.key, this.settings.keys);
+        if (k && this.oneButton(k)) this.thumbed(thumbOf(this.thumb, "up", this.t));
+        else if (k) this.release(k);
         // Some browsers press a button as Space comes up: not a tool's, during a fight.
         const onTool = closestTo({ target: e.target, selector: ".op-tools" });
         if (e.key === " " && onTool && this.fighting()) e.preventDefault();
@@ -720,8 +753,9 @@ class Mission {
         const box = canvas.getBoundingClientRect();
         const at = { x: (e.clientX - box.left) / this.S, y: (e.clientY - box.top) / this.S };
         if (this.whiteboard) return this.whiteboard.tap(at);
-        if (this.reading || this.paused) return this.press("start");
-        if (!this.fighting()) this.menu(at);
+        if (this.reading) return this.press("start");
+        if (this.paused) return void (this.menu.tap(at) || this.press("start"));
+        if (!this.fighting()) this.screen(at);
       },
       { signal },
     );
@@ -754,7 +788,12 @@ class Mission {
       const k = n > 34 ? 34 / n : 1;
       knob.style.translate = `${dx * k}px ${dy * k}px`;
       const set = (key: Key, on: boolean) => {
-        if (on && !this.held.has(key) && !this.special(key)) this.tap(key); // a flick counts in a combo, and twice runs
+        if (on && this.paused && !this.held.has(key)) return this.press(key); // the menu's rows
+        if (on && !this.held.has(key)) {
+          this.keysUsed.add(key);
+          if (!this.special(key)) this.tap(key); // a flick counts in a combo, and twice runs
+          if (this.thumb) this.thumbed(thumbOf(this.thumb, "steer", this.t)); // steered: no tap, no hold
+        }
         if (on) this.held.add(key);
         else this.held.delete(key);
       };
@@ -770,10 +809,14 @@ class Mission {
       ring.style.left = ring.style.top = "";
       knob.style.translate = "0 0";
       for (const k of ["left", "right", "up", "down"] as const) this.held.delete(k);
+      if (this.thumb) this.thumbed(thumbOf(this.thumb, "up", this.t));
     };
     stick.addEventListener("pointerdown", (e) => {
       e.preventDefault();
       if (this.reading) return this.press("start");
+      // One thumb: the stick is the one button too, a tap to jump, a hold to guard.
+      if (this.settings.oneThumb && this.fighting() && !this.paused)
+        this.thumb = thumbOf(this.thumb, "down", this.t).thumb;
       stick.setPointerCapture(e.pointerId);
       const box = stick.getBoundingClientRect();
       origin = { x: e.clientX, y: e.clientY, id: e.pointerId };
@@ -849,9 +892,24 @@ class Mission {
     mute.innerHTML = sound.muted ? ICONS.off : ICONS.on;
     mute.setAttribute("aria-label", sound.muted ? L.unmute : L.mute);
   }
-  private toggleMute() {
-    this.sound.toggle();
-    this.paintMute();
+  // A setting changed, from the menu, the mute button or M: kept, and handed to what reads it
+  // only once. Everything else reads `this.settings` as it draws or moves.
+  private flip(row: Switch) {
+    this.apply(toggle(this.settings, row));
+  }
+  private apply(settings: Settings) {
+    const before = this.settings;
+    this.settings = settings;
+    this.store.write(settings);
+    if (before.sound !== settings.sound) {
+      this.sound.mute(!settings.sound);
+      this.paintMute();
+    }
+    if (before.assist !== settings.assist) this.checkpoint();
+    this.root.toggleAttribute("data-thumb", settings.oneThumb);
+  }
+  private get fx() {
+    return effectsOf(this.settings.motion); // the one place the motion switch is read
   }
 
   // Spoken by screen readers. The region exists before its first words, or they are lost.
@@ -904,7 +962,7 @@ class Mission {
     this.root.dataset.deck = mode;
     this.root.style.setProperty("--op-deck", `${size}px`);
     this.root.style.setProperty("--op-deck-under", `${mode === "bottom" ? size : 0}px`);
-    this.pad.hidden = mode === "none" || this.phase === "still" || this.tooSmall;
+    this.pad.hidden = mode === "none" || this.tooSmall;
     canvas.width = W;
     canvas.height = H;
     canvas.style.width = `${W * S}px`;
@@ -998,17 +1056,30 @@ class Mission {
     // it stays the game's, so a tool reached with Tab never toggles under a jump.
     const onTool = closestTo({ target: e.target, selector: ".op-tools" });
     if (onControl && (k === "enter" || (k === " " && !(onTool && this.fighting())))) return;
-    if (k === "m") return this.toggleMute();
-    const key = keyOf(e.key);
+    if (this.paused && this.menu.keydown(e.key)) return e.preventDefault(); // a row took its new key
+    const key = keyOf(e.key, this.settings.keys);
+    if (k === "m" && !key) return this.flip("sound");
     if (!key) return;
     e.preventDefault();
     if (e.repeat) return;
-    this.keysUsed.add(key);
-    this.press(key);
+    if (this.oneButton(key)) this.thumb = thumbOf(this.thumb, "down", this.t).thumb;
+    else this.press(key);
+  }
+
+  // One thumb on a keyboard: the jump key is the one button, a tap to jump, a hold to guard.
+  private oneButton(key: Key) {
+    return this.settings.oneThumb && key === "jump" && this.fighting() && !this.paused;
+  }
+  private thumbed({ thumb, press, release }: ThumbResult) {
+    this.thumb = thumb;
+    if (press) this.press(press);
+    if (press === "jump") this.held.delete("jump"); // a tap: the whole jump, never cut short
+    if (release) this.release(release);
   }
 
   private press(key: Key) {
     this.held.add(key);
+    this.keysUsed.add(key);
     if (this.whiteboard) return this.whiteboard.press(key);
     const go = key === "start" || key === "jump" || key === "fire";
     // A message is up: Enter, Space or a tap carries on, once it has been read.
@@ -1016,15 +1087,11 @@ class Mission {
       if (go && this.reading > READ) this.carryOnReading();
       return;
     }
-    if (this.paused) {
-      if (key === "guard") return this.toggleAssist();
-      if (go || key === "pause") this.pause(false);
-      return;
-    }
+    if (this.paused) return this.menu.press(key);
     if (!this.fighting()) {
       if (this.phase === "select" && (key === "left" || key === "right"))
         return this.move(key === "left" ? -1 : 1);
-      if (go) this.menu(undefined);
+      if (go) this.screen(undefined);
       return;
     }
     if (key === "pause") return this.pause(true);
@@ -1041,7 +1108,7 @@ class Mission {
   // tapped quickly, so on touch a jump keeps its full height.
   private release(key: Key) {
     this.held.delete(key);
-    if (key === "jump" && this.fighting() && this.deck.mode === "none")
+    if (key === "jump" && this.fighting() && this.deck.mode === "none" && !this.settings.oneThumb)
       this.hero.vy = this.jumper.release(this.hero.vy);
   }
 
@@ -1062,9 +1129,11 @@ class Mission {
     if (!this.fighting() || this.paused === on) return;
     this.paused = on;
     this.held.clear();
+    this.thumb = undefined;
     if (!on) this.hudState = mark(this.hudState, "keys", this.t); // the keys again, after a pause
     this.sound.music(on ? undefined : this.map.music, Boolean(this.boss));
-    this.say(on ? this.L.paused : "");
+    if (on) this.menu.open();
+    else this.say("");
   }
 
   private fighting() {
@@ -1072,7 +1141,7 @@ class Mission {
   }
 
   // Space, a button or a tap outside the fight: moves the screens on.
-  private menu(at: Pt | undefined) {
+  private screen(at: Pt | undefined) {
     switch (this.phase) {
       case "boot":
         return this.go("title");
@@ -1101,8 +1170,8 @@ class Mission {
   private go(phase: Phase) {
     this.phase = phase;
     this.pt = 0;
-    this.pad.hidden = this.deck.mode === "none" || phase === "still" || this.tooSmall; // the deck stays put
-    this.pauseBtn.hidden = !this.fighting() || !touch();
+    this.pad.hidden = this.deck.mode === "none" || this.tooSmall; // the deck stays put
+    this.pauseBtn.hidden = !this.fighting(); // pause anywhere, on every pointer
     if (phase === "title") this.stamps = [];
     if (phase === "select")
       this.say(
@@ -1121,7 +1190,7 @@ class Mission {
         ].join(" "),
       );
     }
-    if (phase === "still" || phase === "clear") this.showEnd(phase);
+    if (phase === "clear") this.showEnd();
   }
 
   // After a debrief: the next map once this one is finished, or a new campaign.
@@ -1142,7 +1211,7 @@ class Mission {
         ledger: new Ledger(),
         opened: 0,
         heat: HEAT.start,
-        hand: handOf(START, this.assist),
+        hand: handOf(START, this.settings.assist),
         shield: 0,
         tracker: new Tracker(),
         found: new Set<string>(),
@@ -1251,6 +1320,7 @@ class Mission {
   private startPlay() {
     this.go("play");
     this.hero.x = Math.max(this.hero.x, 20);
+    this.hints = cue(this.hints, "start", this.lesson(this.hero.x));
     this.banners.push({ title: this.L.go, big: true, t: 0, dur: 1.1 });
     this.sound.go();
     this.sound.music(this.map.music);
@@ -1357,7 +1427,7 @@ class Mission {
       this.stop -= dt;
       return;
     }
-    if (!this.paused && this.phase !== "still" && !this.tooSmall) this.update(dt * this.hand.speed);
+    if (!this.paused && !this.tooSmall) this.update(dt * this.hand.speed);
   }
 
   private update(dt: number) {
@@ -1418,6 +1488,7 @@ class Mission {
         this.energy = Math.min(ENERGY.max, this.energy + ENERGY.regen * dt);
         this.adjust(dt);
         this.level();
+        if (this.thumb) this.thumbed(thumbOf(this.thumb, "tick", this.t));
         this.updateHero(dt);
         this.updateFoes(dt);
         this.updateTurret(dt);
@@ -1426,6 +1497,7 @@ class Mission {
         this.updateHostiles(dt);
         this.updateThings(dt);
         this.effects(dt);
+        this.teach();
         if (this.phase === "warning" && this.pt > 2.4) this.bossIn();
         if (this.phase === "fall" && this.pt > 3.8) {
           this.reviewMap();
@@ -1459,17 +1531,23 @@ class Mission {
   private checkpoint() {
     const { map, here } = this;
     const run = { ...here, x: this.camX, length: map.length, par: map.par, lives: this.lives };
-    this.hand = handOf(tierOf(distanceFromPar(run), this.hand.tier), this.assist);
+    this.hand = handOf(tierOf(distanceFromPar(run), this.hand.tier), this.settings.assist);
     this.shield = this.hand.shield;
   }
-  private toggleAssist() {
-    this.assist = !this.assist;
-    this.checkpoint();
-    this.sound.press();
-    this.say(this.assistLine());
+
+  // Teach by doing (hints.ts): what is in sight asks for its key, once, and the hint up comes
+  // down with the key's first use or its time.
+  private lesson(x: number) {
+    return { x, now: this.t, used: this.keysUsed };
   }
-  private assistLine() {
-    return this.assist ? this.L.assistOn : this.L.assistOff;
+  private teach() {
+    const seen = (x: number) => x > this.camX - 8 && x < this.camX + this.W;
+    this.hints = settle(this.hints, this.lesson(0));
+    const crate = this.crates.find((c) => c.floor >= 0 && seen(c.x));
+    if (crate) this.hints = cue(this.hints, "crate", this.lesson(crate.x));
+    for (const f of this.foes)
+      if (f.kind !== "robot" && seen(f.x))
+        this.hints = cue(this.hints, f.kind, this.lesson(f.kind === "bug" ? f.x : this.hero.x));
   }
 
   private updateBoot(dt: number) {
@@ -2236,7 +2314,7 @@ class Mission {
           ? 0
           : Math.PI;
     if (hero.cooldown <= 0 && waiting({ pressed: this.firedEarly, now: this.t })) this.fire(false);
-    else if (held.has("fire")) this.fire(true);
+    else if (held.has("fire") || firesAlone(this.settings)) this.fire(true);
   }
 
   private shoulder(): Pt {
@@ -3056,6 +3134,7 @@ class Mission {
     // At ease, the aim strays a little: standing still is not always a hit.
     const j = this.tune().jitter;
     const a = Math.atan2(ty, tx) + rand(-j, j);
+    this.hints = cue(this.hints, "shot", this.lesson(this.hero.x)); // the first shot teaches the guard
     this.hostiles.push({
       kind: "bullet",
       x: from.x,
@@ -3618,7 +3697,7 @@ class Mission {
   private leaveTrail() {
     const { hero, t } = this;
     this.trail = this.trail.filter((g) => t - g.at < GHOST.keep);
-    const fast = hero.dash > 0 || hero.roll > 0;
+    const fast = this.fx.afterimages && (hero.dash > 0 || hero.roll > 0);
     const last = this.trail.at(-1);
     if (!fast || (last && t - last.at < GHOST.every)) return;
     const sheet = hero.crouch ? this.sp.crouch : this.sp.hero.at(3);
@@ -3773,49 +3852,21 @@ class Mission {
       [this.L.time, `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`],
     ] as const;
   }
-  private loadoutWords() {
-    return MAPS.map((m) => {
-      const c = this.chapter(m);
-      return [c.title, ...c.pickups.map((p) => `${p.name}: ${this.fact(p, true)}`)].join(". ");
-    }).join(". ");
-  }
   private headline() {
     return this.failed ? this.L.failed : this.isLast() ? this.L.congrats : this.L.clear;
   }
 
-  private showEnd(phase: Phase) {
-    const play =
-      phase === "still"
-        ? this.L.playAnyway
-        : this.failed || this.isLast()
-          ? this.L.replay
-          : this.L.next;
-    const note =
-      phase === "still"
-        ? this.L.playAnywayNote
-        : this.failed || this.isLast()
-          ? this.L.replayNote
-          : this.L.nextNote
-              .replace("{n}", String(this.stage + 2))
-              .replace("{total}", String(this.order.length));
+  private showEnd() {
+    const again = this.failed || this.isLast();
+    const play = again ? this.L.replay : this.L.next;
+    const note = again
+      ? this.L.replayNote
+      : this.L.nextNote
+          .replace("{n}", String(this.stage + 2))
+          .replace("{total}", String(this.order.length));
     paintEndButton({ button: this.playBtn, words: { title: play, note } });
-    this.root.querySelector(".op-list")?.remove();
-    if (phase === "still") {
-      const list = document.createElement("ul");
-      list.className = "op-sr op-list";
-      for (const p of this.allPickups()) {
-        const li = document.createElement("li");
-        li.textContent = `${p.marks.join(" ")} ${p.name}: ${this.fact(p, true)}`;
-        list.append(li);
-      }
-      this.root.append(list);
-      this.end.hidden = false;
-      this.measureEnd();
-      this.playBtn.focus({ preventScroll: true });
-      return;
-    }
     window.setTimeout(() => {
-      if (this.phase !== phase) return;
+      if (this.phase !== "clear") return;
       this.end.hidden = false;
       this.measureEnd();
       this.playBtn.focus({ preventScroll: true });
@@ -3835,7 +3886,7 @@ class Mission {
     if (this.phase === "title") return this.drawTitle();
     if (this.phase === "select") return this.drawSelect();
     ctx.save();
-    if (this.shake > 0 && !reduced())
+    if (this.shake > 0 && this.fx.shake)
       ctx.translate(
         Math.round(rand(-this.shake, this.shake)),
         Math.round(rand(-this.shake, this.shake)),
@@ -3863,8 +3914,7 @@ class Mission {
     if (this.phase === "continue") this.drawContinue();
     if (this.phase === "over") this.bigText(this.L.failed, INK.rust);
     if (this.phase === "clear") this.debrief();
-    if (this.phase === "still") this.loadout();
-    if (this.paused) this.drawPaused();
+    if (this.paused) this.menu.draw(this.t);
     if (this.degraded && this.fighting()) this.consoleSpam();
     if (this.inLoop()) this.buildBar();
     if (this.crash) this.tornFrames(this.crash.t);
@@ -3902,7 +3952,7 @@ class Mission {
     const { ctx, W, H, L } = this;
     const width = (keys: readonly (readonly [string, string])[]) =>
       keys.reduce((n, [k, l]) => n + textWidth(k) + 9 + textWidth(l) + 8, -8);
-    const all = STRIP.map(([k, l]) => [k, L[l]] as const);
+    const all = stripOf(this.settings.keys).map(([k, l]) => [k, L[l]] as const);
     // On a narrow stage the hints a player learns first go last: aim, crouch, pause.
     let keys = all;
     for (const drop of [L.keyAim, L.keyCrouch, L.keyPause])
@@ -3922,7 +3972,7 @@ class Mission {
   // Leaves, rain or sand across the stage; none when motion is reduced.
   private drawWeather() {
     const { ctx, W, gy, t, map } = this;
-    if (reduced()) return;
+    if (!this.fx.weather) return;
     const [far, near] = map.theme.weather.colors;
     for (const f of flakesOf({ kind: map.theme.weather.kind, t, cam: this.camX, w: W, h: gy })) {
       const color = f.near ? near : far;
@@ -4034,6 +4084,7 @@ class Mission {
         align: "center",
       });
     }
+    this.drawHint();
     ctx.restore();
   }
 
@@ -4289,7 +4340,7 @@ class Mission {
       art.disc(ctx, cx, cy, core, k < 0.6 ? INK.soot : INK.white);
       return;
     }
-    if (beat === "implode") art.disc(ctx, cx, cy, 40, INK.white);
+    if (beat === "implode" && this.fx.flash) art.disc(ctx, cx, cy, 40, INK.white);
   }
 
   // A shockwave: a ring of pixels racing out, stepping down the palette as it goes.
@@ -4388,41 +4439,6 @@ class Mission {
       [w - 3, h - 3],
     ] as const)
       art.rect(ctx, x + rx, y + ry, 1, 1, INK.gold);
-  }
-
-  // Paused: the title, how to carry on, the one setting so far, Assist (G5 makes it a menu), and
-  // the small print the title screen gave up: the rotate hint on a phone held upright, the coin.
-  private drawPaused() {
-    const { ctx, W, H, L } = this;
-    const { placed } = column({
-      pieces: [
-        { kind: "text", text: L.paused, max: 5 },
-        { kind: "text", text: touch() ? L.tap : L.resume, max: 1 },
-        { kind: "text", text: this.assistLine(), max: 2 },
-        touch() && H > W ? { kind: "text", text: L.rotate, max: 1, optional: true } : undefined,
-        { kind: "text", text: L.coin, max: 1, optional: true },
-      ],
-      top: this.zones().bar.bottom,
-      bottom: this.gy,
-      width: W - 16,
-      gap: 8,
-    });
-    const shown = placed.filter((piece) => piece !== undefined);
-    const [first, last] = [shown.at(0), shown.at(-1)];
-    if (!first || !last) return;
-    ctx.globalAlpha = 0.6;
-    art.rect(ctx, 0, first.y - 6, W, last.y + last.height - first.y + 12, INK.soot);
-    ctx.globalAlpha = 1;
-    const inks = [GOLD, INK.sandLight, INK.sand, INK.goldLight, INK.sandLight];
-    placed.forEach((piece, i) =>
-      drawPlaced({
-        ctx,
-        placed: piece,
-        x: W / 2,
-        ink: inks[i] ?? INK.sand,
-        look: { outline: INK.soot, align: "center" },
-      }),
-    );
   }
 
   private bigText(text: string, ink: string) {
@@ -4718,7 +4734,7 @@ class Mission {
     }
     if (this.typed < this.briefChars()) return;
     const last = this.briefPage >= pages.length - 1;
-    const cy = last ? this.briefHelp(by + bh + 8) : by + bh + 8;
+    const cy = by + bh + 8; // no card of controls under it: the first stretch teaches the keys
     if (Math.floor(this.t * 2) % 2 !== 0) return;
     const more = `${touch() ? "TAP" : "ENTER"} · ${L.more} ${this.briefPage + 1}/${pages.length}`;
     const go = last ? (touch() ? L.tap : L.pressGo) : more;
@@ -4728,34 +4744,19 @@ class Mission {
     });
   }
 
-  // Under the briefing, the controls, when the stage has room for them; returns where it ends.
-  private briefHelp(top: number) {
-    const { ctx, W, H, L } = this;
-    if (touch()) {
-      const lines = wrap(L.touch, W - 24);
-      if (top + lines.length * 10 + 22 > H) return top;
-      lines.forEach((l, i) =>
-        drawText(ctx, l, W / 2, top + i * 10, 1, INK.sandLight, {
-          outline: INK.soot,
-          align: "center",
-        }),
-      );
-      return top + lines.length * 10 + 4;
-    }
-    const entries = STRIP.map(([k, label]) => ({ k, text: L[label] }));
-    const rows = Math.ceil(entries.length / 2);
-    const cw = Math.min(W - 16, 280),
-      cx = Math.round((W - cw) / 2);
-    const ch = 14 + rows * 11 + 4;
-    if (top + ch + 26 > H) return top;
-    this.frame3(cx, top, cw, ch);
-    drawText(ctx, L.controlsTitle, cx + 7, top + 6, 1, INK.gold);
-    entries.forEach(({ k, text }, i) => {
-      const kx = cx + 7 + (i % 2) * Math.floor((cw - 14) / 2),
-        ky = top + 17 + Math.floor(i / 2) * 11;
-      drawText(ctx, text, kx + this.keycap(kx, ky, k) + 4, ky + 1, 1, INK.sandLight);
-    });
-    return top + ch + 10;
+  // The hint up (hints.ts): the key's cap and its word over what asks for it, in the world. On
+  // touch the deck's button carries the word, so the word alone is drawn.
+  private drawHint() {
+    const up = this.hints.up;
+    if (!up || !this.fighting()) return;
+    const { ctx, L } = this;
+    const caps = touch() ? [] : LESSONS[up.lesson].map((k) => nameOf(this.settings.keys[k]));
+    const word = L[up.lesson];
+    const width = caps.reduce((n, k) => n + textWidth(k) + 9, 0) + textWidth(word);
+    let x = Math.max(this.camX + 4, Math.min(this.camX + this.W - width - 4, up.x + 6 - width / 2));
+    const y = this.gy - 42;
+    for (const k of caps) x += this.keycap(x, y, k) + 3;
+    drawText(ctx, word, x, y + 1, 1, INK.goldLight, { outline: INK.soot });
   }
 
   private warning() {
@@ -4770,7 +4771,7 @@ class Mission {
     for (const sy of [y, y + h - 4])
       for (let r = 0; r < 4; r++)
         for (let x = -((r + run) % 10); x < W; x += 10) art.rect(ctx, x, sy + r, 5, 1, INK.gold);
-    if (Math.floor(t * 4) % 2 === 0 || reduced()) {
+    if (Math.floor(t * 4) % 2 === 0 || !this.fx.flash) {
       const s = fitScale(this.map.warning, W - 16, 2);
       drawText(
         ctx,
@@ -5121,24 +5122,6 @@ class Mission {
       y += row.height;
     }
   }
-  // Reduced motion: every chapter's skills, still, in pages when they do not fit.
-  private loadout() {
-    const { W } = this;
-    const bw = Math.min(W - 16, 270),
-      bx = Math.round((W - bw) / 2);
-    const rows = MAPS.map((m) => this.chapter(m)).flatMap((c) => [
-      this.textRow({ text: c.title, step: -1, x: bx + 8, ink: INK.gold }),
-      ...this.flow(
-        c.pickups.map((p, i) => ({
-          text: p.name.toUpperCase() + (i < c.pickups.length - 1 ? " ·" : ""),
-          on: true,
-        })),
-        bw - 16,
-      ).map((line) => this.flowRow({ line, step: -1, x: bx + 8 })),
-    ]);
-    this.pagedBox({ box: { x: bx, w: bw }, head: this.L.loadout, sub: "", rows });
-  }
-
   // A framed box with as many rows as fit above the end buttons; more, and pages take turns.
   private pagedBox({
     box,
@@ -5351,7 +5334,7 @@ class Mission {
   // Production going down: slices of the frame torn sideways, and the fault, flickering.
   private tornFrames(t: number) {
     const { ctx, W, H } = this;
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < (this.fx.shake ? 7 : 0); i++) {
       const y = Math.floor(rand(0, H - 8));
       const h = Math.floor(rand(3, 14));
       ctx.drawImage(this.canvas, 0, y, W, h, Math.round(rand(-10, 10)), y, W, h);

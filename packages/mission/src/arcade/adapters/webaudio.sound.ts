@@ -3,7 +3,6 @@
 import type { Heat, Hit, Tune } from "../../music/domain/song.ts";
 import { BAR, BOSS_TEMPO, chainNote, hitsAt } from "../../music/domain/song.ts";
 
-const MUTED = "mission-muted";
 const note = (n: number) => 440 * 2 ** ((n - 69) / 12); // MIDI number to hertz
 
 // `vary` nudges the pitch by up to that share, so a sound repeated a hundred times never grates;
@@ -36,14 +35,7 @@ export class Sound {
   private wanted: Heat = 0; // how hot the fight is, as the game last said
   private nextAt = 0;
   private stepDur = 0; // seconds the step being scheduled lasts
-  // A browser that blocks storage still plays, unmuted, and forgets the choice.
-  muted = (() => {
-    try {
-      return localStorage.getItem(MUTED) === "1";
-    } catch {
-      return false;
-    }
-  })();
+  muted = false; // the settings say (arcade/domain/settings.ts); the cabinet passes it on
 
   start() {
     if (this.ctx || !("AudioContext" in window)) return;
@@ -64,16 +56,10 @@ export class Sound {
     void this.ctx.resume();
   }
 
-  toggle() {
-    this.muted = !this.muted;
-    try {
-      localStorage.setItem(MUTED, this.muted ? "1" : "0");
-    } catch {
-      // kept for this visit only
-    }
+  mute(on: boolean) {
+    this.muted = on;
     if (this.ctx && this.master)
-      this.master.gain.setTargetAtTime(this.muted ? 0 : 0.5, this.ctx.currentTime, 0.02);
-    return this.muted;
+      this.master.gain.setTargetAtTime(on ? 0 : 0.5, this.ctx.currentTime, 0.02);
   }
 
   stop() {

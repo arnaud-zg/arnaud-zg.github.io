@@ -1,0 +1,93 @@
+---
+// A small arcade glyph for a footer: a wink to the visitor who knows a code, a nudge to the one
+// who does not. Hovered, focused or tapped, it hums a rhythm (arcade.ts) with a soft click a pulse
+// once the visitor has touched the page; under reduced motion it keeps still and keeps its title.
+// A press does nothing else: the code is typed, or swiped, on the page itself.
+interface Props { label?: string }
+const { label = "There is a code. You may know it." } = Astro.props;
+---
+<button type="button" class="arcade-hint" aria-label={label} title={label}>
+  <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" shape-rendering="crispEdges" fill="currentColor">
+    <rect x="9" y="2" width="6" height="2" /><rect x="8" y="4" width="8" height="4" /><rect x="9" y="8" width="6" height="2" />
+    <rect x="11" y="10" width="2" height="6" />
+    <rect x="4" y="16" width="16" height="2" /><rect x="2" y="18" width="20" height="4" />
+  </svg>
+</button>
+
+<style is:global>
+.arcade-hint {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink-lo);
+  opacity: 0.45;
+  cursor: pointer;
+  transition:
+    opacity 300ms var(--ease-out),
+    color 120ms var(--ease-out);
+}
+.arcade-hint:hover,
+.arcade-hint:focus-visible {
+  opacity: 1;
+}
+.arcade-hint:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.arcade-hint.is-lit {
+  color: var(--accent);
+}
+</style>
+
+<script>
+  import { pulsesOf } from "../arcade";
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  // A click a pulse, soft and short, only once the visitor has touched the page: the browser's
+  // own rule for sound, and ours.
+  let audio: AudioContext | undefined;
+  const click = () => {
+    if (!navigator.userActivation?.hasBeenActive || !("AudioContext" in window)) return;
+    audio ??= new AudioContext();
+    const t = audio.currentTime;
+    const osc = audio.createOscillator();
+    const gain = audio.createGain();
+    osc.type = "square";
+    osc.frequency.value = 1760;
+    gain.gain.setValueAtTime(0.02, t);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.03);
+    osc.connect(gain).connect(audio.destination);
+    osc.start(t);
+    osc.stop(t + 0.04);
+  };
+  document.querySelectorAll<HTMLElement>(".arcade-hint").forEach((hint) => {
+    let timers: number[] = [];
+    const stop = () => {
+      timers.forEach((id) => clearTimeout(id));
+      timers = [];
+      hint.classList.remove("is-lit");
+    };
+    const hum = () => {
+      stop();
+      if (still.matches) return;
+      for (const { at, lit } of pulsesOf()) {
+        const on = () => {
+          hint.classList.add("is-lit");
+          click();
+        };
+        timers.push(window.setTimeout(on, at));
+        timers.push(window.setTimeout(() => hint.classList.remove("is-lit"), at + lit));
+      }
+    };
+    hint.addEventListener("pointerenter", hum);
+    hint.addEventListener("focus", hum);
+    hint.addEventListener("click", hum); // a tap: there is no hover
+    hint.addEventListener("pointerleave", stop);
+    hint.addEventListener("blur", stop);
+  });
+</script>

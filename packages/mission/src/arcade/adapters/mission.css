@@ -328,6 +328,10 @@
 .op-key:active {
   translate: 0 3px;
 }
+/* One thumb (settings.ts): the stick is the whole deck and the one button; the four buttons go. */
+.op[data-thumb] .op-buttons {
+  display: none;
+}
 @media (max-width: 560px) {
   .op-tools {
     top: 8px;
