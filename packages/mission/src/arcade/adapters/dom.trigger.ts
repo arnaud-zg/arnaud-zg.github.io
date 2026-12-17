@@ -9,7 +9,7 @@ const source = document.querySelector("script[data-mission]");
 if (source) {
   let history: CodeKey[] = [];
   let loading = false;
-  const launch = async () => {
+  const launch = async (began: "code" | "button") => {
     if (loading) return;
     loading = true;
     try {
@@ -19,7 +19,7 @@ if (source) {
         import("./canvas.game.ts"),
       ]);
       const data = missionDataOf(source.textContent);
-      if (data) start(data);
+      if (data) start(data, began);
     } finally {
       loading = false;
     }
@@ -28,7 +28,7 @@ if (source) {
     if (!key) return;
     const next = pushCode(history, key);
     history = next.history;
-    if (next.done) void launch();
+    if (next.done) void launch("code");
   };
   addEventListener("keydown", (e) => {
     if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -55,6 +55,6 @@ if (source) {
     { passive: true },
   );
   document.addEventListener("click", (e) => {
-    if (closestTo({ target: e.target, selector: "[data-mission-start]" })) void launch();
+    if (closestTo({ target: e.target, selector: "[data-mission-start]" })) void launch("button");
   });
 }

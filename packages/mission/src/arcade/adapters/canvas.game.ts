@@ -9,6 +9,7 @@
 // (rules.ts), never the score. Every message stops the game until Space carries on.
 // Reduced motion plays too, with the shake, the weather, the afterimages and the flashes off
 // (settings.ts); the pause menu holds every switch.
+import type { Stencil } from "../../campaign/domain/levels/catalog/eggs.ts";
 import type { FoeLook, Shift, Trait } from "../../campaign/domain/levels/catalog/foes.ts";
 import type { PropId } from "../../campaign/domain/levels/catalog/items.ts";
 import type { Chapter, Pickup } from "../../campaign/domain/loadout.ts";
@@ -28,6 +29,7 @@ import type { Settings, Row as Switch } from "../domain/settings.ts";
 import type { Arena, Mechanic, Target } from "./canvas.bosses.ts";
 import type { Played } from "./web.share.ts";
 import { COLLEAGUES } from "../../campaign/domain/levels/catalog/colleagues.ts";
+import { WORDS } from "../../campaign/domain/levels/catalog/eggs.ts";
 import { EXERCISES } from "../../campaign/domain/levels/catalog/exercises.ts";
 import { FOES, ROSTERS } from "../../campaign/domain/levels/catalog/foes.ts";
 import { HAPTICS } from "../../campaign/domain/levels/catalog/haptics.ts";
@@ -128,6 +130,7 @@ import { effectsOf, firesAlone, toggle } from "../domain/settings.ts";
 import { mechanicOf } from "./canvas.bosses.ts";
 import { Colleagues } from "./canvas.colleagues.ts";
 import * as art from "./canvas.draw.ts";
+import { Eggs } from "./canvas.eggs.ts";
 import { Whiteboard } from "./canvas.exercise.ts";
 import { drawPlaced } from "./canvas.layout.ts";
 import { Menu } from "./canvas.menu.ts";
@@ -260,6 +263,7 @@ type Crate = {
   p: Pickup | undefined;
   weapon: WeaponId;
   holds: Loot; // what the ladder put in it, beside the skill
+  stencil?: Stencil; // an egg's tag (catalog/eggs.ts)
   x: number;
   y: number;
   seed: number;
@@ -347,7 +351,7 @@ const touch = () => matchMedia("(pointer: coarse)").matches;
 const flag = (name: string) => new URLSearchParams(location.search).has(name); // ?name, for testers
 
 let open = false;
-export const start = (data: MissionData) => {
+export const start = (data: MissionData, began: "code" | "button" = "code") => {
   if (open) return;
   open = true;
   const now = new Date();
@@ -356,6 +360,7 @@ export const start = (data: MissionData) => {
     orderMaps(MAPS, ODDS, MOMENTS, now),
     pickMap(MAPS, ODDS, MOMENTS, now).note,
     () => (open = false),
+    began,
   );
 };
 
@@ -523,9 +528,34 @@ class Mission {
   private caffeineUntil = 0;
   private debugUntil = 0; // a rubber duck heard it all: the boss's weak points show
   private readonly haptics = hapticsOf({ allowed: () => this.settings.haptics });
+  // The easter eggs (canvas.eggs.ts): the cabinet reports each trigger and plays nothing itself.
+  private readonly eggs = new Eggs({
+    now: () => this.t,
+    frame: () => ({ ctx: this.ctx, W: this.W, gy: this.gy, camX: this.camX }),
+    map: () => this.map,
+    hero: () => this.hero,
+    boss: () => {
+      const b = this.boss;
+      return b && { phase: b.phase, ratio: b.hp / b.max, x: b.x, top: this.gy - BOSS.h - b.hop };
+    },
+    crates: () => this.crates,
+    screen: () => (this.paused ? "pause" : this.phase === "title" ? "title" : undefined),
+    waiting: () => this.menu.waiting,
+    tier: () => this.hand.tier,
+    sound: this.sound,
+    say: (text) => this.say(text),
+    buzz: () => this.haptics.buzz(HAPTICS.start), // ↑ ↑ ↓ ↓, in the hand
+    points: (n) => (this.score += n),
+    repay: () => this.ledger.repay({ amount: 1, stage: this.stage }),
+    drop: (kind, at) => this.drop(kind, at),
+    crate: (x) => this.placeCrate(x, this.gy - 10, false),
+    solve: (x) => this.solveBoard(x),
+    shift: () => (this.shift = this.shift === "light" ? "dark" : "light"),
+  });
   private targetsNow: readonly Target[] = []; // the weak points a blow was just tested against
-  // Light: office hours; dark: the night shift. Read once from the site, as the mission opens.
-  private readonly shift: Shift;
+  // Light: office hours; dark: the night shift. Read once from the site, as the mission opens;
+  // one egg swaps them.
+  private shift: Shift;
   private introduced = new Set<string>(); // foe names already called out on this map
   private slowUntil = 0; // a nit landed: the hero walks slower until then
   private busyUntil = 0; // a meeting invite landed: no shooting until then
@@ -569,6 +599,7 @@ class Mission {
     private readonly order: readonly MissionMap[],
     private readonly note: string | undefined,
     private readonly done: () => void,
+    began: "code" | "button",
   ) {
     const first = order.at(0);
     if (!first) throw new Error("No mission map");
@@ -592,7 +623,7 @@ class Mission {
     this.sound.start();
     this.sound.mute(!this.settings.sound);
     this.go("boot");
-    this.haptics.buzz(HAPTICS.start); // ↑ ↑ ↓ ↓, in the hand
+    if (began === "code") this.eggs.fire({ kind: "code", code: "konami", screen: "page" });
     this.say(`${this.L.boot}. ${this.map.title}. ${this.L.press}.`);
     this.last = performance.now();
     this.raf = requestAnimationFrame(this.frame);
@@ -1056,8 +1087,9 @@ class Mission {
     // it stays the game's, so a tool reached with Tab never toggles under a jump.
     const onTool = closestTo({ target: e.target, selector: ".op-tools" });
     if (onControl && (k === "enter" || (k === " " && !(onTool && this.fighting())))) return;
-    if (this.paused && this.menu.keydown(e.key)) return e.preventDefault(); // a row took its new key
     const key = keyOf(e.key, this.settings.keys);
+    this.eggs.type(e.key, key); // a code, on the title or in pause
+    if (this.paused && this.menu.keydown(e.key)) return e.preventDefault(); // a row took its new key
     if (k === "m" && !key) return this.flip("sound");
     if (!key) return;
     e.preventDefault();
@@ -1134,6 +1166,7 @@ class Mission {
     this.sound.music(on ? undefined : this.map.music, Boolean(this.boss));
     if (on) this.menu.open();
     else this.say("");
+    if (on) this.eggs.did("paused");
   }
 
   private fighting() {
@@ -1173,6 +1206,8 @@ class Mission {
     this.pad.hidden = this.deck.mode === "none" || this.tooSmall; // the deck stays put
     this.pauseBtn.hidden = !this.fighting(); // pause anywhere, on every pointer
     if (phase === "title") this.stamps = [];
+    if (phase === "title" && this.stage === 0) this.eggs.run(); // a run starts here
+    if (phase === "title") this.eggs.fire({ kind: "time", date: new Date() });
     if (phase === "select")
       this.say(
         `${this.L.select}. ${this.L.hero}. ${this.L.heroLine}. Three more, ${this.L.locked.toLowerCase()}.`,
@@ -1234,6 +1269,7 @@ class Mission {
 
   // A new map: the level back to its start; the run (score, lives, skills found) carries on.
   private resetMap() {
+    this.eggs.enter();
     Object.assign(this, {
       camX: 0,
       lockAt: undefined,
@@ -1439,6 +1475,7 @@ class Mission {
     const inSight = this.foes.filter((f) => f.x > this.camX - 8 && f.x < this.camX + this.W).length;
     const streak = this.t - this.lastKill <= CHAIN ? this.chain : 0;
     this.sound.heat(heatOf({ boss: Boolean(this.boss), foes: inSight, chain: streak }));
+    this.eggs.tick();
     switch (this.phase) {
       case "boot":
         return this.updateBoot(dt);
@@ -1531,7 +1568,8 @@ class Mission {
   private checkpoint() {
     const { map, here } = this;
     const run = { ...here, x: this.camX, length: map.length, par: map.par, lives: this.lives };
-    this.hand = handOf(tierOf(distanceFromPar(run), this.hand.tier), this.settings.assist);
+    const tier = this.eggs.cheated() ? "principal" : tierOf(distanceFromPar(run), this.hand.tier);
+    this.hand = handOf(tier, this.settings.assist);
     this.shield = this.hand.shield;
   }
 
@@ -1701,8 +1739,9 @@ class Mission {
     const p = this.chapter().pickups.at(this.crateIndex);
     const weapon = weaponOf(this.map.loot, this.crateIndex);
     const holds = crateOf(this.hand.tier, Math.random());
+    const stencil = this.eggs.stencil(x, chute);
     this.crateIndex++;
-    this.crates.push({ p, weapon, holds, x, y, seed: rand(0, 6), floor: chute ? -1 : y });
+    this.crates.push({ p, weapon, holds, stencil, x, y, seed: rand(0, 6), floor: chute ? -1 : y });
   }
 
   private spawnFoe(kind: FoeKind, from: "right" | "left", lock: number, extra: boolean) {
@@ -2020,9 +2059,23 @@ class Mission {
       return;
     }
     s.life = 0;
+    const board = s.prop === "duck" ? this.boardNear(s.x) : undefined;
+    if (board) this.eggs.did("duck", { x: board.x, y: this.gy - 30 });
     if (prop.splash) return this.blast(s.x, Math.min(s.y, this.gy - 2), prop.splash, 1);
     this.burst(s.x, s.y, 8, [INK.stoneLight, INK.soot], 60);
     this.sound.thud();
+  }
+
+  // A whiteboard still to do, where a rubber duck landed: thrown at it, the duck solves it.
+  private boardNear(x: number) {
+    return this.boards.find((b) => !b.used && !b.kiosk && Math.abs(b.x - x) < 14);
+  }
+  private solveBoard(x: number) {
+    const board = this.boardNear(x);
+    if (!board) return;
+    board.used = true;
+    const done = this.here.exercises;
+    this.here.exercises = { ...done, asked: done.asked + 1, solved: done.solved + 1 };
   }
 
   private drawProps() {
@@ -2062,6 +2115,7 @@ class Mission {
       labels: this.L,
       context: () => this.ledger.contextName() ?? this.L.booking,
       fluent: () => this.ledger.speaksTheLanguage() || this.t < this.debugUntil,
+      root: () => this.eggs.root(),
       owes: (reason) => this.ledger.reasons().includes(reason),
       note: ({ x, y, text, bad }) =>
         this.notes.push({ x, y, text, t: 0, color: bad ? INK.rust : INK.goldLight }),
@@ -2108,6 +2162,7 @@ class Mission {
     if (h.kind === "nit" && this.hero.guard && front) {
       this.score += POINTS.nit;
       this.notes.push({ ...at, text: this.L.resolved, t: 0, color: INK.goldLight });
+      this.eggs.fire({ kind: "colleague", id: "nitpicker", deed: "guarded", at });
       return;
     }
     if (h.kind === "nit") this.slowUntil = this.t + 1.2;
@@ -2225,6 +2280,7 @@ class Mission {
       hero.ground = false;
       hero.vy = 20;
       this.jumper.fall();
+      this.eggs.fire({ kind: "place", map: this.map.id, how: "drop", x: hero.x + 8 });
       return;
     }
     hero.vy = -JUMP.speed;
@@ -2402,7 +2458,7 @@ class Mission {
     else if (kind === "rocket") this.sound.rocket();
     else if (kind === "flame") this.sound.flame();
     else this.sound.shoot(hero.weapon === "rapid");
-    if (hero.weapon !== "pistol" && --hero.ammo <= 0) {
+    if (hero.weapon !== "pistol" && !this.eggs.cheated() && --hero.ammo <= 0) {
       hero.weapon = "pistol";
       hero.ammo = Infinity;
       this.sound.empty();
@@ -2537,6 +2593,7 @@ class Mission {
     this.banners.push({ title: L[move.id], t: 0, dur: 1.2 });
     this.say(L[move.id]);
     this.shake = Math.max(this.shake, 3);
+    if (move.id === "force") this.eggs.fire({ kind: "code", code: "force", screen: "fight" });
     const moves = {
       dash: () => this.dashMove(),
       rollback: () => this.rollMove(),
@@ -2734,12 +2791,11 @@ class Mission {
 
   // Assist's shield: the hit lands on it instead, and the hero gets a breath.
   private shieldTakesIt() {
-    const { hero, L } = this;
+    const { hero } = this;
     this.shield--;
     hero.inv = Math.max(hero.inv, 1.2);
     this.sound.parry();
-    this.banners.push({ title: L.worksOnMyMachine, t: 0, dur: 1.6 });
-    this.say(L.worksOnMyMachine);
+    this.eggs.did("shield", { x: hero.x + 8, y: hero.feet - 30 });
     this.burst(hero.x + 8, hero.feet - 9, 10, [INK.goldLight, "#ffffff"], 70);
   }
 
@@ -2768,19 +2824,26 @@ class Mission {
 
   // A weapon from the map's loot, falling where the hero comes back. It holds no skill.
   private supplyDrop() {
-    const loot = this.map.loot;
-    const weapon = loot.at(Math.floor(Math.random() * loot.length)) ?? "rapid";
-    this.items.push({
-      kind: "weapon",
-      weapon,
-      x: this.camX + 58,
-      y: -14,
-      vy: 0,
-      t: 0,
-      floor: this.gy - 9,
-    });
+    this.drop("weapon", { x: this.camX + 58, y: -14, vy: 0 });
     this.banners.push({ title: this.L.supply, t: 0, dur: 1.4 });
     this.say(this.L.supply);
+  }
+
+  // Something falls where it was earned: a supply, a mate's gift, an egg's. A weapon is one of
+  // the map's loot.
+  private drop(kind: Loot, at: { x: number; y: number; vy?: number; floor?: number }) {
+    const loot = this.map.loot;
+    const weapon = loot.at(Math.floor(Math.random() * loot.length)) ?? "rapid";
+    const { x, y, vy = -80, floor = this.gy - 9 } = at;
+    this.items.push({
+      kind,
+      weapon: kind === "weapon" ? weapon : undefined,
+      x,
+      y,
+      vy,
+      t: 0,
+      floor,
+    });
   }
 
   private carryOn() {
@@ -2890,6 +2953,7 @@ class Mission {
     if (f.trait === "undead" && !f.revived && !this.blasting) {
       f.revived = true;
       f.hp = 2;
+      this.eggs.did("zombie", { x: f.x + f.w / 2, y: f.y - 12 });
       this.notes.push({
         x: f.x + f.w / 2,
         y: f.y - 4,
@@ -2950,6 +3014,7 @@ class Mission {
     this.score += POINTS.crate;
     this.burst(c.x + 6, c.y + 5, 16, [INK.khaki, "#d29a55", "#8a5a2b", INK.soot], 90);
     this.boomAt(c.x + 6, c.y + 5, 7, 0.35);
+    if (c.stencil) this.eggs.fire({ kind: "crate", stencil: c.stencil, at: { x: c.x, y: c.y } });
     // What falls out carries the skill; an empty crate with no skill leaves only its points.
     if (c.holds !== "nothing" || c.p)
       this.items.push({
@@ -2973,6 +3038,7 @@ class Mission {
     this.score += POINTS.mate;
     this.sound.free();
     this.notes.push({ x: m.x + 6, y: m.feet - 22, text: "1000", t: 0, color: INK.goldLight });
+    this.eggs.did("mate", { x: m.x + 6, y: m.feet - 32 }, this.freed);
   }
 
   // A pickup gives what it holds, then the skill it carries, if any: the card names both.
@@ -3081,6 +3147,7 @@ class Mission {
             if (aiming < tune.shooters) {
               [f.state, f.timer] = ["aim", tune.warn];
               aiming++;
+              if (f.facing === hero.facing) this.eggs.did("spotted", { x: f.x + f.w / 2, y: f.y });
             } else f.timer = rand(0.2, 0.5);
           }
         } else if (f.timer <= 0) {
@@ -3647,14 +3714,7 @@ class Mission {
     for (const m of this.mates) {
       m.t += dt;
       if (m.state === "free" && m.t > 0.8 && m.t - dt <= 0.8)
-        this.items.push({
-          kind: m.gift,
-          x: m.x + 2,
-          y: m.feet - 14,
-          vy: -80,
-          t: 0,
-          floor: m.feet - 9,
-        });
+        this.drop(m.gift, { x: m.x + 2, y: m.feet - 14, floor: m.feet - 9 });
       if (m.state === "free" && m.t > 1.2) m.x -= 70 * dt;
     }
     this.mates = this.mates.filter((m) => m.x > this.camX - 30);
@@ -3809,6 +3869,7 @@ class Mission {
 
   // ── The debrief ────────────────────────────────────────────────────────────────────────────
   private rank() {
+    if (this.eggs.cheated()) return WORDS.cheated;
     const { deaths, fired, landed } = this.here;
     const pickups = this.chapter().pickups;
     const skills = pickups.filter((p) => this.got.includes(p)).length;
@@ -3838,6 +3899,7 @@ class Mission {
       weights: TALLY,
     });
     this.score = Math.max(0, this.score + bonusOf(this.review));
+    this.eggs.did("score", undefined, this.score);
   }
   private stats() {
     const secs = Math.round(this.seconds);
@@ -4084,6 +4146,7 @@ class Mission {
         align: "center",
       });
     }
+    this.eggs.draw();
     this.drawHint();
     ctx.restore();
   }
@@ -4523,7 +4586,7 @@ class Mission {
     const pw = textWidth(word, s) + 24,
       ph = GLYPH_H * s + 20;
     const hero = this.sp.hero.at(0);
-    const note = this.stage > 0 ? L.nextUnlocked : (this.note ?? "");
+    const note = this.stage > 0 ? L.nextUnlocked : (this.note ?? this.eggs.note() ?? "");
     const chapterLine = `${L.chapter} ${MAPS.indexOf(map) + 1} · ${this.chapter().title}`;
     // Five pieces at most (hud.ts): the note, or else the rarity, is the one line of small print.
     const { placed } = column({
@@ -4842,6 +4905,7 @@ class Mission {
         debt: this.ledger.total(),
         chain: this.chain,
         hits: this.hits.count,
+        egg: this.eggs.label(),
         keys: touch() ? undefined : this.keysUsed.size,
         tier: this.hand.tier,
         heat: this.heat,
@@ -4972,6 +5036,10 @@ class Mission {
     const rows: Row[] = [
       this.scoreRow({ step: 0, edges }),
       ...facts,
+      ...this.eggs.reviews().map((text) => ({
+        ...this.textRow({ text, step: last, x: W / 2, ink: INK.goldLight, align: "center" }),
+        rank: 2,
+      })),
       ...(tail ? wrap(tail, inner) : []).map((text) => ({
         ...this.textRow({ text, step: last, x: W / 2, ink: INK.gold, align: "center" }),
         rank: 2,

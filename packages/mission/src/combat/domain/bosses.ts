@@ -17,8 +17,32 @@ export type Mechanic =
 // ── Strangler fig: the seam to extract now is the first still standing, the least coupled ──
 export const litSeam = (healths: readonly number[]) => healths.findIndex((h) => h > 0);
 export const OFF_SEAM = 0.1; // a blow on a coupled seam: a distributed monolith, barely a dent
-export const seamBlow = ({ lit, row, damage }: { lit: number; row: number; damage: number }) =>
-  row === lit ? damage : damage * OFF_SEAM;
+export const seamBlow = ({
+  lit,
+  row,
+  damage,
+  root = false, // as root (the sudo window below) a blow lands in full on any seam
+}: {
+  lit: number;
+  row: number;
+  damage: number;
+  root?: boolean;
+}) => (row === lit || root ? damage : damage * OFF_SEAM);
+
+// ── sudo: a root token, held from its crate (campaign/domain/levels/catalog/eggs.ts), opens a
+// window at the strangler's second phase, once the gateway is down and the seams show; for the
+// window every blow lands in full. It opens once, and only on the strangler ────────────────────
+export const SUDO = { window: 10, phase: 2 } as const; // seconds root holds; the phase that opens it
+export type Sudo = { readonly held: boolean; readonly openedAt?: number };
+export const sudoAt = (
+  sudo: Sudo,
+  { mechanic, phase, now }: { mechanic: Mechanic["kind"]; phase: number; now: number },
+): Sudo =>
+  sudo.held && sudo.openedAt === undefined && mechanic === "strangler" && phase >= SUDO.phase
+    ? { held: true, openedAt: now }
+    : sudo;
+export const isRoot = (sudo: Sudo, now: number) =>
+  sudo.openedAt !== undefined && now - sudo.openedAt < SUDO.window;
 
 // ── Pruning ──────────────────────────────────────────────────────────────────────────────────
 export const importersOf = ({

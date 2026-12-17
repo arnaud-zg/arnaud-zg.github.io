@@ -62,6 +62,9 @@ export class Menu {
   private page: Page = "settings";
   private at = 0;
   private listening = false; // a row waits for its new key
+  get waiting() {
+    return this.listening; // while it does, no code is read (input/domain/code.ts, codeKeyOf)
+  }
   private refused: { by: Key | "kept"; until: number } | undefined;
   private boxes: { y: number; h: number }[] = []; // where each row was drawn, for a tap
   private now = 0;

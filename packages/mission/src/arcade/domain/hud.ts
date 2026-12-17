@@ -26,6 +26,7 @@ const IDS = [
   "debt",
   "chain",
   "hits",
+  "egg",
   "keys",
   "tier",
 ] as const;
@@ -60,6 +61,7 @@ export const ELEMENTS: Readonly<Record<Id, Element>> = {
   debt: element("change", "pop", "rust"),
   chain: element("change", "pop", "shine", { scale: 2 }),
   hits: element("change", "pop", "goldLight"),
+  egg: element("change", "pop", "goldLight"),
   keys: element("change", "foot", "sandLight", { kind: "keys" }),
   tier: element("debug", "pop", "sand"),
 };
@@ -81,6 +83,7 @@ export type Fight = {
   readonly debt: number;
   readonly chain: number;
   readonly hits: number;
+  readonly egg: string | undefined; // the last easter egg's words (catalog/eggs.ts), while they hold
   readonly keys: number | undefined; // keys a keyboard player has used so far; undefined on touch
   readonly tier: Tier;
   readonly heat: number;
@@ -99,6 +102,7 @@ export const valuesOf = (f: Fight): Values => ({
   debt: f.debt > 0 ? `${f.words.debt} ${f.debt}` : undefined,
   chain: f.chain >= 2 ? `X${multiplierOf(f.chain)}` : undefined,
   hits: f.hits >= 2 ? `${f.hits} ${f.words.hits}` : undefined,
+  egg: f.egg,
   keys: f.keys,
   tier: `${f.tier} ${f.heat.toFixed(2)}`,
 });

@@ -50,7 +50,7 @@ export const missionLabels = {
   continue: "CONTINUE?",
   paused: "PAUSED",
   // The pause menu: one row a setting (arcade/domain/settings.ts), the keys page, and how to
-  // move through them. Assist's shield says a word when it takes a hit.
+  // move through them. What Assist's shield says when it takes a hit is an egg (catalog/eggs.ts).
   menuSound: "SOUND",
   menuHaptics: "VIBRATION",
   menuAssist: "ASSIST",
@@ -69,7 +69,6 @@ export const missionLabels = {
   takenBy: "TAKEN: {name}",
   keptKey: "THE PAGE KEEPS THAT ONE",
   resetKeys: "RESET THE KEYS",
-  worksOnMyMachine: "WORKS ON MY MACHINE",
   rapid: "RAPID FIRE",
   spread: "SPREAD SHOT",
   rocket: "HOMING ROCKETS",
