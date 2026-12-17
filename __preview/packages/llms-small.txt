@@ -1,0 +1,588 @@
+<SYSTEM>This is the abridged developer documentation for packages</SYSTEM>
+
+# Packages
+
+> 2 packages, 12 pages of docs, each from its repository at a release.
+
+2 packages, 12 pages of docs, each from its repository at a release. * [🛡️expo-native-guard→](/__preview/packages/expo-native-guard/)v0.2.2 Keep testing in Expo Go when your app uses native-only libraries: each one shows a clearly marked fallback instead of crashing the app. Install`npm install expo-native-guard`Copy * [Tutorial](/__preview/packages/expo-native-guard/tutorial/) * [How-to guides](/__preview/packages/expo-native-guard/how-to/) * [Reference](/__preview/packages/expo-native-guard/reference/) * [Explanation](/__preview/packages/expo-native-guard/explanation/) * [Changelog](/__preview/packages/expo-native-guard/changelog/) [npm ↗](https://www.npmjs.com/package/expo-native-guard)[GitHub ↗](https://github.com/arnaud-zg/js-packages/tree/HEAD/packages/expo-native-guard) * [🚀migration-preflight→](/__preview/packages/migration-preflight/)v0.4.2 Catch migrations that break on real data in your tests, not in production: seed rows, replay Drizzle, Prisma or SQL migrations, check each one. Install`npm install migration-preflight`Copy * [Tutorial](/__preview/packages/migration-preflight/tutorial/) * [How-to guides](/__preview/packages/migration-preflight/how-to/) * [Reference](/__preview/packages/migration-preflight/reference/) * [Explanation](/__preview/packages/migration-preflight/explanation/) * [Plugins: postgres](/__preview/packages/migration-preflight/plugins/postgres/) * [Plugins: sqlite](/__preview/packages/migration-preflight/plugins/sqlite/) * [Changelog](/__preview/packages/migration-preflight/changelog/) [npm ↗](https://www.npmjs.com/package/migration-preflight)[GitHub ↗](https://github.com/arnaud-zg/migration-preflight/tree/HEAD/packages/migration-preflight)
+
+# 🛡️ expo-native-guard
+
+> Keep testing in Expo Go when your app uses native-only libraries: each one shows a clearly marked fallback instead of crashing the app.
+
+![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg) ![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?logo=typescript\&logoColor=white) ![ESM Ready](https://img.shields.io/badge/ESM-Ready-green) ![Node >=22](https://img.shields.io/badge/node-%3E%3D22-339933?logo=node.js\&logoColor=white) | Library | Version | Downloads | | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | | [`expo-native-guard`](/__preview/packages/expo-native-guard/) | [![expo-native-guard npm version](https://img.shields.io/npm/v/expo-native-guard.svg?label=npm)](https://www.npmjs.com/package/expo-native-guard) | [![expo-native-guard npm downloads](https://img.shields.io/npm/dm/expo-native-guard.svg?label=downloads)](https://npm-stat.com/charts.html?package=expo-native-guard) | **Open every screen in Expo Go without a crash: a component that needs its own native module shows a fallback there, and the real thing in a dev build.** Expo Go only bundles Expo’s own native modules, so any package with its own native binding (Nitro modules like `react-native-vision-camera`, TurboModules like `react-native-onesignal`, a custom Expo module like `expo-mascot`) throws at import or resolution time. This package makes that a controlled, visible fallback instead of a crash. 
+```
+flowchart LR
+    APP["Your screen"] --> GUARD["createExpoGoAwareComponent"]
+    GUARD -->|"dev build or store app"| NATIVE["native loader: the real component"]
+    GUARD -->|"Expo Go"| FALLBACK["expoGo loader + 'Expo Go' badge"]
+```
+ ![In Expo Go, a camera screen shows a 'Pick a photo instead' fallback inside a dotted red border with a 'CameraView · Expo Go' badge](https://raw.githubusercontent.com/arnaud-zg/js-packages/main/packages/expo-native-guard/assets/expo-go-fallback.png) In Expo Go, the camera screen shows its fallback with the badge. In a development build or the store app, the real camera shows and the badge never appears. ## ⚡ Install [Section titled “⚡ Install”](#-install) 
+```bash
+npm install expo-native-guard
+```
+ 
+```tsx
+import { createExpoGoAwareComponent } from "expo-native-guard";
+
+
+export const CameraView = createExpoGoAwareComponent("CameraView", {
+  native: () => import("./CameraView"),
+  expoGo: () => import("./CameraView.expoGo"),
+});
+```
+ Use `import()` loaders first: * **Expo Go never loads the native module**, because both loaders are functions. * **Both components are typed from their modules**, so a fallback whose props drift from the native ones is a type error. * **The `expoGo` result is marked**: it is wrapped with `withExpoGoIndicator`, using the given name. Need the component on the first frame, or synchronous tests? See [choose a loader](/__preview/packages/expo-native-guard/explanation/#choose-a-loader). ## 🩹 Fixes Expo Go crashes from native code [Section titled “🩹 Fixes Expo Go crashes from native code”](#-fixes-expo-go-crashes-from-native-code) Any library with its own native code crashes Expo Go. The message depends on the library, for example: 
+```text
+Error: Cannot find native module 'MyNativeModule'
+```
+ Step by step: [Fix native module errors in Expo Go](/__preview/packages/expo-native-guard/how-to/#fix-a-native-module-error-in-expo-go). ## ⚙️ Usage [Section titled “⚙️ Usage”](#️-usage) `loadExpoGoAwareModule` is the lower-level primitive `createExpoGoAwareComponent` is built on. It picks between two loaders for any value, not just a component: 
+```ts
+export const CameraView = loadExpoGoAwareModule({
+  native: () => require("./CameraView").CameraView,
+  expoGo: () => require("./CameraView.expoGo").CameraView,
+});
+```
+ `resolveUnlessExpoGo` is for a single native lookup (`requireNativeModule`/`requireNativeView`) rather than two full implementations. It returns `null` in Expo Go instead of throwing, so the caller can fall back to a plain JS/RN implementation: 
+```ts
+const NativeView = resolveUnlessExpoGo(() => requireNativeView<Props>("MyNativeView"));
+
+
+export default function MyView(props: Props) {
+  const View = NativeView ?? MyFallbackView;
+  return <View {...props} />;
+}
+```
+ `withExpoGoIndicator` adds a dotted red border and a `<name> · Expo Go` badge to a fallback. Use it directly only when composing `loadExpoGoAwareModule` by hand: 
+```tsx
+expoGo: () => withExpoGoIndicator(require("./CameraView.expoGo").CameraView, "CameraView"),
+```
+ ## 📋 Exports [Section titled “📋 Exports”](#-exports) `createExpoGoAwareComponent`, `loadExpoGoAwareModule`, `resolveUnlessExpoGo` and `withExpoGoIndicator`, all from `expo-native-guard`. `expo`, `react` and `react-native` are peer dependencies: `expo >=50.0.0`, `react-native >=0.73.0`. Source: `src/index.ts`. ## 📚 Documentation [Section titled “📚 Documentation”](#-documentation) | If you want to… | Read | | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------- | | learn by doing, from scratch | 🚀 [Tutorial](/__preview/packages/expo-native-guard/tutorial/) | | get a specific task done | 🛠️ [How-to guides](/__preview/packages/expo-native-guard/how-to/) | | look up a command, field or rule | 📖 [Reference](/__preview/packages/expo-native-guard/reference/) | | understand why it works this way | 💡 [Explanation](/__preview/packages/expo-native-guard/explanation/) | | fix a native module error in Expo Go | 🩹 [Fix native module errors](/__preview/packages/expo-native-guard/how-to/#fix-a-native-module-error-in-expo-go) | | see what changed in each release | 📜 [Changelog](https://github.com/arnaud-zg/js-packages/blob/main/packages/expo-native-guard/CHANGELOG.md) |
+
+# 💡 Explanation
+
+> Your app keeps opening in Expo Go even when it uses a library with its own native code, like a spare tyre that gets you home instead of a breakdown. The idea…
+
+Your app keeps opening in Expo Go even when it uses a library with its own native code, like a spare tyre that gets you home instead of a breakdown. The idea is to load that library only when it is needed, through a function, so Expo Go never runs the import that crashes it, and to show a badge so the fallback is never mistaken for the real thing. The cost is a loader to choose: `require()` is synchronous but untyped, `import()` is typed but asynchronous. ## Static vs dynamic import [Section titled “Static vs dynamic import”](#static-vs-dynamic-import) | Form | The module runs | | --------------------------------------------------- | ----------------------------- | | Static: `import { CameraView } from "./CameraView"` | At app start: crashes Expo Go | | `() => require("./CameraView")` | When called. Sync, but `any` | | Dynamic: `() => import("./CameraView")` | When called. Typed, but async | So the loaders are always functions. Which one: [Choose a loader](#choose-a-loader). ## Why `import()` loaders [Section titled “Why import() loaders”](#why-import-loaders) The factory picks the export named like the component from each module. Callers get the native props. A fallback that does not take them is a type error while you still work in Expo Go: 
+```text
+Types of property 'CameraView' are incompatible.
+```
+ The module loads once, when the component is created, and only on its branch. If the native module fails to load, the Expo Go fallback shows with its badge instead of a crash. ## Choose a loader [Section titled “Choose a loader”](#choose-a-loader) | You need | Use | Why | | -------------------------------------------------------------- | ----------- | ------------------------------------------------------ | | Most components | `import()` | Typed from the module, no cast, safe if the load fails | | The component on the first frame (inline text, no layout jump) | `require()` | `import()` renders nothing for about one frame | | Tests that render it with `getBy...`, no `await` | `require()` | `import()` needs `await findBy...` | | Code written for 0.1 | `require()` | It keeps working, no change needed | `require()` returns `any`, so cast each loader to its module. Without the cast, nothing compares the two components, and type-aware lint flags the loader. The cast form is in [How-to § Render on the first frame](/__preview/packages/expo-native-guard/how-to/#render-on-the-first-frame-with-require-loaders). ## Why the Expo Go fallback gets a visible indicator, not just a passing test [Section titled “Why the Expo Go fallback gets a visible indicator, not just a passing test”](#why-the-expo-go-fallback-gets-a-visible-indicator-not-just-a-passing-test) A unit test that mocks `isRunningInExpoGo()` proves each branch’s own logic in isolation. It doesn’t prove that what’s currently on screen, in a real Expo Go session, still matches the native branch a reviewer or QA pass exercised separately (or vice versa). `withExpoGoIndicator` is a runtime nudge for exactly that gap: it only ever renders when the app is actually running in Expo Go, never in a dev client or a production build. Seeing the badge is the signal “you’re looking at the fallback path: the native path is separate code and still needs its own pass before shipping.” It doesn’t replace testing either path; both loaders still need their own coverage, same as any other branch. ## Why the implementation layer stays thin [Section titled “Why the implementation layer stays thin”](#why-the-implementation-layer-stays-thin) Everything native-vs-Expo-Go specific belongs in the two loaders: the permission API shape, how a photo gets captured, how a native module is resolved. Anything that doesn’t depend on which environment is running belongs outside `expo-native-guard`, in whatever shared logic both loaders can call into. If a native and an Expo Go implementation of the same feature start looking like two large, mostly-duplicated files, that’s a sign shared logic hasn’t been factored out of the caller yet, not a sign this package needs new options. ## Why the indicator uses only `react-native` [Section titled “Why the indicator uses only react-native”](#why-the-indicator-uses-only-react-native) `withExpoGoIndicator` wraps the fallback in an internal `ExpoGoIndicator` component (the frame and the badge) styled with `StyleSheet.create` and nothing else: no UI or styling library beyond `react-native`. Tests render real `react-native` primitives via `react-native-web` (dev-only, see `vitest.config.ts`), not a hand-rolled stub, so its coverage exercises the same component tree shape a consumer would actually get. The package is published standalone (`tsdown` to `dist/`) because the problem it solves isn’t specific to any one app or monorepo.
+
+# 🛠️ How-to guides
+
+> The app crashes in Expo Go as soon as a library with its own native code is imported.
+
+* [Fix a native module error in Expo Go](#fix-a-native-module-error-in-expo-go) * [Guard a native-only component](#guard-a-native-only-component) * [Render on the first frame with `require()` loaders](#render-on-the-first-frame-with-require-loaders) * [Guard a value that is not a component](#guard-a-value-that-is-not-a-component) * [Guard a single native lookup instead of two full implementations](#guard-a-single-native-lookup-instead-of-two-full-implementations) * [Test the real library instead](#test-the-real-library-instead) ## Fix a native module error in Expo Go [Section titled “Fix a native module error in Expo Go”](#fix-a-native-module-error-in-expo-go) The app crashes in Expo Go as soon as a library with its own native code is imported. The message depends on the library, for example: 
+```text
+Error: Cannot find native module '...'
+```
+ Whatever the message, the fix is the same. Why it happens: [Explanation § Static vs dynamic import](/__preview/packages/expo-native-guard/explanation/#static-vs-dynamic-import). 1. Make one file the only one that imports the library: NativeThing.tsx 
+   ```tsx
+   export { Thing } from "any-native-library";
+   ```
+ 2. Write what Expo Go shows instead: NativeThing.expoGo.tsx 
+   ```tsx
+   import { Text } from "react-native";
+
+
+   export const Thing = () => <Text>Not available in Expo Go</Text>;
+   ```
+ 3. Guard it, then import this file everywhere else: Thing.ts 
+   ```tsx
+   import { createExpoGoAwareComponent } from "expo-native-guard";
+
+
+   export const Thing = createExpoGoAwareComponent("Thing", {
+     native: () => import("./NativeThing"),
+     expoGo: () => import("./NativeThing.expoGo"),
+   });
+   ```
+ 4. Remove every other static `import` of the library: one left anywhere still crashes Expo Go. In Expo Go the fallback renders with a `Thing · Expo Go` badge; everywhere else the real component loads. ## Guard a native-only component [Section titled “Guard a native-only component”](#guard-a-native-only-component) Give `createExpoGoAwareComponent` the export name plus one `import()` loader per implementation. Loaders are functions, never static imports, see [Explanation § Static vs dynamic import](/__preview/packages/expo-native-guard/explanation/#static-vs-dynamic-import): 
+```tsx
+import { createExpoGoAwareComponent } from "expo-native-guard";
+
+
+export const CameraView = createExpoGoAwareComponent("CameraView", {
+  native: () => import("./CameraView"),
+  expoGo: () => import("./CameraView.expoGo"),
+});
+```
+ A fallback whose props drift from the native ones is a type error, see [Explanation § Why `import()` loaders](/__preview/packages/expo-native-guard/explanation/#why-import-loaders). The `expoGo` result is wrapped with `withExpoGoIndicator` automatically, see [Reference § `withExpoGoIndicator`](/__preview/packages/expo-native-guard/reference/#withexpogoindicator) for what that renders. ## Render on the first frame with `require()` loaders [Section titled “Render on the first frame with require() loaders”](#render-on-the-first-frame-with-require-loaders) When the component must render on the first frame, use `require()` loaders, each cast to its module. When to pick which: [Explanation § Choose a loader](/__preview/packages/expo-native-guard/explanation/#choose-a-loader). 
+```tsx
+import { createExpoGoAwareComponent } from "expo-native-guard";
+
+
+export const CameraView = createExpoGoAwareComponent("CameraView", {
+  native: () => (require("./CameraView") as typeof import("./CameraView")).CameraView,
+  expoGo: () => (require("./CameraView.expoGo") as typeof import("./CameraView.expoGo")).CameraView,
+});
+```
+ ## Guard a value that is not a component [Section titled “Guard a value that is not a component”](#guard-a-value-that-is-not-a-component) For an SDK client or any other value, give `loadExpoGoAwareModule` the same two loaders: 
+```ts
+import { loadExpoGoAwareModule } from "expo-native-guard";
+
+
+export const payments = loadExpoGoAwareModule({
+  native: () => require("./NativePayments").payments,
+  expoGo: () => require("./NativePayments.expoGo").payments,
+});
+```
+ See [Reference § `loadExpoGoAwareModule`](/__preview/packages/expo-native-guard/reference/#loadexpogoawaremodule). ## Guard a single native lookup instead of two full implementations [Section titled “Guard a single native lookup instead of two full implementations”](#guard-a-single-native-lookup-instead-of-two-full-implementations) For a single `requireNativeModule`/`requireNativeView` call rather than a native/Expo Go pair, use `resolveUnlessExpoGo`. It returns `null` in Expo Go instead of throwing, so the caller falls back to a plain JS/RN implementation: 
+```ts
+import { resolveUnlessExpoGo } from "expo-native-guard";
+
+
+const NativeView = resolveUnlessExpoGo(() => requireNativeView<Props>("MyNativeView"));
+
+
+export default function MyView(props: Props) {
+  const View = NativeView ?? MyFallbackView;
+  return <View {...props} />;
+}
+```
+ ## Test the real library instead [Section titled “Test the real library instead”](#test-the-real-library-instead) To run the native code itself, use a [development build](https://docs.expo.dev/develop/development-builds/introduction/) instead of Expo Go. Guarded code needs no change: outside Expo Go it loads the native implementation. ## Example [Section titled “Example”](#example) [`examples/camera/index.ts`](https://github.com/arnaud-zg/js-packages/blob/eab7d5eea46421694b8e9b8064b6bcc797cd2a9d/packages/expo-native-guard/examples/camera/index.ts) guards a camera with `import()` loaders, beside its [native module](https://github.com/arnaud-zg/js-packages/blob/eab7d5eea46421694b8e9b8064b6bcc797cd2a9d/packages/expo-native-guard/examples/camera/CameraView.tsx) and its [Expo Go placeholder](https://github.com/arnaud-zg/js-packages/blob/eab7d5eea46421694b8e9b8064b6bcc797cd2a9d/packages/expo-native-guard/examples/camera/CameraView.expoGo.tsx). `src/__tests__/examples.integration.test.tsx` renders it in a development build and in Expo Go.
+
+# 📖 Reference
+
+> expo, react, and react-native are peer dependencies of expo-native-guard, not bundled: a consuming app always supplies its own, avoiding duplicate React…
+
+## Exports [Section titled “Exports”](#exports) | Package | Subpath | Resolves to | Needs | | ------------------- | ------- | --------------- | ------------------------------------------- | | `expo-native-guard` | `.` | `dist/index.js` | `expo`, `react`, `react-native` (peer deps) | `expo`, `react`, and `react-native` are peer dependencies of `expo-native-guard`, not bundled: a consuming app always supplies its own, avoiding duplicate React instances. Ranges are floors, not pins: `expo` requires `>=50.0.0`, the first SDK exporting `isRunningInExpoGo`; `react-native` requires its paired minimum, `>=0.73.0`. ## API [Section titled “API”](#api) ### `createExpoGoAwareComponent` [Section titled “createExpoGoAwareComponent”](#createexpogoawarecomponent) 
+```ts
+// import() loaders: typed from the modules, `name` picks the export.
+function createExpoGoAwareComponent<K extends string, N, E>(
+  name: K,
+  loaders: { native: () => Promise<N>; expoGo: () => Promise<E> },
+): ComponentType<PropsOf<N[K]>>;
+
+
+// require() loaders: the component renders on the first frame.
+function createExpoGoAwareComponent<P extends object>(
+  name: string,
+  loaders: { native: () => ComponentType<P>; expoGo: () => ComponentType<P> },
+): ComponentType<P>;
+```
+ Picks between a native and an Expo Go component. The `expoGo` result is wrapped with `withExpoGoIndicator(name)` automatically. Loaders are functions, never static imports, see [Explanation § Static vs dynamic import](/__preview/packages/expo-native-guard/explanation/#static-vs-dynamic-import). With `import()` loaders, `name` must be an export of both modules, and the fallback must take the native props. The component renders once its module loads, loads it once, and shows the Expo Go fallback if the native module fails to load. With `require()` loaders, cast each one to its module. Which to pick: [Explanation § Choose a loader](/__preview/packages/expo-native-guard/explanation/#choose-a-loader). ## `loadExpoGoAwareModule` [Section titled “loadExpoGoAwareModule”](#loadexpogoawaremodule) 
+```ts
+function loadExpoGoAwareModule<T>(loaders: { native: () => T; expoGo: () => T }): T;
+```
+ The lower-level primitive `createExpoGoAwareComponent` is built on: picks between two loaders for any value, not just a component. ## `resolveUnlessExpoGo` [Section titled “resolveUnlessExpoGo”](#resolveunlessexpogo) 
+```ts
+function resolveUnlessExpoGo<T>(resolve: () => T): T | null;
+```
+ For a single native lookup (`requireNativeModule`/`requireNativeView`) rather than two full implementations. Returns `null` in Expo Go instead of throwing. Equivalent to `loadExpoGoAwareModule({ native: resolve, expoGo: () => null })`. ## `withExpoGoIndicator` [Section titled “withExpoGoIndicator”](#withexpogoindicator) 
+```ts
+function withExpoGoIndicator<P extends object>(
+  Component: ComponentType<P>,
+  name: string,
+): ComponentType<P>;
+```
+ Wraps a component with a visible reminder that it’s a stand-in: a dotted red border and a `<name> · Expo Go` badge, built from plain `react-native` `View`/`Text`/`StyleSheet`, no other dependency. `createExpoGoAwareComponent` applies this automatically; only needed directly when composing `loadExpoGoAwareModule` by hand. ## Example [Section titled “Example”](#example) [`examples/camera/index.ts`](https://github.com/arnaud-zg/js-packages/blob/eab7d5eea46421694b8e9b8064b6bcc797cd2a9d/packages/expo-native-guard/examples/camera/index.ts) guards a camera with `import()` loaders, beside its [native module](https://github.com/arnaud-zg/js-packages/blob/eab7d5eea46421694b8e9b8064b6bcc797cd2a9d/packages/expo-native-guard/examples/camera/CameraView.tsx) and its [Expo Go placeholder](https://github.com/arnaud-zg/js-packages/blob/eab7d5eea46421694b8e9b8064b6bcc797cd2a9d/packages/expo-native-guard/examples/camera/CameraView.expoGo.tsx). `src/__tests__/examples.integration.test.tsx` renders it in a development build and in Expo Go.
+
+# 🚀 Tutorial
+
+> Stop a native-only import from crashing Expo Go.
+
+**Stop a native-only import from crashing Expo Go.** Expo Go only bundles Expo’s own native modules. Any package with its own native binding (a Nitro module, a TurboModule, a custom Expo module) throws at import or resolution time when it isn’t there. This walks through swapping in a visible fallback instead. ## 1. Install [Section titled “1. Install”](#1-install) 
+```sh
+npm install expo-native-guard
+```
+ ## 2. Write a native implementation and an Expo Go fallback [Section titled “2. Write a native implementation and an Expo Go fallback”](#2-write-a-native-implementation-and-an-expo-go-fallback) Two files, same export name: here, a native camera view and a placeholder for Expo Go: CameraView.tsx 
+```tsx
+import { requireNativeViewManager } from "expo-modules-core";
+
+
+export const CameraView = requireNativeViewManager<{ facing?: "front" | "back" }>("MyCamera");
+```
+ CameraView.expoGo.tsx 
+```tsx
+import { Text, View } from "react-native";
+
+
+export const CameraView = () => (
+  <View>
+    <Text>Camera preview isn't available in Expo Go.</Text>
+  </View>
+);
+```
+ ## 3. Wire them together with `createExpoGoAwareComponent` [Section titled “3. Wire them together with createExpoGoAwareComponent”](#3-wire-them-together-with-createexpogoawarecomponent) index.tsx 
+```tsx
+import { createExpoGoAwareComponent } from "expo-native-guard";
+
+
+export const CameraView = createExpoGoAwareComponent("CameraView", {
+  native: () => import("./CameraView"),
+  expoGo: () => import("./CameraView.expoGo"),
+});
+```
+ Both loaders are `import()` calls, not static imports. That matters, see [Explanation](/__preview/packages/expo-native-guard/explanation/#static-vs-dynamic-import). TypeScript also checks that the fallback takes the native props, see [Explanation § Why `import()` loaders](/__preview/packages/expo-native-guard/explanation/#why-import-loaders). ## 4. Run it [Section titled “4. Run it”](#4-run-it) 
+```sh
+npx expo start
+```
+ Open the app in **Expo Go**: `CameraView` renders the fallback, wrapped in a dotted red border with a `CameraView · Expo Go` badge, a visible reminder this is a stand-in, not the real thing. Open the same code in a **dev client** or a production build: `CameraView` renders the native view instead, no badge. Done. `expo-native-guard` is wired up. For the lower-level primitives (`loadExpoGoAwareModule`, `resolveUnlessExpoGo`, a `react`-free import) see [How-to guides](/__preview/packages/expo-native-guard/how-to/#guard-a-native-only-component).
+
+# 🚀 migration-preflight
+
+> Catch migrations that break on real data in your tests, not in production: seed rows, replay Drizzle, Prisma or SQL migrations, check each one.
+
+![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg) ![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?logo=typescript\&logoColor=white) ![ESM Ready](https://img.shields.io/badge/ESM-Ready-green) ![Node >=22](https://img.shields.io/badge/node-%3E%3D22-339933?logo=node.js\&logoColor=white) | Library | Version | Downloads | | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | | [`migration-preflight`](/__preview/packages/migration-preflight/) | [![migration-preflight npm version](https://img.shields.io/npm/v/migration-preflight.svg?label=npm)](https://www.npmjs.com/package/migration-preflight) | [![migration-preflight npm downloads](https://img.shields.io/npm/dm/migration-preflight.svg?label=downloads)](https://npm-stat.com/charts.html?package=migration-preflight) | | [`@migration-preflight/sqlite`](/__preview/packages/migration-preflight/plugins/sqlite/) | [![@migration-preflight/sqlite npm version](https://img.shields.io/npm/v/@migration-preflight/sqlite.svg?label=npm)](https://www.npmjs.com/package/@migration-preflight/sqlite) | [![@migration-preflight/sqlite npm downloads](https://img.shields.io/npm/dm/@migration-preflight/sqlite.svg?label=downloads)](https://npm-stat.com/charts.html?package=@migration-preflight/sqlite) | | [`@migration-preflight/postgres`](/__preview/packages/migration-preflight/plugins/postgres/) | [![@migration-preflight/postgres npm version](https://img.shields.io/npm/v/@migration-preflight/postgres.svg?label=npm)](https://www.npmjs.com/package/@migration-preflight/postgres) | [![@migration-preflight/postgres npm downloads](https://img.shields.io/npm/dm/@migration-preflight/postgres.svg?label=downloads)](https://npm-stat.com/charts.html?package=@migration-preflight/postgres) | **Find migrations that break on real data when your tests run, not in production: every migration runs with data in place.** ![How migration-preflight works: seed rows, run the next migration, check the rows are still right, and repeat for every migration. A migration blocked by the rows, or one that corrupts them, is caught in CI.](https://raw.githubusercontent.com/arnaud-zg/migration-preflight/main/assets/how-it-works.png) ## What it catches: migrations that break on real data [Section titled “What it catches: migrations that break on real data”](#what-it-catches-migrations-that-break-on-real-data) A required column with no default applies to an empty table, then is blocked in production by the users already there: 
+```sql
+ALTER TABLE "users" ADD COLUMN "name" text NOT NULL;
+```
+ Seed one user before it, and your test fails first, locally or in CI: 
+```plaintext
+error: column "name" of relation "users" contains null values
+```
+ The fix is to move the data first: add the column nullable, backfill it from real data, then make it required. [examples/required-column.ts](https://github.com/arnaud-zg/migration-preflight/blob/main/packages/migration-preflight-postgres/examples/required-column.ts) tests both versions. 
+```sql
+ALTER TABLE "users" ADD COLUMN "name" text;
+--> statement-breakpoint
+UPDATE "users" SET "name" = "profiles"."display_name"
+  FROM "profiles" WHERE "profiles"."user_id" = "users"."id";
+--> statement-breakpoint
+ALTER TABLE "users" ALTER COLUMN "name" SET NOT NULL;
+```
+ The same test also catches: | Break | Caught by | | -------------------------------------------------------------------------- | ------------------------ | | Rows block the migration: a unique index, a type change, a new foreign key | the replay throws | | A row is gone | `hasRow` | | A row has wrong values | `getRow` | | A reference points nowhere | `foreignKeyViolations()` | Each blocked case, with its fix: [How-to](/__preview/packages/migration-preflight/how-to/#fix-a-migration-blocked-by-existing-rows). ## Is it for you? [Section titled “Is it for you?”](#is-it-for-you) * **Use it if** you write TypeScript and run Drizzle, Prisma or plain SQL migrations on SQLite or Postgres. Tests run in Vitest or Jest, with no Docker. * **Pick something else if** you need MySQL, rollback tests, or your exact production Postgres version: see [Explanation § Compared to other tools](/__preview/packages/migration-preflight/explanation/#compared-to-other-tools). ## Quick start [Section titled “Quick start”](#quick-start) 
+```sh
+pnpm add -D migration-preflight @migration-preflight/sqlite
+```
+ 
+```ts
+import { sqlite } from "@migration-preflight/sqlite"; // or postgres() from -postgres
+import { preflight } from "migration-preflight";
+import { fromFolder } from "migration-preflight/sources";
+import { expect, it } from "vitest";
+
+
+it("existing users survive every migration", async () => {
+  const run = await preflight({
+    database: sqlite(),
+    migrations: fromFolder("drizzle"), // Drizzle, Prisma or plain SQL, detected
+    seeds: { "0000_create_users": { users: [{ id: "u1", email: "a@b.com" }] } },
+  });
+
+
+  expect(await run.getRow("users", "u1")).toMatchObject({ email: "a@b.com" });
+});
+```
+ Each seeded row is checked after every later migration, and a failure names the migration at fault. Copy a real one: [a first test on SQLite](https://github.com/arnaud-zg/migration-preflight/blob/main/packages/migration-preflight-sqlite/examples/migrations.integration.test.ts) or [a fuller history on Postgres](https://github.com/arnaud-zg/migration-preflight/blob/main/packages/migration-preflight-postgres/examples/advanced.integration.test.ts). Step by step: [Tutorial](/__preview/packages/migration-preflight/tutorial/), 10 minutes. ## 📦 Packages [Section titled “📦 Packages”](#-packages) This package is the dialect-agnostic core: the replay engine and the ports it runs against. No database driver, no ORM dependency. | Package | What it’s for | | -------------------------------------------------------------------------------------------- | ----------------------------- | | `migration-preflight` | Core: replay engine, ports | | [`@migration-preflight/sqlite`](/__preview/packages/migration-preflight/plugins/sqlite/) | SQLite driver (`node:sqlite`) | | [`@migration-preflight/postgres`](/__preview/packages/migration-preflight/plugins/postgres/) | Postgres driver (PGlite) | *`migration-preflight` isn’t linked above: that’s this package.* ## Contributing [Section titled “Contributing”](#contributing) [Contributing](https://github.com/arnaud-zg/migration-preflight/blob/main/CONTRIBUTING.md) ## License [Section titled “License”](#license) MIT ## 📚 Documentation [Section titled “📚 Documentation”](#-documentation) | If you want to… | Read | | -------------------------------- | -------------------------------------------------------------------------------------------------------------------- | | learn by doing, from scratch | 🚀 [Tutorial](/__preview/packages/migration-preflight/tutorial/) | | get a specific task done | 🛠️ [How-to guides](/__preview/packages/migration-preflight/how-to/) | | look up a command, field or rule | 📖 [Reference](/__preview/packages/migration-preflight/reference/) | | understand why it works this way | 💡 [Explanation](/__preview/packages/migration-preflight/explanation/) | | see what changed in each release | 📜 [Changelog](https://github.com/arnaud-zg/migration-preflight/blob/main/packages/migration-preflight/CHANGELOG.md) |
+
+# 💡 Explanation
+
+> Find the migration that breaks on real data while your tests run, not in production, the way a fire drill finds the blocked exit before the fire. Every…
+
+Find the migration that breaks on real data while your tests run, not in production, the way a fire drill finds the blocked exit before the fire. Every migration runs with rows already in place, because a migration can pass on an empty database and still fail on a full one. The core knows no database: you install the adapter for the one you test, Postgres or SQLite, and each one behaves like that database does in production. How the repo is built and released: [Contributing explanation](https://github.com/arnaud-zg/migration-preflight/blob/bf3b3d03b31011b2fc1347c52281eac4f59965e1/docs/contributing/explanation.md). ## A migration can pass on an empty database and break on real data [Section titled “A migration can pass on an empty database and break on real data”](#a-migration-can-pass-on-an-empty-database-and-break-on-real-data) An empty database has nothing in it to block a migration or to corrupt. A required column added with no default fails only once rows exist; a table dropped and recreated applies without an error and leaves the rows behind. Only rows that exist before the migration show either: plant them, migrate, then check them. The [Tutorial](/__preview/packages/migration-preflight/tutorial/#5-break-the-second-migration) ends on the second case. ![How migration-preflight works: seed rows, run the next migration, check the rows are still right, and repeat for every migration. A migration blocked by the rows, or one that corrupts them, is caught in CI.](https://raw.githubusercontent.com/arnaud-zg/migration-preflight/bf3b3d03b31011b2fc1347c52281eac4f59965e1/assets/how-it-works.svg) Seeds go in right after the migration they are tagged with, so every row meets only the migrations that come after it, as it would in production. Checking after the full replay says whether the data came through intact; replaying one more migration at a time, each on a fresh database, says which migration broke it. `applyThrough` always starts from the first migration, which is why each step needs its own database. ## The core knows no database, so you install only the one you test [Section titled “The core knows no database, so you install only the one you test”](#the-core-knows-no-database-so-you-install-only-the-one-you-test) * **The core has zero runtime dependencies.** It only knows the `MigrationSource`, `MigrationDatabase`, and `SqlDialect` ports, nothing about Drizzle, SQLite, or Postgres. Testing only SQLite never pulls in `@electric-sql/pglite` just because the core exists. * **Each adapter is its own package** because their runtime footprints differ: the SQLite adapter is zero-dependency (`node:sqlite` is a Node builtin), the Postgres adapter always needs PGlite. * **Within each adapter, the raw driver and the Drizzle-native runner are separate entry points** (`.` vs `./drizzle`) for the same reason at a smaller scale: the raw adapter never requires installing `drizzle-orm`, only `./drizzle` does. ## Reading a migration folder is too small to need a plugin [Section titled “Reading a migration folder is too small to need a plugin”](#reading-a-migration-folder-is-too-small-to-need-a-plugin) None of the three need real parsing. `drizzleFileSource` reads a `_journal.json` that maps each migration’s `idx`/`tag`, separate from the `.sql` files it points at; `prismaFileSource`’s `prisma/migrations/<timestamp>_<name>/migration.sql` folders and `sqlFileSource`’s flat folder of `<tag>.sql` files both already sort into the right order as plain strings, no journal needed. Each is a `readdirSync` and a `readFileSync`, trivial enough that shipping all three costs the core package nothing (no new runtime dependency), and saves every consumer from hand-rolling the same handful of lines. Anything else (Knex, TypeORM, a custom format) still needs one, see [How-to § Read another migration format](/__preview/packages/migration-preflight/how-to/#read-another-migration-format). ## One chain drives a sync and an async driver [Section titled “One chain drives a sync and an async driver”](#one-chain-drives-a-sync-and-an-async-driver) `node:sqlite` is synchronous; PGlite is async-only. `MigrationChain` drives both without an adapter-specific branch: every port method returns `T | Promise<T>`, and the chain always `await`s, a no-op on a value that was never a Promise. ## Postgres checks foreign keys on write [Section titled “Postgres checks foreign keys on write”](#postgres-checks-foreign-keys-on-write) SQLite offers a genuine deferred check (`PRAGMA foreign_key_check`), so its `foreignKeyViolations()` returns real rows. Postgres enforces foreign keys immediately, at write time, with no equivalent deferred-check query to run afterward: a violation always surfaces as a thrown error from whichever `run()`/`transaction()` call caused it. Rather than throw on a method the port promises, the Postgres adapter returns `[]`, integrity holds by construction once a transaction commits. Your test still catches the violation, just as a thrown error instead of a non-empty array. ## The SQLite adapter runs like a device’s SQLite [Section titled “The SQLite adapter runs like a device’s SQLite”](#the-sqlite-adapter-runs-like-a-devices-sqlite) `sqlite` enables `enableForeignKeyConstraints` and `enableDoubleQuotedStringLiterals`. These match how a mobile app’s on-device SQLite driver (e.g. Expo’s `expo-sqlite`) commonly runs, so a migration that passes this test behaves the same way once it reaches a device. ## Each PGlite instance costs hundreds of megabytes [Section titled “Each PGlite instance costs hundreds of megabytes”](#each-pglite-instance-costs-hundreds-of-megabytes) Each `@electric-sql/pglite` instance is a full WASM-compiled Postgres, roughly 700MB+ peak RSS on its own. The Postgres adapter’s own test suite shares one instance across all its tests (`isolate: false`, `fileParallelism: false` in its `vitest.config.ts`) to pay that cost once, but a consuming project that boots several PGlite instances across parallel test files can still see high memory use, particularly in CI with limited memory per runner. ## Compared to other tools [Section titled “Compared to other tools”](#compared-to-other-tools) Seeding rows partway through a migration history, then checking every migration still applies and the rows stay right, is a known pattern outside JavaScript. migration-preflight brings it to TypeScript and reads more than one migration tool. | Tool | Language | Reads | Runs in | Needs Docker | | ------------------------------------------------------------------------------------------------------ | -------- | ------------------------------ | -------------------- | ------------ | | migration-preflight | TS | Drizzle, Prisma, SQL, your own | Vitest, Jest | No | | [Atlas `migrate test`](https://atlasgo.io/testing/migrate) | Any | Atlas migrations | Atlas CLI, HCL files | No | | [django-test-migrations](https://pypi.org/project/django-test-migrations) | Python | Django | pytest, unittest | No | | [trymigrate](https://dev.to/bekoenig/tdd-for-database-migrations-stop-guessing-if-your-sql-works-2hpj) | Java | Flyway | JUnit 5 | Yes | | [monarch_migrate](https://github.com/lunohodov/monarch) | Ruby | Rails data migrations | RSpec, TestUnit | No | * **In JavaScript, nothing else does this.** Prisma runs its seed after every migration, so it cannot seed partway through the history ([discussion](https://github.com/prisma/prisma/discussions/21509)). Drizzle Kit, umzug and dbmate apply migrations; none runs them against seeded rows. * **Other tools go further on some axes.** Atlas and django-test-migrations also cover migration order, Atlas lints the SQL, and trymigrate tests your real Postgres version through Testcontainers. migration-preflight runs on PGlite and `node:sqlite`, which start in-process but are not your production server, and has no MySQL adapter. * **A linter is a complement, not a replacement.** [Squawk](https://github.com/sbdchd/squawk) and Atlas lint read the SQL and flag risky statements; migration-preflight runs it on rows and checks what is left.
+
+# 🛠️ How-to guides
+
+> Short recipes, one task each. Every function they use is in the Reference; every example they link runs in this repo's tests.
+
+Short recipes, one task each. Every function they use is in the [Reference](/__preview/packages/migration-preflight/reference/); every example they link runs in this repo’s tests. * [Read Prisma or plain SQL migrations](#read-prisma-or-plain-sql-migrations) * [Test against Postgres](#test-against-postgres) * [Test a fuller history](#test-a-fuller-history) * [Read a failed preflight](#read-a-failed-preflight) * [Fix a migration blocked by existing rows](#fix-a-migration-blocked-by-existing-rows) * [Seed many rows](#seed-many-rows) * [Check a row’s values, or a key not named `id`](#check-a-rows-values-or-a-key-not-named-id) * [Check that every migration applies](#check-that-every-migration-applies) * [Load a Postgres extension](#load-a-postgres-extension) * [Assert foreign key integrity](#assert-foreign-key-integrity) * [Read another migration format](#read-another-migration-format) * [Drive the replay yourself](#drive-the-replay-yourself) ## Read Prisma or plain SQL migrations [Section titled “Read Prisma or plain SQL migrations”](#read-prisma-or-plain-sql-migrations) `fromFolder` tells the three layouts apart, so the test stays the same: 
+```ts
+fromFolder("drizzle"); // meta/_journal.json, then each <tag>.sql
+fromFolder("prisma"); // prisma/migrations/<tag>/migration.sql, the prisma/ folder works too
+fromFolder("migrations"); // every <tag>.sql, in name order
+```
+ | Layout | Tag | Named source | | --------- | --------------------------- | ------------------- | | Drizzle | the journal’s `tag` | `drizzleFileSource` | | Prisma | the folder name | `prismaFileSource` | | Plain SQL | the file name, without .sql | `sqlFileSource` | Seeds are keyed by tag, so rename the keys when you switch: `0000_create_users` in Drizzle is `20240101000000_create_users` in Prisma. A relative path resolves from the working directory, your package root under Vitest or Jest. A plain SQL file runs as one statement. Split a file that holds more than one with Drizzle’s marker, as [examples/sql/0001_add_users_bio.sql](https://github.com/arnaud-zg/migration-preflight/blob/bf3b3d03b31011b2fc1347c52281eac4f59965e1/packages/migration-preflight-sqlite/examples/sql/0001_add_users_bio.sql) does: 
+```sql
+ALTER TABLE users ADD COLUMN bio text;
+--> statement-breakpoint
+CREATE INDEX users_email_idx ON users (email);
+```
+ Without it, `node:sqlite` runs only the first statement, with no error, and PGlite throws `cannot insert multiple commands into a prepared statement`. ## Test against Postgres [Section titled “Test against Postgres”](#test-against-postgres) 1. Install the Postgres adapter instead of the SQLite one: 
+   ```sh
+   npm install --save-dev migration-preflight @migration-preflight/postgres
+   ```
+ 2. Swap the database: 
+   ```ts
+   import { postgres } from "@migration-preflight/postgres";
+
+
+   await preflight({ database: postgres(), migrations, seeds });
+   ```
+ Everything else works the same, but Postgres checks foreign keys differently: see [Assert foreign key integrity](#assert-foreign-key-integrity). ## Test a fuller history [Section titled “Test a fuller history”](#test-a-fuller-history) [examples/advanced.integration.test.ts](https://github.com/arnaud-zg/migration-preflight/blob/bf3b3d03b31011b2fc1347c52281eac4f59965e1/packages/migration-preflight-postgres/examples/advanced.integration.test.ts) tests a five-migration blog history on Postgres: users, profiles keyed by `user_id`, posts that reference users, a `name` column backfilled from profiles, and a unique index on `lower(email)`. Describe production once, then let each test change only what it is about: 
+```ts
+const production = {
+  "0000_create_users": { users: [{ id: "u1", email: "ada@b.com" } /* … */] },
+  "0001_create_profiles": { profiles: [{ user_id: "u1", display_name: "Ada Lovelace" } /* … */] },
+  "0002_create_posts": { posts: [{ id: 1, author_id: "u1", title: "Notes" } /* … */] },
+} satisfies Seeds;
+
+
+const replay = (seeds: Seeds) =>
+  preflight({ database: postgres(), migrations, seeds, keys: { profiles: "user_id" } });
+
+
+it("is blocked by two emails that differ only in case, at the unique index", async () => {
+  const sameEmail = { ...production, "0000_create_users": { users: [/* ada@b.com, ADA@b.com */] } };
+
+
+  await expect(replay(sameEmail)).rejects.toThrow(/0004_add_users_email_unique failed/);
+});
+```
+ ## Read a failed preflight [Section titled “Read a failed preflight”](#read-a-failed-preflight) Every failure names the migration at fault, so a long history points at the file to fix: | You see | It means | | ---------------------------------------------------------------------------- | ------------------------------------------------------- | | `0003_add_users_name failed on statement 3 of 3: …` | the database refused that statement, with rows in place | | `users#u1, seeded after 0000_create_users, is gone after 0004_rebuild_users` | that migration deleted the row | | `table "posts" can't be read after the last migration (…)` | the table was dropped, or renamed and never seeded | | `foreign key violations after the last migration: …` | a reference points nowhere (SQLite) | | `seed tag "0000_create_user" matches no migration. Did you mean …?` | a typo in a seed tag, caught before anything runs | A refused statement throws a `MigrationFailedError`, with the driver’s error as `cause`; the others throw a `PreflightError`. A table renamed partway is fine: its rows are checked again once it reads under its seeded name, and lost only if it never does. ## Fix a migration blocked by existing rows [Section titled “Fix a migration blocked by existing rows”](#fix-a-migration-blocked-by-existing-rows) Seed a row before the migration. If `preflight` throws `… failed on statement n of m`, existing rows block that statement: move the data first, in the same migration, then run the test again. | The migration | Blocked when | Move the data first | | ------------------------------------- | ------------------------ | ---------------------------------------------- | | Add a required column with no default | any row exists | add it nullable, backfill, then `SET NOT NULL` | | Add a unique index | two rows share the value | merge or delete duplicates, then index | | Change a column’s type | a value can’t convert | clean the values, or convert with `USING` | | Add a foreign key | orphan rows exist | fix or delete the orphans, then add the key | [examples/required-column.ts](https://github.com/arnaud-zg/migration-preflight/blob/bf3b3d03b31011b2fc1347c52281eac4f59965e1/packages/migration-preflight-postgres/examples/required-column.ts) tests the first row both ways: the plain `ADD COLUMN "name" text NOT NULL` fails with `column "name" of relation "users" contains null values`, and this version passes, with the existing user’s `name` read from their profile: 
+```sql
+ALTER TABLE "users" ADD COLUMN "name" text;
+--> statement-breakpoint
+UPDATE "users" SET "name" = "profiles"."display_name"
+  FROM "profiles" WHERE "profiles"."user_id" = "users"."id";
+--> statement-breakpoint
+ALTER TABLE "users" ALTER COLUMN "name" SET NOT NULL;
+```
+ SQLite cannot add a `NOT NULL` column without a default, so its migrations rebuild the table: fill the column while copying the rows, as the SQLite [examples/required-column.ts](https://github.com/arnaud-zg/migration-preflight/blob/bf3b3d03b31011b2fc1347c52281eac4f59965e1/packages/migration-preflight-sqlite/examples/required-column.ts) does. No real value to backfill yet? **Don’t invent one**: a guess or an empty string passes `NOT NULL` and makes the column lie. Ship it in two migrations instead: 1. Add the column nullable, and ship code that always writes it. 2. Fill the old rows, then set `NOT NULL` in a later migration. The test seeds a row without a value, so it fails if you set `NOT NULL` too early. ## Seed many rows [Section titled “Seed many rows”](#seed-many-rows) Seeds are plain objects: the tag of the migration they follow, then each table’s rows. A column left `undefined` takes its default. 
+```ts
+const seeds = {
+  "0000_create_users": {
+    users: [
+      { id: "u1", email: "a@b.com" },
+      { id: "u2", email: "c@d.com" },
+    ],
+  },
+  "0002_create_posts": { posts: [{ id: 1, author_id: "u1" }] },
+} satisfies Seeds;
+```
+ `preflight` checks every one of them after every later migration; there is nothing to loop over. ## Check a row’s values, or a key not named `id` [Section titled “Check a row’s values, or a key not named id”](#check-a-rows-values-or-a-key-not-named-id) `preflight` resolves with the database, so a test can check what a migration did to its columns: 
+```ts
+const run = await preflight({ database: sqlite(), migrations, seeds });
+
+
+expect(await run.getRow("users", "u1")).toEqual({ id: "u1", email: "a@b.com", bio: null });
+```
+ Name the key column of any table whose key is not `id`. Seeds, checks and `getRow` all use it: 
+```ts
+await preflight({ database, migrations, seeds, keys: { profiles: "user_id" } });
+```
+ For anything else, `run.query(sql, params)` runs any query, with `?` placeholders on SQLite and `$1` on Postgres. ## Check that every migration applies [Section titled “Check that every migration applies”](#check-that-every-migration-applies) `preflight` with no seeds fails when a migration cannot apply even to an empty database. One that only existing rows block passes it: seed rows, see [Fix a migration blocked by existing rows](#fix-a-migration-blocked-by-existing-rows). 
+```ts
+await preflight({ database: sqlite(), migrations: fromFolder("drizzle") });
+```
+ To run Drizzle’s own migrator instead, use the `/drizzle` subpath. It needs `drizzle-orm` (and `better-sqlite3` for SQLite), as [examples/smoke.ts](https://github.com/arnaud-zg/migration-preflight/blob/bf3b3d03b31011b2fc1347c52281eac4f59965e1/packages/migration-preflight-sqlite/examples/smoke.ts) shows: 
+```ts
+import { runDrizzleBetterSqliteMigrations } from "@migration-preflight/sqlite/drizzle";
+
+
+runDrizzleBetterSqliteMigrations({ migrationsFolder: join(import.meta.dirname, "out") });
+```
+ For Postgres, `await runDrizzlePgliteMigrations({ migrationsFolder })` from `@migration-preflight/postgres/drizzle`. Either one catches a migration that fails, not one that drops data: for that, use `preflight` with seeds. ## Load a Postgres extension [Section titled “Load a Postgres extension”](#load-a-postgres-extension) When a migration runs `CREATE EXTENSION`, create the PGlite client with that extension and pass it in, as [examples/extensions.ts](https://github.com/arnaud-zg/migration-preflight/blob/bf3b3d03b31011b2fc1347c52281eac4f59965e1/packages/migration-preflight-postgres/examples/extensions.ts) does: 
+```ts
+import { PGlite } from "@electric-sql/pglite";
+import { pg_trgm } from "@electric-sql/pglite/contrib/pg_trgm";
+
+
+const client = new PGlite({ extensions: { pg_trgm } });
+await preflight({ database: postgres(client), migrations, seeds });
+await client.close();
+```
+ `runDrizzlePgliteMigrations({ migrationsFolder, client })` takes the same client. Neither function closes a client you pass. ## Assert foreign key integrity [Section titled “Assert foreign key integrity”](#assert-foreign-key-integrity) * **SQLite**: `preflight` runs `PRAGMA foreign_key_check` after the last migration and throws on any violation, naming the table and the missing parent. Nothing to assert. * **Postgres**: a violation throws from the statement that caused it, with the migration named. Why they differ: [Explanation](/__preview/packages/migration-preflight/explanation/#postgres-checks-foreign-keys-on-write). ## Read another migration format [Section titled “Read another migration format”](#read-another-migration-format) Write a `MigrationSource`: a function from a folder to `Migration[]` in order, and pass what it returns as `migrations`. [examples/custom-source.ts](https://github.com/arnaud-zg/migration-preflight/blob/bf3b3d03b31011b2fc1347c52281eac4f59965e1/packages/migration-preflight-sqlite/examples/custom-source.ts) reads the `up` half of a folder of `<tag>.up.sql` and `<tag>.down.sql` files: 
+```ts
+import type { MigrationSource } from "migration-preflight/sources";
+
+
+export const upSqlFileSource: MigrationSource = (migrationsDir) =>
+  readdirSync(migrationsDir)
+    .filter((file) => file.endsWith(".up.sql"))
+    .sort()
+    .map((file, idx) => ({
+      idx,
+      tag: file.slice(0, -".up.sql".length),
+      sql: readFileSync(join(migrationsDir, file), "utf8"),
+    }));
+```
+ ## Drive the replay yourself [Section titled “Drive the replay yourself”](#drive-the-replay-yourself) `preflight` is built on `MigrationChain`, still exported for a replay `preflight` does not cover: to stop partway with `applyThrough(idx, seedsAfter)`, or to run checks between migrations. [examples/preflight.ts](https://github.com/arnaud-zg/migration-preflight/blob/bf3b3d03b31011b2fc1347c52281eac4f59965e1/packages/migration-preflight-sqlite/examples/preflight.ts) shows it; its signatures are in the [Reference](/__preview/packages/migration-preflight/reference/#migrationchain).
+
+# 🐘 @migration-preflight/postgres
+
+> Test Postgres migrations against real data, no Docker, no external server.
+
+![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg) ![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?logo=typescript\&logoColor=white) ![ESM Ready](https://img.shields.io/badge/ESM-Ready-green) ![Node >=22](https://img.shields.io/badge/node-%3E%3D22-339933?logo=node.js\&logoColor=white) | Library | Version | Downloads | | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | | [`migration-preflight`](/__preview/packages/migration-preflight/) | [![migration-preflight npm version](https://img.shields.io/npm/v/migration-preflight.svg?label=npm)](https://www.npmjs.com/package/migration-preflight) | [![migration-preflight npm downloads](https://img.shields.io/npm/dm/migration-preflight.svg?label=downloads)](https://npm-stat.com/charts.html?package=migration-preflight) | | [`@migration-preflight/postgres`](/__preview/packages/migration-preflight/plugins/postgres/) | [![@migration-preflight/postgres npm version](https://img.shields.io/npm/v/@migration-preflight/postgres.svg?label=npm)](https://www.npmjs.com/package/@migration-preflight/postgres) | [![@migration-preflight/postgres npm downloads](https://img.shields.io/npm/dm/@migration-preflight/postgres.svg?label=downloads)](https://npm-stat.com/charts.html?package=@migration-preflight/postgres) | **Test Postgres migrations against real data, no Docker, no external server.** The Postgres driver for [`migration-preflight`](/__preview/packages/migration-preflight/). A migration that silently drops or corrupts data usually only fails once it meets real data, and by then it already ran. This package is what lets that test run against Postgres. Backed by [PGlite](https://pglite.dev), an in-memory WASM Postgres. No Docker, no external server, no network. It boots in milliseconds. ![How migration-preflight works: seed rows, run the next migration, check the rows are still right, and repeat for every migration. A migration blocked by the rows, or one that corrupts them, is caught in CI.](https://raw.githubusercontent.com/arnaud-zg/migration-preflight/main/assets/how-it-works.png) ## Install [Section titled “Install”](#install) 
+```sh
+pnpm add -D migration-preflight @migration-preflight/postgres
+```
+ ## Two entry points [Section titled “Two entry points”](#two-entry-points) So a consumer of the raw driver never has to install `drizzle-orm`: | Import | Use it for | | --------------------------------------- | ------------------------------------------------------- | | `@migration-preflight/postgres` | Seed-between-migrations tests, the one that matters | | `@migration-preflight/postgres/drizzle` | Quick “does the whole history apply cleanly” smoke test | 
+```ts
+// Seed-between-migrations test
+import { postgres } from "@migration-preflight/postgres";
+// Quick smoke test
+import { runDrizzlePgliteMigrations } from "@migration-preflight/postgres/drizzle";
+```
+ ## Usage [Section titled “Usage”](#usage) Works with any migration folder, Drizzle, Prisma or plain SQL: 
+```ts
+import { postgres } from "@migration-preflight/postgres";
+import { preflight } from "migration-preflight";
+import { fromFolder } from "migration-preflight/sources";
+import { expect, it } from "vitest";
+
+
+it("existing users survive every migration", async () => {
+  const run = await preflight({
+    database: postgres(),
+    migrations: fromFolder("drizzle"), // Drizzle, Prisma or plain SQL, detected
+    seeds: { "0000_create_users": { users: [{ id: "u1", email: "a@b.com" }] } },
+  });
+
+
+  expect(await run.getRow("users", "u1")).toMatchObject({ email: "a@b.com" });
+});
+```
+ See [How-to § Pick a migration source](/__preview/packages/migration-preflight/how-to/#read-prisma-or-plain-sql-migrations) for what each folder layout looks like. ## Foreign keys behave differently here than in SQLite [Section titled “Foreign keys behave differently here than in SQLite”](#foreign-keys-behave-differently-here-than-in-sqlite) `foreignKeyViolations()` always returns `[]` on Postgres; a violation surfaces as a thrown error from the `run`/`transaction` call that caused it instead. See [Explanation](/__preview/packages/migration-preflight/explanation/#postgres-checks-foreign-keys-on-write) for why, and [How-to § Assert on foreign key integrity](/__preview/packages/migration-preflight/how-to/#assert-foreign-key-integrity) for how to test it. ## Postgres extensions (e.g. `pg_trgm`) [Section titled “Postgres extensions (e.g. pg_trgm)”](#postgres-extensions-eg-pg_trgm) If a migration runs `CREATE EXTENSION ...`, PGlite needs that extension loaded up front, by building the client yourself and passing it in. See [How-to § Load Postgres extensions](/__preview/packages/migration-preflight/how-to/#load-a-postgres-extension) for the recipe. ## Known issue: high memory use in tests [Section titled “Known issue: high memory use in tests”](#known-issue-high-memory-use-in-tests) Each PGlite instance is a full WASM-compiled Postgres, roughly 700MB+ peak RSS on its own. See [Explanation](/__preview/packages/migration-preflight/explanation/#each-pglite-instance-costs-hundreds-of-megabytes) for why, and how this package’s own test suite works around it. ## 📦 Packages [Section titled “📦 Packages”](#-packages) | Package | What it’s for | | ---------------------------------------------------------------------------------------- | ----------------------------- | | [`migration-preflight`](/__preview/packages/migration-preflight/) | Core: replay engine, ports | | [`@migration-preflight/sqlite`](/__preview/packages/migration-preflight/plugins/sqlite/) | SQLite driver (`node:sqlite`) | | `@migration-preflight/postgres` | Postgres driver (PGlite) | *`@migration-preflight/postgres` isn’t linked above: that’s this package.* ## Contributing [Section titled “Contributing”](#contributing) 
+```bash
+pnpm --filter @migration-preflight/postgres test        # run the test suite
+pnpm --filter @migration-preflight/postgres typecheck      # type-check
+pnpm --filter @migration-preflight/postgres lint           # eslint
+```
+ ## License [Section titled “License”](#license) MIT ## 📚 Documentation [Section titled “📚 Documentation”](#-documentation) | If you want to… | Read | | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | | learn by doing, from scratch | 🚀 [Tutorial](/__preview/packages/migration-preflight/tutorial/) | | get a specific task done | 🛠️ [How-to guides](/__preview/packages/migration-preflight/how-to/) | | look up a command, field or rule | 📖 [Reference](/__preview/packages/migration-preflight/reference/) | | understand why it works this way | 💡 [Explanation](/__preview/packages/migration-preflight/explanation/) | | see what changed in each release | 📜 [Changelog](https://github.com/arnaud-zg/migration-preflight/blob/main/packages/migration-preflight-postgres/CHANGELOG.md) |
+
+# 🪶 @migration-preflight/sqlite
+
+> Test SQLite migrations against real data, zero runtime dependencies.
+
+![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg) ![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?logo=typescript\&logoColor=white) ![ESM Ready](https://img.shields.io/badge/ESM-Ready-green) ![Node >=22](https://img.shields.io/badge/node-%3E%3D22-339933?logo=node.js\&logoColor=white) | Library | Version | Downloads | | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | | [`migration-preflight`](/__preview/packages/migration-preflight/) | [![migration-preflight npm version](https://img.shields.io/npm/v/migration-preflight.svg?label=npm)](https://www.npmjs.com/package/migration-preflight) | [![migration-preflight npm downloads](https://img.shields.io/npm/dm/migration-preflight.svg?label=downloads)](https://npm-stat.com/charts.html?package=migration-preflight) | | [`@migration-preflight/sqlite`](/__preview/packages/migration-preflight/plugins/sqlite/) | [![@migration-preflight/sqlite npm version](https://img.shields.io/npm/v/@migration-preflight/sqlite.svg?label=npm)](https://www.npmjs.com/package/@migration-preflight/sqlite) | [![@migration-preflight/sqlite npm downloads](https://img.shields.io/npm/dm/@migration-preflight/sqlite.svg?label=downloads)](https://npm-stat.com/charts.html?package=@migration-preflight/sqlite) | **Test SQLite migrations against real data, zero runtime dependencies.** The SQLite driver for [`migration-preflight`](/__preview/packages/migration-preflight/). A migration that is blocked by existing rows, or corrupts them, usually only fails once it meets real data, and by then it already ran. This package is what lets that test run against SQLite. Zero runtime dependencies: `node:sqlite` is a Node builtin, so testing your SQLite migrations never requires installing or configuring anything else. ![How migration-preflight works: seed rows, run the next migration, check the rows are still right, and repeat for every migration. A migration blocked by the rows, or one that corrupts them, is caught in CI.](https://raw.githubusercontent.com/arnaud-zg/migration-preflight/main/assets/how-it-works.png) ## Install [Section titled “Install”](#install) 
+```sh
+pnpm add -D migration-preflight @migration-preflight/sqlite
+```
+ ## Two entry points [Section titled “Two entry points”](#two-entry-points) So a consumer of the raw driver never has to install `drizzle-orm` / `better-sqlite3`: | Import | Use it for | | ------------------------------------- | ------------------------------------------------------- | | `@migration-preflight/sqlite` | Seed-between-migrations tests, the one that matters | | `@migration-preflight/sqlite/drizzle` | Quick “does the whole history apply cleanly” smoke test | 
+```ts
+// Seed-between-migrations test
+import { sqlite } from "@migration-preflight/sqlite";
+// Quick smoke test
+import { runDrizzleBetterSqliteMigrations } from "@migration-preflight/sqlite/drizzle";
+```
+ ## Usage [Section titled “Usage”](#usage) Works with any migration folder, Drizzle, Prisma or plain SQL: 
+```ts
+import { sqlite } from "@migration-preflight/sqlite";
+import { preflight } from "migration-preflight";
+import { fromFolder } from "migration-preflight/sources";
+import { expect, it } from "vitest";
+
+
+it("existing users survive every migration", async () => {
+  const run = await preflight({
+    database: sqlite(),
+    migrations: fromFolder("drizzle"), // Drizzle, Prisma or plain SQL, detected
+    seeds: { "0000_create_users": { users: [{ id: "u1", email: "a@b.com" }] } },
+  });
+
+
+  expect(await run.getRow("users", "u1")).toMatchObject({ email: "a@b.com" });
+});
+```
+ No emulator, no device, no Docker, this runs in plain Node, as fast as any other test. See [How-to § Pick a migration source](/__preview/packages/migration-preflight/how-to/#read-prisma-or-plain-sql-migrations) for what each folder layout looks like. ## 📦 Packages [Section titled “📦 Packages”](#-packages) | Package | What it’s for | | -------------------------------------------------------------------------------------------- | ----------------------------- | | [`migration-preflight`](/__preview/packages/migration-preflight/) | Core: replay engine, ports | | `@migration-preflight/sqlite` | SQLite driver (`node:sqlite`) | | [`@migration-preflight/postgres`](/__preview/packages/migration-preflight/plugins/postgres/) | Postgres driver (PGlite) | *`@migration-preflight/sqlite` isn’t linked above: that’s this package.* ## Contributing [Section titled “Contributing”](#contributing) 
+```bash
+pnpm --filter @migration-preflight/sqlite test        # run the test suite
+pnpm --filter @migration-preflight/sqlite typecheck   # type-check
+pnpm --filter @migration-preflight/sqlite lint        # eslint
+```
+ ## License [Section titled “License”](#license) MIT ## 📚 Documentation [Section titled “📚 Documentation”](#-documentation) | If you want to… | Read | | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | | learn by doing, from scratch | 🚀 [Tutorial](/__preview/packages/migration-preflight/tutorial/) | | get a specific task done | 🛠️ [How-to guides](/__preview/packages/migration-preflight/how-to/) | | look up a command, field or rule | 📖 [Reference](/__preview/packages/migration-preflight/reference/) | | understand why it works this way | 💡 [Explanation](/__preview/packages/migration-preflight/explanation/) | | see what changed in each release | 📜 [Changelog](https://github.com/arnaud-zg/migration-preflight/blob/main/packages/migration-preflight-sqlite/CHANGELOG.md) |
+
+# 📖 Reference
+
+> Every export of the three packages, with its signature. Source: each package's src/index.ts, src/sources.ts and src/drizzle.ts; the examples that call them…
+
+Every export of the three packages, with its signature. Source: each package’s `src/index.ts`, `src/sources.ts` and `src/drizzle.ts`; the examples that call them are in [examples/](https://github.com/arnaud-zg/migration-preflight/blob/bf3b3d03b31011b2fc1347c52281eac4f59965e1/packages/migration-preflight-sqlite/examples/preflight.ts). ## Packages and exports [Section titled “Packages and exports”](#packages-and-exports) | Package | Subpath | Resolves to | Needs | | ------------------------------- | ----------- | ----------------- | ----------------------------------------- | | `migration-preflight` | `.` | `dist/index.js` | nothing (zero runtime deps) | | `migration-preflight` | `./sources` | `dist/sources.js` | `node:fs` / `node:path` only | | `@migration-preflight/sqlite` | `.` | `dist/index.js` | nothing (`node:sqlite` is a Node builtin) | | `@migration-preflight/sqlite` | `./drizzle` | `dist/drizzle.js` | `drizzle-orm`, `better-sqlite3` | | `@migration-preflight/postgres` | `.` | `dist/index.js` | `@electric-sql/pglite` | | `@migration-preflight/postgres` | `./drizzle` | `dist/drizzle.js` | `@electric-sql/pglite`, `drizzle-orm` | `drizzle-orm` and `better-sqlite3` are optional peer deps on the adapters, install at whatever version your project already uses. Only the `./drizzle` subpath needs them. ## `migration-preflight` API [Section titled “migration-preflight API”](#migration-preflight-api) ### `preflight` [Section titled “preflight”](#preflight) 
+```ts
+function preflight(options: PreflightOptions): Promise<PreflightRun>;
+
+
+interface PreflightOptions {
+  database: MigrationDatabase; // sqlite() or postgres()
+  migrations: readonly Migration[]; // fromFolder(dir)
+  seeds?: Seeds; // { [tag]: { [table]: SeedRow[] } }
+  keys?: Readonly<Record<string, string>>; // { [table]: keyColumn }, default "id"
+}
+
+
+interface PreflightRun {
+  getRow(table: string, key: SqlValue): Promise<SqlRow | undefined>;
+  hasRow(table: string, key: SqlValue): Promise<boolean>;
+  query(sql: string, params?: readonly SqlValue[]): Promise<SqlRow[]>;
+}
+```
+ In order, `preflight`: 1. checks every seed tag names a migration (suggesting the closest one) and every seed row carries its key, before running anything; 2. runs every migration in one transaction, inserting each tag’s seeds right after it; 3. after each migration, checks every seeded row whose table still reads is still there; 4. after the last one, checks every seeded table still reads, then foreign key integrity. | Type | Shape | | ------------ | ------------------------------------------------------------------------ | | `SeedRow` | `Readonly<Record<string, SqlValue \| undefined>>`, `undefined` = default | | `SeedTables` | `Readonly<Record<string, readonly SeedRow[]>>`, by table | | `Seeds` | `Readonly<Record<string, SeedTables>>`, by migration tag | Identifiers are double-quoted and values bound as parameters, so a reserved word (Postgres’s `user`) works as a table name. ### Errors [Section titled “Errors”](#errors) | Class | Thrown when | Carries | | ---------------------- | ----------------------------------------------------------------- | ------------------------------------------------------ | | `MigrationFailedError` | the database refuses a migration statement | `migration`, `statement`, `statements`, `sql`, `cause` | | `PreflightError` | a seed is lost, unknown, keyless or refused; a foreign key breaks | `message`, and `cause` for a refused seed | `MigrationChain` throws `MigrationFailedError` too. Every message is listed in [How-to § Read a failed preflight](/__preview/packages/migration-preflight/how-to/#read-a-failed-preflight). ### `MigrationChain` [Section titled “MigrationChain”](#migrationchain) 
+```ts
+class MigrationChain {
+  constructor(database: MigrationDatabase, migrations: readonly Migration[]);
+
+
+  ordered(): readonly Migration[];
+
+
+  applyThrough(
+    maxIdx: number,
+    seedsAfter: (migration: Migration) => readonly SqlStatement[],
+  ): Promise<void>;
+
+
+  applyAll(seedsAfter?: (migration: Migration) => readonly SqlStatement[]): Promise<void>;
+
+
+  hasRow(table: string, id: string, idColumn?: string): Promise<boolean>;
+  getRow(table: string, id: string, idColumn?: string): Promise<SqlRow | undefined>;
+  foreignKeyViolations(): Promise<SqlRow[]>;
+}
+```
+ * `applyThrough(maxIdx, seedsAfter)`: runs every migration whose `idx <= maxIdx`, in order, inside one transaction; after each migration’s statements, runs whatever `seedsAfter(migration)` returns. * `applyAll(seedsAfter?)`: `applyThrough` against the whole history, without computing `maxIdx` yourself; `seedsAfter` defaults to seeding nothing. A no-op on an empty history, rather than throwing. * `hasRow` / `getRow`: query by `idColumn` (defaults to `"id"`); the table and column names are double-quoted, with any `"` in them doubled, so a reserved word (Postgres’s `user`) still resolves. * `foreignKeyViolations()`: delegates to the adapter, see [How-to § Assert foreign key integrity](/__preview/packages/migration-preflight/how-to/#assert-foreign-key-integrity). ### Ports [Section titled “Ports”](#ports) Source: `packages/migration-preflight/src/migrationChain.ports.ts`. | Type | Shape | | ------------------- | ------------------------------------------------------------ | | `SqlValue` | `string \| number \| null` | | `SqlRow` | `Record<string, unknown>` | | `SqlStatement` | `{ sql: string; params: readonly SqlValue[] }` | | `Migration` | `{ idx: number; tag: string; sql: string }` | | `SqlDialect` | `{ placeholder: (index: number) => string }` | | `MigrationDatabase` | `{ dialect, run, query, transaction, foreignKeyViolations }` | 
+```ts
+interface MigrationDatabase {
+  readonly dialect: SqlDialect;
+  run: (sql: string, parameters?: readonly SqlValue[]) => Promise<void> | void;
+  query: (sql: string, parameters?: readonly SqlValue[]) => Promise<SqlRow[]> | SqlRow[];
+  transaction: (work: () => Promise<void> | void) => Promise<void> | void;
+  foreignKeyViolations: () => Promise<SqlRow[]> | SqlRow[];
+}
+```
+ Every operation may be sync or async, so one `MigrationChain` drives both a synchronous driver (`node:sqlite`) and an async-only one (PGlite). ### `migrationSql` [Section titled “migrationSql”](#migrationsql) | Export | Signature | | ----------------------------------- | ----------------------------------------------------------------------- | | `splitIntoStatements(migrationSql)` | `(sql: string) => string[]`, splits on `--> statement-breakpoint` | | `renderInsert(table, row)` | `(table: string, row: Record<string, SqlValue \| undefined>) => string` | ### `migration-preflight/sources` [Section titled “migration-preflight/sources”](#migration-preflightsources) | Export | Signature | | -------------------------------- | ---------------------------------------------------------------- | | `fromFolder(dir)` | `(dir: string) => Migration[]`, detects Drizzle, Prisma or SQL | | `drizzleFileSource` | `MigrationSource`, reads a Drizzle `out/` directory | | `loadMigrationsFromDisk(outDir)` | `(outDir: string) => Migration[]`, same, named directly | | `prismaFileSource` | `MigrationSource`, reads a Prisma `prisma/migrations/` directory | | `sqlFileSource` | `MigrationSource`, reads a flat folder of `<tag>.sql` files | | `MigrationSource` (type) | `(migrationsDir: string) => readonly Migration[]` | Any other migration tool isn’t a bundled export: write your own `MigrationSource`, see [How-to § Read another migration format](/__preview/packages/migration-preflight/how-to/#read-another-migration-format). ## `@migration-preflight/sqlite` API [Section titled “@migration-preflight/sqlite API”](#migration-preflightsqlite-api) | Export | From | | -------------------------------------------------------------- | ----------- | | `sqlite(): MigrationDatabase` | `.` | | `runDrizzleBetterSqliteMigrations({ migrationsFolder }): void` | `./drizzle` | `dialect.placeholder` renders SQLite’s `?`. `foreignKeyViolations()` runs `PRAGMA foreign_key_check`. ## `@migration-preflight/postgres` API [Section titled “@migration-preflight/postgres API”](#migration-preflightpostgres-api) | Export | From | | -------------------------------------------------------------------------- | ----------- | | `postgres(client?: PGlite): MigrationDatabase` | `.` | | `runDrizzlePgliteMigrations({ migrationsFolder, client? }): Promise<void>` | `./drizzle` | `dialect.placeholder` renders Postgres’s `$1`, `$2`, etc. `foreignKeyViolations()` always returns `[]`, see [Explanation](/__preview/packages/migration-preflight/explanation/#postgres-checks-foreign-keys-on-write). Pass your own `client` for a PGlite extension (see [How-to § Load a Postgres extension](/__preview/packages/migration-preflight/how-to/#load-a-postgres-extension)); without one, a bare in-memory `PGlite` instance is created (and, for `runDrizzlePgliteMigrations`, closed) for you.
+
+# 🚀 Tutorial
+
+> Prove a row survives your migrations.
+
+**Prove a row survives your migrations.** New here? Do this once, in order: 5 steps, about 10 minutes. You will: 1. replay a two-migration Drizzle history on SQLite, with a row seeded after the first one; 2. see the test pass, because the second migration keeps the row; 3. break the second migration and see the same test catch the lost row. ## Before you start [Section titled “Before you start”](#before-you-start) * Node 22.13 or later, where `node:sqlite` needs no flag: `node --version`. * An empty folder with a `package.json` that has `"type": "module"`. ## 1. Install the packages [Section titled “1. Install the packages”](#1-install-the-packages) 
+```sh
+npm install --save-dev migration-preflight @migration-preflight/sqlite vitest
+```
+ ## 2. Add the migrations [Section titled “2. Add the migrations”](#2-add-the-migrations) Copy the `examples/drizzle` folder, which starts with [examples/drizzle/0000_create_users.sql](https://github.com/arnaud-zg/migration-preflight/blob/bf3b3d03b31011b2fc1347c52281eac4f59965e1/packages/migration-preflight-sqlite/examples/drizzle/0000_create_users.sql), into your folder as `out/`. It is what `drizzle-kit generate` writes: 
+```plaintext
+out/
+├── meta/_journal.json
+├── 0000_create_users.sql   CREATE TABLE users (id text PRIMARY KEY, email text NOT NULL);
+└── 0001_add_users_bio.sql  ALTER TABLE users ADD COLUMN bio text;
+```
+ ## 3. Write the test [Section titled “3. Write the test”](#3-write-the-test) Save this as `preflight.test.ts`. It is the first test of [examples/migrations.integration.test.ts](https://github.com/arnaud-zg/migration-preflight/blob/bf3b3d03b31011b2fc1347c52281eac4f59965e1/packages/migration-preflight-sqlite/examples/migrations.integration.test.ts), which this repo’s tests run. 
+```ts
+import { sqlite } from "@migration-preflight/sqlite";
+import { preflight } from "migration-preflight";
+import { fromFolder } from "migration-preflight/sources";
+import { expect, it } from "vitest";
+
+
+it("keeps an existing user through every later migration", async () => {
+  const run = await preflight({
+    database: sqlite(),
+    migrations: fromFolder("out"),
+    seeds: { "0000_create_users": { users: [{ id: "u1", email: "a@b.com" }] } },
+  });
+
+
+  expect(await run.getRow("users", "u1")).toEqual({ id: "u1", email: "a@b.com", bio: null });
+});
+```
+ `preflight` runs every migration in order, inserts `u1` right after `0000_create_users`, and checks after each later migration that `u1` is still there. `getRow` then reads it back, `bio` included. ## 4. Run it [Section titled “4. Run it”](#4-run-it) 
+```sh
+npx vitest run
+```
+ You should see: 
+```plaintext
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+```
+ Adding the `bio` column kept `u1`. ## 5. Break the second migration [Section titled “5. Break the second migration”](#5-break-the-second-migration) Replace `out/0001_add_users_bio.sql` with a migration that rebuilds the table, as [examples/drizzle-drops-users](https://github.com/arnaud-zg/migration-preflight/blob/bf3b3d03b31011b2fc1347c52281eac4f59965e1/packages/migration-preflight-sqlite/examples/drizzle-drops-users/0001_rebuild_users.sql) does: 
+```sql
+DROP TABLE users;
+--> statement-breakpoint
+CREATE TABLE users (id text PRIMARY KEY, email text NOT NULL, bio text);
+```
+ Run `npx vitest run` again. You should see: 
+```plaintext
+ FAIL  preflight.test.ts > keeps an existing user through every later migration
+PreflightError: users#u1, seeded after 0000_create_users, is gone after 0001_add_users_bio
+```
+ The migration applied without an error, and the row is gone. The test names the row and the migration that lost it. An empty database would never show it. ## Next [Section titled “Next”](#next) * Read a Prisma or plain SQL folder instead: [How-to](/__preview/packages/migration-preflight/how-to/#read-prisma-or-plain-sql-migrations). * Test against Postgres: [How-to](/__preview/packages/migration-preflight/how-to/#test-against-postgres). * Seed many rows: [How-to](/__preview/packages/migration-preflight/how-to/#seed-many-rows). * Fix a migration that existing rows block: [How-to](/__preview/packages/migration-preflight/how-to/#fix-a-migration-blocked-by-existing-rows). * Test a fuller history, with related tables and a backfill: [How-to](/__preview/packages/migration-preflight/how-to/#test-a-fuller-history).

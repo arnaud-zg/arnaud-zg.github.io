@@ -1,0 +1,1 @@
+import{i as e}from"./navigation.WGgQeomf.js";document.querySelector(`starlight-view-modes-not-found`)&&e();
