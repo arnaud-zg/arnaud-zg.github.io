@@ -42,6 +42,7 @@ pnpm build     # static site in apps/portfolio/dist/
 ```sh
 pnpm verify    # types, lint, Markdown, format and tests
 pnpm format    # fix the format; `pnpm lint:fix` for the rest
+pnpm mutate    # by hand, about 5 minutes: what no test would notice (stryker.config.mjs)
 ```
 
 `pnpm build` ends with `pnpm seo`: the built pages hold what search engines and shared links need.
