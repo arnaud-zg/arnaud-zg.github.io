@@ -7,9 +7,12 @@ import {
   gcBlow,
   healthAfter,
   healthOf,
+  isRoot,
   litSeam,
   prunable,
   seamBlow,
+  SUDO,
+  sudoAt,
 } from "../src/combat/domain/bosses.ts";
 import { toughen } from "../src/director/domain/director.ts";
 
@@ -18,6 +21,17 @@ test("the monolith is extracted least coupled first, and a blow off the seam bar
   assert.equal(litSeam([0, 0, 0, 0]), -1);
   assert.equal(seamBlow({ lit: 1, row: 1, damage: 10 }), 10);
   assert.equal(seamBlow({ lit: 1, row: 3, damage: 10 }), 1);
+});
+
+test("as root, for the sudo window, a blow on any seam lands in full; the window opens once the seams show", () => {
+  assert.equal(seamBlow({ lit: 1, row: 3, damage: 10, root: true }), 10);
+  const token = { held: true };
+  assert.equal(sudoAt(token, { mechanic: "strangler", phase: 1, now: 5 }).openedAt, undefined);
+  const open = sudoAt(token, { mechanic: "strangler", phase: SUDO.phase, now: 5 });
+  assert.equal(open.openedAt, 5);
+  assert.equal(isRoot(open, 5 + SUDO.window / 2), true);
+  assert.equal(isRoot(open, 5 + SUDO.window), false);
+  assert.equal(isRoot({ held: true }, 5), false); // held, not yet opened
 });
 
 test("a package goes only once nothing imports it: leaves first, the root last", () => {

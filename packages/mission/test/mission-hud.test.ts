@@ -30,6 +30,7 @@ const FIGHT: Fight = {
   debt: 0,
   chain: 0,
   hits: 0,
+  egg: undefined,
   keys: 0,
   tier: "staff",
   heat: 1.1,
