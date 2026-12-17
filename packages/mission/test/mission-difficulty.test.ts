@@ -168,3 +168,8 @@ test("a wave is trimmed to the tier: the last of each group stays home at Intern
     { foe: "bug", n: 3, delay: 3 },
   ]);
 });
+
+test("lives in hand read as ahead of par: a player doing well is never handed the easier game", () => {
+  const run = { ...GREENFIELD, x: 950, seconds: 90, deaths: 0 };
+  assert.ok(distanceFromPar({ ...run, lives: 5 }) < distanceFromPar({ ...run, lives: 2 }));
+});

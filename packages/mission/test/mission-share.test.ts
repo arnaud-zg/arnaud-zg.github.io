@@ -50,3 +50,28 @@ test("the shared words name each map with its rank, or its game over", () => {
     "OPERATION: GREENFIELD (rank A), OPERATION: SHIP IT (game over)",
   );
 });
+
+test("a phone shares the words and the image in its own sheet; dismissed, nothing else opens", async () => {
+  for (const dismissed of [false, true]) {
+    const opened = desktop({ images: true, words: true });
+    const sent: ShareData[] = [];
+    Object.assign(navigator, {
+      canShare: ({ files }: ShareData) => files?.length === 1,
+      share: (data: ShareData) => {
+        sent.push(data);
+        return dismissed ? Promise.reject(new Error("dismissed")) : Promise.resolve();
+      },
+    });
+    assert.equal(await shareRun("I played", card(), true), dismissed ? "none" : "shared");
+    assert.equal(sent[0]?.text, "I played");
+    assert.equal(sent[0]?.files?.[0]?.type, "image/png");
+    assert.deepEqual(opened, [], "no post behind the player's back");
+  }
+});
+
+test("a phone that cannot share an image opens the post instead", async () => {
+  const opened = desktop({ images: true, words: true });
+  Object.assign(navigator, { canShare: () => false });
+  assert.equal(await shareRun("I played", card(), true), "image");
+  assert.equal(opened.length, 1);
+});

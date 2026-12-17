@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import type { Exercise } from "../src/challenge/domain/exercise.ts";
+import type { Choice, Exercise } from "../src/challenge/domain/exercise.ts";
 import { missingGlyphs } from "../src/arcade/adapters/pixel.font.ts";
 import { EXERCISES } from "../src/campaign/domain/levels/catalog/exercises.ts";
 import { MAPS } from "../src/campaign/domain/levels/index.ts";
@@ -107,4 +107,16 @@ test("every level holds three whiteboards: two exercises and a decision", () => 
       map.id,
     );
   }
+});
+
+test("a decision that promises something gives it, and one that does not gives nothing", () => {
+  const decision = EXERCISES["name-the-context"];
+  const given = decision.steps[0].choices.map(
+    (choice: Choice) => resultOf({ exercise: decision, answers: [{ choice, seconds: 1 }] }).perks,
+  );
+  assert.deepEqual(
+    given,
+    decision.steps[0].choices.map((c: Choice) => (c.perk ? [c.perk] : [])),
+  );
+  assert.ok(given.flat().includes("language"));
 });

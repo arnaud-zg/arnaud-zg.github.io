@@ -80,3 +80,11 @@ test("one thumb: the stick moves, a tap jumps, a hold guards and lets go, a stee
   r = thumbOf(r.thumb, "steer", 7.6);
   assert.equal(r.release, "guard", "steering out of a hold lets the guard go");
 });
+
+test("out of the box, Enter starts and the arrows move", () => {
+  const pressed = ["Enter", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"];
+  assert.deepEqual(
+    pressed.map((key) => keyOf(key)),
+    ["start", "left", "right", "up", "down"],
+  );
+});

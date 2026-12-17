@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { DECK, deckOf, scaleOf } from "../src/input/domain/controls.ts";
+import { DECK, deckOf, playable, scaleOf } from "../src/input/domain/controls.ts";
 
 const phones = [
   [390, 844],
@@ -44,4 +44,15 @@ test("the stage is scaled up as far as it fits, between 2 and 5", () => {
   assert.equal(scaleOf(1920, 1080), 5);
   assert.equal(scaleOf(900, 600), 3);
   assert.equal(scaleOf(200, 300), 2, "never below two, even on the smallest screen");
+});
+
+test("a long, low window or a tall, thin one keeps the whole stage in view", () => {
+  for (const [w, h] of [
+    [1920, 420],
+    [640, 1400],
+  ] as const) {
+    const scale = scaleOf(w, h);
+    assert.ok(playable({ width: w / scale, height: h / scale }), `${w} x ${h} at ${scale}`);
+  }
+  assert.equal(playable({ width: 400, height: 100 }), false, "too low to play: it says so");
 });
