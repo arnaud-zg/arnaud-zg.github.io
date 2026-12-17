@@ -56,8 +56,7 @@ export const missionLabels = {
   spread: "SPREAD SHOT",
   rocket: "HOMING ROCKETS",
   flame: "FLAMETHROWER",
-  // Special moves (see combos.ts), and the energy that pays for them.
-  energy: "EN",
+  // Special moves (see combos.ts); the energy that pays for them glows on the hero, with no word.
   secrets: "SECRET MOVES", // the moves themselves are never listed: a player finds them
   dash: "HOTFIX DASH",
   blast: "MERGE BLAST",

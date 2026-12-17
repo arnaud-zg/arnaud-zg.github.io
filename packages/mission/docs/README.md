@@ -6,12 +6,12 @@
 reaches the end.** Gamer or not. Every rule names a source you can open. Every page says what the
 code does today, with file and line, and what the next pull requests, G2 to G7, change.
 
-| Figure | Counts                                                          |
-| ------ | --------------------------------------------------------------- |
-| 42     | sources, each opened and checked on 2026-12-16                  |
-| 4      | difficulty tiers: Intern, Senior, Staff, Principal, never shown |
-| 11     | HUD elements today, 5 stay as they are                          |
-| 6      | pull requests to a publishable game, G2 to G7, one stack        |
+| Figure | Counts                                                               |
+| ------ | -------------------------------------------------------------------- |
+| 42     | sources, each opened and checked on 2026-12-16                       |
+| 4      | difficulty tiers: Intern, Senior, Staff, Principal, never shown      |
+| 11     | HUD elements in a fight, 3 stay in view, the rest shows what changed |
+| 6      | pull requests to a publishable game, G2 to G7, one stack             |
 
 | If you want to…                                            | Read                                  |
 | ---------------------------------------------------------- | ------------------------------------- |

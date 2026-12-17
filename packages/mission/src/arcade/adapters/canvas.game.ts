@@ -20,7 +20,7 @@ import type { WeaponId } from "../../combat/domain/weapons.ts";
 import type { Hand, Loot } from "../../director/domain/difficulty.ts";
 import type { Deck, Key } from "../../input/domain/controls.ts";
 import type { Move } from "../../moves/domain/combos.ts";
-import type { Piece } from "../domain/layout.ts";
+import type { Hud, Line } from "../domain/hud.ts";
 import type { MissionData } from "../domain/mission.ts";
 import type { Arena, Mechanic, Target } from "./canvas.bosses.ts";
 import type { Played } from "./web.share.ts";
@@ -76,7 +76,6 @@ import { followGround, keptInLock, STRANDED } from "../../moves/domain/ground.ts
 import { HITSTOP, JUMP, Jumper, pullToward, sideOf, stopFor } from "../../moves/domain/motion.ts";
 import {
   blowAt,
-  HITS,
   hitsAfter,
   nextBlow,
   parries,
@@ -90,12 +89,25 @@ import { heatOf } from "../../music/domain/song.ts";
 import { fadeOf, flakesOf, GHOST, ghostOf, landed, poseOf, sprayAngle } from "../domain/effects.ts";
 import { beatOf, FINALE, flameOf, outlineOf, spiralAt } from "../domain/finale.ts";
 import {
+  feed,
+  frameOf,
+  HEAD,
+  linesOf,
+  litOf,
+  mark,
+  ROW,
+  titlePiecesOf,
+  valuesOf,
+  widthOfLine,
+} from "../domain/hud.ts";
+import {
   clipLine,
   column,
   columnsFor,
   fitText,
   heightOf,
   keepRows,
+  lineStep,
   pagesOf,
   zonesOf,
 } from "../domain/layout.ts";
@@ -301,6 +313,8 @@ const SELECT_TIME = 20;
 const READ = 0.8; // a message can be dismissed after this long: it is never skipped by accident
 const CHROME = ["#ffffff", "#e6ecf5", "#b8c4d6", "#8a98b0", "#5a6680", "#c9d4e6", "#ffffff"];
 const STARS = { common: "★", special: "★★", rare: "★★★" };
+const ENERGY_INK = "#3f9fd0"; // the energy on the hero's outline
+const inkOf = ({ ink }: Line) => (ink === "shine" ? GOLD : INK[ink]); // the HUD's model names its inks
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const ease = (p: number) => 1 - (1 - p) ** 3;
 const overlap = (a: Box, b: Box) =>
@@ -413,6 +427,8 @@ class Mission {
   private reading = 0; // > 0: a message is up and the game waits; seconds it has been up
   private failed = false;
   private held = new Set<Key>();
+  private keysUsed = new Set<Key>(); // on a keyboard: the strip of keycaps shows as they are learnt
+  private hudState: Hud = {}; // what the HUD has seen, for its model (arcade/domain/hud.ts)
   private shake = 0;
   // The level
   private camX = 0;
@@ -986,6 +1002,7 @@ class Mission {
     if (!key) return;
     e.preventDefault();
     if (e.repeat) return;
+    this.keysUsed.add(key);
     this.press(key);
   }
 
@@ -1044,6 +1061,7 @@ class Mission {
     if (!this.fighting() || this.paused === on) return;
     this.paused = on;
     this.held.clear();
+    if (!on) this.hudState = mark(this.hudState, "keys", this.t); // the keys again, after a pause
     this.sound.music(on ? undefined : this.map.music, Boolean(this.boss));
     this.say(on ? this.L.paused : "");
   }
@@ -3825,10 +3843,7 @@ class Mission {
     this.drawWorld();
     this.drawWeather();
     ctx.restore();
-    if (this.fighting() || this.phase === "continue") {
-      this.hud();
-      if (!touch()) this.keyStrip();
-    }
+    if (this.fighting() || this.phase === "continue") this.hud();
     if (this.phase === "play") this.drawAlerts();
     this.drawFoeBar();
     if (this.phase === "brief") this.briefing();
@@ -3874,7 +3889,8 @@ class Mission {
     }
   }
 
-  // The keys, always in sight while playing: one row of keycaps along the ground.
+  // The keys, one row of keycaps along the ground, while the HUD's model shows them: after a key
+  // is first used and after a pause. Drawn at the alpha the model set.
   private keycap(x: number, y: number, key: string) {
     const w = textWidth(key) + 6;
     art.block(this.ctx, x, y, w, 9, INK.sandLight);
@@ -3893,9 +3909,10 @@ class Mission {
       if (width(keys) > W - 8) keys = keys.filter(([, l]) => l !== drop);
     let x = Math.round((W - width(keys)) / 2);
     const y = H - 13;
-    ctx.globalAlpha = 0.8;
+    const alpha = ctx.globalAlpha;
+    ctx.globalAlpha = 0.8 * alpha;
     art.rect(ctx, 0, y - 3, W, 16, INK.soot);
-    ctx.globalAlpha = 1;
+    ctx.globalAlpha = alpha;
     for (const [k, l] of keys) {
       x += this.keycap(x, y, k) + 3;
       x += drawText(ctx, l, x, y + 1, 1, INK.sandLight) + 8;
@@ -4089,7 +4106,7 @@ class Mission {
       ctx.restore();
       return;
     }
-    if (this.energy >= Math.max(...MOVES.map((m) => m.cost))) this.drawAura(sheet.img, x, y);
+    this.drawAura(sheet.img, x, y);
     // Squashed or stretched from the feet up, in whole pixels.
     const pose = poseOf({
       sinceJump: t - hero.jumped,
@@ -4300,15 +4317,24 @@ class Mission {
     return edge;
   }
 
-  // Energy enough for every special: the hero burns, a flame licking up their own outline.
+  // The energy for the special moves, on the hero's own outline instead of a bar (hud.ts, litOf):
+  // lit from the feet up as it fills; with enough for every special the hero burns, a flame
+  // licking up the outline.
   private drawAura(img: HTMLCanvasElement, x: number, y: number) {
     const { hero, t } = this;
-    this.outline(img).forEach((p, i) => {
+    const edge = this.outline(img);
+    const at = (p: { x: number; y: number }) =>
+      hero.facing === 1 ? x + p.x : x + img.width - 1 - p.x;
+    if (this.energy < Math.max(...MOVES.map((m) => m.cost))) {
+      for (const p of litOf({ edge, height: img.height, share: this.energy / ENERGY.max }))
+        art.rect(this.ctx, at(p), y + p.y, 1, 1, ENERGY_INK);
+      return;
+    }
+    edge.forEach((p, i) => {
       const flame = flameOf({ i, t });
       if (!flame.lit) return;
-      const px = hero.facing === 1 ? x + p.x : x + img.width - 1 - p.x;
       const color = flame.hot ? INK.goldLight : i % 3 ? INK.gold : INK.ember;
-      art.rect(this.ctx, px, y + p.y - flame.lick, 1, 1, color);
+      art.rect(this.ctx, at(p), y + p.y - flame.lick, 1, 1, color);
     });
   }
 
@@ -4364,14 +4390,17 @@ class Mission {
       art.rect(ctx, x + rx, y + ry, 1, 1, INK.gold);
   }
 
-  // Paused: the title, how to carry on, and the one setting so far, Assist (G5 makes it a menu).
+  // Paused: the title, how to carry on, the one setting so far, Assist (G5 makes it a menu), and
+  // the small print the title screen gave up: the rotate hint on a phone held upright, the coin.
   private drawPaused() {
-    const { ctx, W, L } = this;
+    const { ctx, W, H, L } = this;
     const { placed } = column({
       pieces: [
         { kind: "text", text: L.paused, max: 5 },
         { kind: "text", text: touch() ? L.tap : L.resume, max: 1 },
         { kind: "text", text: this.assistLine(), max: 2 },
+        touch() && H > W ? { kind: "text", text: L.rotate, max: 1, optional: true } : undefined,
+        { kind: "text", text: L.coin, max: 1, optional: true },
       ],
       top: this.zones().bar.bottom,
       bottom: this.gy,
@@ -4384,7 +4413,7 @@ class Mission {
     ctx.globalAlpha = 0.6;
     art.rect(ctx, 0, first.y - 6, W, last.y + last.height - first.y + 12, INK.soot);
     ctx.globalAlpha = 1;
-    const inks = [GOLD, INK.sandLight, INK.sand];
+    const inks = [GOLD, INK.sandLight, INK.sand, INK.goldLight, INK.sandLight];
     placed.forEach((piece, i) =>
       drawPlaced({
         ctx,
@@ -4480,39 +4509,29 @@ class Mission {
     const hero = this.sp.hero.at(0);
     const note = this.stage > 0 ? L.nextUnlocked : (this.note ?? "");
     const chapterLine = `${L.chapter} ${MAPS.indexOf(map) + 1} · ${this.chapter().title}`;
-    const text = (t: string, max: number, optional = false): Piece => ({
-      kind: "text",
-      text: t,
-      max,
-      optional,
-    });
+    // Five pieces at most (hud.ts): the note, or else the rarity, is the one line of small print.
     const { placed } = column({
-      pieces: [
-        text(`${STARS[map.rarity]} ${L[map.rarity]}`, 1),
-        note ? text(note, 1, true) : undefined,
-        { kind: "box", height: Math.max(GLYPH_H * 2, hero ? hero.h * 2 - 4 : 0) },
-        { kind: "box", height: ph },
-        text(chapterLine, 2),
-        text(map.time, 1, true),
-        touch() && H > W ? text(L.rotate, 1, true) : undefined,
-        text(touch() ? L.tapStart : L.press, 2),
-        text(L.coin, 1, true),
-      ],
+      pieces: titlePiecesOf({
+        top: note || `${STARS[map.rarity]} ${L[map.rarity]}`,
+        lead: Math.max(GLYPH_H * 2, hero ? hero.h * 2 - 4 : 0),
+        plate: ph,
+        chapter: chapterLine,
+        press: touch() ? L.tapStart : L.press,
+      }),
       top: 6,
       bottom: H - 12,
       width: W - 16,
       gap: 5,
     });
-    const [rarity, top, leadRow, plate, chapter, time, rotate, press, coin] = placed;
+    const [top, leadRow, plate, chapter, press] = placed;
     const look = { outline: INK.soot, align: "center" } as const;
     drawPlaced({
       ctx,
-      placed: rarity,
+      placed: top,
       x: W / 2,
-      ink: map.rarity === "rare" ? INK.gold : INK.sandLight,
+      ink: note ? INK.goldLight : map.rarity === "rare" ? INK.gold : INK.sandLight,
       look,
     });
-    drawPlaced({ ctx, placed: top, x: W / 2, ink: INK.goldLight, look });
     const px = Math.round((W - pw) / 2),
       py = plate?.y ?? Math.round(H * 0.3);
     art.block(ctx, px, py, pw, ph, base);
@@ -4545,17 +4564,12 @@ class Mission {
         outline: INK.soot,
       });
     }
-    if (pt > slam + 0.4) {
-      drawPlaced({ ctx, placed: chapter, x: W / 2, ink: light, look });
-      drawPlaced({ ctx, placed: time, x: W / 2, ink: INK.sandLight, look });
-    }
+    if (pt > slam + 0.4) drawPlaced({ ctx, placed: chapter, x: W / 2, ink: light, look });
     if (pt <= slam + 0.6) return;
-    drawPlaced({ ctx, placed: rotate, x: W / 2, ink: INK.goldLight, look });
     if (hero) this.blit(hero.img, px + pw - 30, py - hero.h * 2 + 4, true, 2);
     if (Math.floor(this.t * 2) % 2 === 0)
       drawPlaced({ ctx, placed: press, x: W / 2, ink: GOLD, look });
-    drawPlaced({ ctx, placed: coin, x: W / 2, ink: INK.sandLight, look: { align: "center" } });
-    const lowest = (coin ?? press)?.y ?? H;
+    const lowest = press?.y ?? H;
     if (W >= 200 && lowest < H - 34)
       drawText(ctx, `${L.credits} 03`, W - 8, H - 22, 1, INK.sandLight, {
         outline: INK.soot,
@@ -4811,106 +4825,89 @@ class Mission {
       });
   }
 
-  private skillsLine() {
+  // The HUD, by its model (arcade/domain/hud.ts): this frame's values go in, the lines to draw
+  // come out, each with its slot, its ink and its alpha. The cabinet draws and decides nothing.
+  private hudNow() {
     const pickups = this.chapter().pickups;
-    return `${this.L.skills} ${pickups.filter((p) => this.got.includes(p)).length}/${pickups.length}`;
-  }
-
-  private hudLines() {
-    const { hero, L } = this;
-    const arms =
-      hero.weapon === "pistol"
-        ? `${L.arms} P --`
-        : `${L.arms} ${WEAPONS[hero.weapon].letter} ${String(Math.ceil(hero.ammo)).padStart(3, "0")}`;
-    const top = this.degraded
-      ? L.objectObject
-      : `${L.score} ${String(this.score).padStart(7, "0")}`;
-    const mid = `${arms}  ${L.bombs} ${String(hero.bombs).padStart(2, "0")}`;
-    const debt = this.ledger.total();
-    const third = `${this.skillsLine()}${debt > 0 ? ` ${L.debt} ${debt}` : ""}`;
-    const width = Math.max(
-      textWidth(top),
-      textWidth(mid),
-      textWidth(third) + Math.max(3, this.lives) * 8 + 4,
+    this.hudState = feed(
+      this.hudState,
+      valuesOf({
+        words: this.L,
+        hero: this.hero,
+        lives: this.lives,
+        score: this.score,
+        degraded: this.degraded,
+        skills: { got: pickups.filter((p) => this.got.includes(p)).length, total: pickups.length },
+        debt: this.ledger.total(),
+        chain: this.chain,
+        hits: this.hits.count,
+        keys: touch() ? undefined : this.keysUsed.size,
+        tier: this.hand.tier,
+        heat: this.heat,
+      }),
+      this.t,
     );
-    return { top, mid, width: width + 10 };
+    return linesOf(this.hudState, this.t, this.showTier);
   }
   private zones() {
-    return zonesOf({
-      width: this.W,
-      height: this.H,
-      hud: { right: this.hudLines().width + 2, bottom: 44 },
-    });
+    const hud = frameOf(linesOf(this.hudState, this.t));
+    return zonesOf({ width: this.W, height: this.H, hud });
   }
 
   private hud() {
-    const { ctx, L } = this;
-    const look = { outline: INK.soot };
-    const { top, mid, width: w } = this.hudLines();
+    const { ctx } = this;
+    const lines = this.hudNow();
+    const { right, bottom } = frameOf(lines);
     ctx.globalAlpha = 0.9;
-    art.rect(ctx, 2, 2, w, 33, INK.soot);
+    art.rect(ctx, ROW.x, ROW.y, right - ROW.x, ROW.height, INK.soot);
     ctx.globalAlpha = 1;
-    drawText(ctx, top, 6, 5, 1, INK.sandLight, look);
-    drawText(ctx, mid, 6, 14, 1, INK.gold, look);
-    // Lives: a small head each, hair and headphones.
-    for (let i = 0; i < this.lives; i++) {
-      const x = 6 + i * 8;
-      art.block(ctx, x, 23, 6, 6, "#f1bf91");
-      art.rect(ctx, x, 23, 6, 2, "#3a2620");
-      art.rect(ctx, x - 1, 25, 1, 2, "#4b4f5a");
-      art.rect(ctx, x + 4, 25, 1, 1, INK.soot);
+    let x = ROW.x + ROW.pad;
+    // The lines that pop stack under the row, or under the foe's bar while one is up.
+    let y = (this.foeBar() ? Math.max(bottom, this.zones().bar.bottom) : bottom) + 2;
+    for (const line of lines) {
+      ctx.globalAlpha = line.alpha;
+      if (line.slot === "row") {
+        this.piece(line, x, ROW.y + 2);
+        x += widthOfLine(line) + ROW.gap;
+      } else if (line.slot === "pop") {
+        this.piece(line, ROW.x + ROW.pad, y);
+        y += lineStep(line.scale);
+      } else this.piece(line, 0, 0);
+      ctx.globalAlpha = 1;
     }
-    const at = drawText(
-      ctx,
-      this.skillsLine(),
-      10 + Math.max(3, this.lives) * 8,
-      23,
-      1,
-      INK.sandLight,
-      look,
-    );
-    const debt = this.ledger.total();
-    if (debt > 0)
-      drawText(
-        ctx,
-        `${L.debt} ${debt}`,
-        10 + Math.max(3, this.lives) * 8 + at + 6,
-        23,
-        1,
-        INK.rust,
-        look,
-      );
-    if (this.chain >= 2 && this.t - this.lastKill < 1.6)
-      drawText(ctx, `X${multiplierOf(this.chain)}`, w + 8, 12, 2, GOLD, look);
-    if (this.hits.count >= 2 && this.t - this.hits.at < HITS.window)
-      drawText(ctx, `${this.hits.count} ${L.hits}`, w + 8, 30, 1, INK.goldLight, look);
-    // Energy, for the special moves: it fills with time and with each kill.
-    const full = this.energy >= Math.max(...MOVES.map((m) => m.cost));
-    const lx = 6 + textWidth(L.energy) + 3,
-      bw = w - textWidth(L.energy) - 12;
-    art.rect(ctx, 2, 35, w, 8, INK.soot);
-    drawText(ctx, L.energy, 6, 35, 1, INK.sand);
-    art.rect(ctx, lx, 37, bw, 3, INK.mortar);
-    art.rect(
-      ctx,
-      lx,
-      37,
-      Math.round((bw * this.energy) / ENERGY.max),
-      3,
-      full && Math.floor(this.t * 6) % 2 ? INK.goldLight : "#3f9fd0",
-    );
-    // Behind the ?tier flag only: the ladder's tier and the heat, under the HUD, for a tester.
-    if (this.showTier)
-      drawText(ctx, `${this.hand.tier} ${this.heat.toFixed(2)}`, 6, 46, 1, INK.sand, look);
+  }
+
+  // One piece of the HUD by its kind: words, one head a life, the strip of keycaps.
+  private piece(line: Line, x: number, y: number) {
+    if (line.kind === "keys") return this.keyStrip();
+    if (line.kind === "heads") return this.heads(Number(line.value), x, y, line.fresh);
+    drawText(this.ctx, String(line.value), x, y, line.scale, inkOf(line), { outline: INK.soot });
+  }
+
+  // Lives: a small head each, hair and headphones; they blink while a change is fresh.
+  private heads(count: number, x: number, y: number, fresh: boolean) {
+    const { ctx } = this;
+    if (fresh && Math.floor(this.t * 6) % 2) return;
+    for (let i = 0; i < count; i++) {
+      const hx = x + i * HEAD.step;
+      art.block(ctx, hx, y, HEAD.width, 6, "#f1bf91");
+      art.rect(ctx, hx, y, HEAD.width, 2, "#3a2620");
+      art.rect(ctx, hx - 1, y + 2, 1, 2, "#4b4f5a");
+      art.rect(ctx, hx + 4, y + 2, 1, 1, INK.soot);
+    }
   }
 
   // The boss's health while it fights, or else the turret's once it is in sight.
-  private drawFoeBar() {
-    if (this.boss && this.phase === "play")
-      return this.bar(this.map.boss.name, this.boss.hp / this.boss.max);
-    const tu = this.turret;
+  private foeBar() {
+    const { boss, turret: tu } = this;
+    if (boss && this.phase === "play") return { name: this.map.boss.name, hp: boss.hp / boss.max };
     if (tu && tu.x < this.camX + this.W && this.fighting())
-      this.bar(this.map.turret.name, tu.hp / tu.max);
+      return { name: this.map.turret.name, hp: tu.hp / tu.max };
+    return undefined;
+  }
+  private drawFoeBar() {
+    const foe = this.foeBar();
+    if (foe) this.bar(foe.name, foe.hp);
   }
 
   private bar(name: string, hp: number) {
