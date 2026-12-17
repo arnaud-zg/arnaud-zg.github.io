@@ -1,7 +1,29 @@
 // OPERATION: GREENFIELD, the morning map. A jungle river at dawn: mud banks, a river to wade
 // across, plank bridges, racks swallowed by vines. The boss is rooted: it never hops, it throws
 // seed pods and whips thorn vines low and high.
+//
+// Its rhythm, in four panels (docs/design.md): a calm walk that teaches one key at a time, a
+// first lock, a river valley, the turret as the set piece, a second valley, the last lock with the
+// PM, then a short breather with a teammate in it and the boss. Every spawn sits on a half bar of
+// the song; `pacing.ts` reads the curve and the pacing test holds it.
+import type { Tune } from "../../../music/domain/song.ts";
 import type { MissionMap } from "../map.ts";
+import { beatsOf } from "../pacing.ts";
+
+// Over C, G, Am, F, a hopeful morning walk: the bass groove, the verse, then the chorus.
+const music: Tune = {
+  step: 0.19,
+  groove: [1, 0, 1, 5, 1, 0, 5, 8],
+  verse: [
+    72, 0, 76, 0, 79, 0, 76, 74, 74, 0, 71, 0, 67, 0, 71, 0, 72, 0, 76, 0, 81, 0, 79, 76, 77, 0, 76,
+    0, 74, 0, 72, 0,
+  ],
+  chorus: [
+    79, 0, 79, 81, 79, 0, 76, 0, 74, 0, 74, 76, 74, 0, 71, 0, 76, 0, 76, 79, 81, 0, 84, 0, 81, 0,
+    79, 77, 76, 0, 74, 0,
+  ],
+};
+const { bar, half } = beatsOf(music); // 1.52 s and 0.76 s
 
 export const greenfield: MissionMap = {
   id: "greenfield",
@@ -33,26 +55,15 @@ export const greenfield: MissionMap = {
     menu: "#0c160e",
     weather: { kind: "leaves", colors: ["#3f6b2a", "#9cc14a"] },
   },
-  // Over C, G, Am, F, a hopeful morning walk: the bass groove, the verse, then the chorus.
-  music: {
-    step: 0.19,
-    groove: [1, 0, 1, 5, 1, 0, 5, 8],
-    verse: [
-      72, 0, 76, 0, 79, 0, 76, 74, 74, 0, 71, 0, 67, 0, 71, 0, 72, 0, 76, 0, 81, 0, 79, 76, 77, 0,
-      76, 0, 74, 0, 72, 0,
-    ],
-    chorus: [
-      79, 0, 79, 81, 79, 0, 76, 0, 74, 0, 74, 76, 74, 0, 71, 0, 76, 0, 76, 79, 81, 0, 84, 0, 81, 0,
-      79, 77, 76, 0, 74, 0,
-    ],
-  },
+  music,
+  // The plank bridges: steps up to the first valley's ledge crate and the mate, and the second
+  // valley's high crate.
   platforms: [
-    { x: 430, h: 16, w: 64 },
-    { x: 520, h: 30, w: 34 },
-    { x: 600, h: 16, w: 60 },
-    { x: 1130, h: 18, w: 70 },
-    { x: 1230, h: 32, w: 40 },
-    { x: 1300, h: 18, w: 56 },
+    { x: 690, h: 16, w: 64 },
+    { x: 760, h: 30, w: 34 },
+    { x: 850, h: 16, w: 60 },
+    { x: 1220, h: 18, w: 70 },
+    { x: 1290, h: 32, w: 40 },
   ],
   props: [
     { kind: "tree", x: 60 },
@@ -70,10 +81,11 @@ export const greenfield: MissionMap = {
     name: "THE DEPENDENCY TREE",
     art: "tree",
     hp: 150,
+    // Rests in bars of the song: a whole bar, then three beats, then half a bar.
     phases: [
-      { below: 1, attacks: ["volley", "spawn", "sweepLow"], rest: 1.6 },
-      { below: 0.66, attacks: ["volley", "sweepLow", "sweepHigh", "spawn"], rest: 1.2 },
-      { below: 0.3, attacks: ["volley", "sweepLow", "sweepHigh", "spawn", "volley"], rest: 0.8 },
+      { below: 1, attacks: ["volley", "spawn", "sweepLow"], rest: 1 },
+      { below: 0.66, attacks: ["volley", "sweepLow", "sweepHigh", "spawn"], rest: 0.75 },
+      { below: 0.3, attacks: ["volley", "sweepLow", "sweepHigh", "spawn", "volley"], rest: 0.5 },
     ],
     split: "TREE SHAKEN: 0 KB!",
     mechanic: {
@@ -90,60 +102,63 @@ export const greenfield: MissionMap = {
     },
   },
   events: [
+    // Ki: one crate, one board, one crate, one drone, three bugs a bar apart, a coffee.
     { at: 0, kind: "crate", x: 140 },
-    { at: 160, kind: "spawn", spawn: { foe: "drone", delay: 0.5 } },
     { at: 170, kind: "exercise", x: 210, id: "name-the-context" },
     { at: 240, kind: "crate", x: 250 },
-    { at: 300, kind: "spawn", spawn: { foe: "bug", n: 3, gap: 0.9 } },
     { at: 310, kind: "prop", id: "coffee", x: 350 },
+    { at: 460, kind: "spawn", spawn: { foe: "drone", delay: bar } },
+    { at: 640, kind: "spawn", spawn: { foe: "bug", n: 3, gap: bar, delay: half } },
+    // Shō: the first lock. Drones, an ambush from behind, bugs on the half bar.
     {
-      at: 400,
+      at: 680,
       kind: "lock",
-      x: 440,
+      x: 720,
       chutes: 1,
       wave: [
-        { foe: "drone", n: 2, gap: 1.8 },
-        { foe: "robot", n: 2, gap: 2, delay: 1.2 },
-        { foe: "bug", n: 3, gap: 0.8, delay: 4 },
+        { foe: "drone", n: 2, gap: bar, delay: 2 * bar },
+        { foe: "robot", from: "left", delay: 4 * bar },
+        { foe: "bug", n: 3, gap: half, delay: 6 * bar },
       ],
     },
-    { at: 500, kind: "crate", x: 526, h: 30 },
-    { at: 560, kind: "mate", x: 620, h: 16, gift: "bombs" },
-    { at: 600, kind: "spawn", spawn: { foe: "robot", n: 2, gap: 1.5 } },
-    { at: 640, kind: "spawn", spawn: { foe: "robot", from: "left", delay: 1.5 } },
-    { at: 760, kind: "crate", x: 780 },
-    { at: 800, kind: "exercise", x: 830, id: "matryoshka" },
-    { at: 860, kind: "prop", id: "duck", x: 900 },
+    // The river valley: a crate up on the planks, a board, the nitpicker, a teammate.
+    { at: 740, kind: "crate", x: 770, h: 30 },
+    { at: 780, kind: "exercise", x: 810, id: "matryoshka" },
+    { at: 820, kind: "colleague", id: "nitpicker", x: 840 },
+    { at: 840, kind: "mate", x: 870, h: 16, gift: "bombs" },
+    // Ten: a pincer, then the turret with its drones, the set piece of the map.
+    { at: 1080, kind: "spawn", spawn: { foe: "robot" } },
+    { at: 1080, kind: "spawn", spawn: { foe: "robot", from: "left", delay: bar } },
     {
-      at: 880,
+      at: 1100,
       kind: "lock",
-      x: 960,
-      turret: 920,
-      wave: [{ foe: "drone", n: 3, gap: 3.5, delay: 2 }],
+      x: 1180,
+      turret: 1140,
+      wave: [{ foe: "drone", n: 3, gap: 2 * bar, delay: 2 * bar }],
     },
-    { at: 1060, kind: "spawn", spawn: { foe: "bug", n: 4, gap: 0.6 } },
-    { at: 1060, kind: "colleague", id: "nitpicker", x: 1100 },
-    { at: 1120, kind: "mate", x: 1150, h: 18, gift: "life" },
+    // The second valley: a board, the duck, a high crate and a low one.
+    { at: 1200, kind: "exercise", x: 1210, id: "lockers" },
+    { at: 1240, kind: "prop", id: "duck", x: 1250 },
+    { at: 1280, kind: "crate", x: 1300, h: 32 },
+    { at: 1300, kind: "crate", x: 1330 },
+    // The last lock, every pattern once, and the PM changes the scope mid-fight.
     {
-      at: 1200,
+      at: 1520,
       kind: "lock",
-      x: 1260,
+      x: 1580,
       chutes: 1,
       wave: [
-        { foe: "robot", n: 3, gap: 1.6 },
-        { foe: "drone", n: 2, gap: 2, delay: 2 },
-        { foe: "bug", n: 4, gap: 0.6, delay: 3 },
-        { foe: "robot", from: "left", delay: 5 },
+        { foe: "robot", n: 2, gap: bar },
+        { foe: "bug", n: 4, gap: half, delay: 2.5 * bar },
+        { foe: "drone", n: 2, gap: bar, delay: 3.5 * bar },
+        { foe: "robot", from: "left", delay: 6 * bar },
       ],
     },
-    { at: 1200, kind: "colleague", id: "pm", x: 1240 },
-    { at: 1280, kind: "crate", x: 1238, h: 32 },
-    { at: 1400, kind: "crate", x: 1450 },
-    { at: 1410, kind: "prop", id: "keyboard", x: 1450 },
-    { at: 1460, kind: "mate", x: 1500, gift: "bombs" },
-    { at: 1520, kind: "spawn", spawn: { foe: "robot", n: 2, gap: 1, delay: 0.5 } },
-    { at: 1560, kind: "spawn", spawn: { foe: "drone", n: 2, gap: 1.4 } },
-    { at: 1600, kind: "exercise", x: 1630, id: "lockers" },
+    { at: 1520, kind: "colleague", id: "pm", x: 1550 },
+    // The breather: a captive teammate, a keyboard, one last crate, then the roots.
+    { at: 1600, kind: "mate", x: 1610, gift: "life" },
+    { at: 1640, kind: "prop", id: "keyboard", x: 1660 },
+    { at: 1680, kind: "crate", x: 1700 },
     { at: 1900, kind: "boss" },
   ],
 };

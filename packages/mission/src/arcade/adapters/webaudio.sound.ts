@@ -1,7 +1,7 @@
 // Every sound of the mission is made here, live, with the Web Audio API: square, triangle and
 // saw waves and filtered noise. No recording, no sample, no borrowed tune: every melody is ours.
 import type { Heat, Hit, Tune } from "../../music/domain/song.ts";
-import { BAR, chainNote, hitsAt } from "../../music/domain/song.ts";
+import { BAR, BOSS_TEMPO, chainNote, hitsAt } from "../../music/domain/song.ts";
 
 const MUTED = "mission-muted";
 const note = (n: number) => 440 * 2 ** ((n - 69) / 12); // MIDI number to hertz
@@ -35,6 +35,7 @@ export class Sound {
   private boss = false;
   private wanted: Heat = 0; // how hot the fight is, as the game last said
   private nextAt = 0;
+  private stepDur = 0; // seconds the step being scheduled lasts
   // A browser that blocks storage still plays, unmuted, and forgets the choice.
   muted = (() => {
     try {
@@ -326,13 +327,22 @@ export class Sound {
       while (this.ctx && this.nextAt < this.ctx.currentTime + 0.12) {
         if (this.step % BAR === 0) playing = this.boss ? 3 : this.wanted;
         const at = this.nextAt - this.ctx.currentTime;
-        const stepDur = tune.step * (playing === 3 ? 0.85 : 1);
+        const stepDur = tune.step * (playing === 3 ? BOSS_TEMPO : 1);
+        this.stepDur = stepDur;
         for (const hit of hitsAt({ tune, step: this.step, heat: playing }))
           this.voice({ hit, at, stepDur, hot: playing === 3 });
         this.step++;
         this.nextAt += stepDur;
       }
     }, 25);
+  }
+
+  // Seconds until the song's next half bar, so a wave enters on the beat; nothing while no song
+  // plays.
+  untilHalfBar() {
+    if (this.loop === undefined || !this.ctx) return undefined;
+    const steps = (BAR / 2 - (this.step % (BAR / 2))) % (BAR / 2);
+    return Math.max(0, this.nextAt - this.ctx.currentTime) + steps * this.stepDur;
   }
 
   // How hot the fight is, from the game, each frame; heard from the next bar.

@@ -18,6 +18,9 @@ export type Tune = {
 
 export const BAR = 8; // steps in a bar, one chord each
 export const CYCLE = 32; // the four chords once
+export const BOSS_TEMPO = 0.85; // the boss's bar: the same steps, each this much shorter
+// Seconds a bar lasts: the level files time every spawn on it (campaign/domain/pacing.ts).
+export const barOf = (tune: Tune, boss = false) => BAR * tune.step * (boss ? BOSS_TEMPO : 1);
 // C, G, Am, F: root and chord tones, in the octave above middle C.
 export const CHORDS = [
   { name: "C", root: 48, tones: [60, 64, 67] },
