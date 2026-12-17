@@ -5,11 +5,11 @@
 **Six pull requests, one stack. Each names the files it touches, the tests it adds and the one line
 that says it is done.** G1 is this document. Each next branch starts from the previous one.
 
-| Figure | Counts                                                        |
-| ------ | ------------------------------------------------------------- |
-| 6      | pull requests, G2 to G7                                       |
-| 8      | new domain files, every one with a `node --test` file         |
-| 5,336  | lines in `canvas.game.ts` today, the number that must go down |
+| Figure | Counts                                                |
+| ------ | ----------------------------------------------------- |
+| 6      | pull requests, G2 to G7                               |
+| 10     | new domain files, every one with a `node --test` file |
+| 5,449  | lines in `canvas.game.ts` after G7, 5,336 before G2   |
 
 ## The rule for every PR
 
@@ -21,14 +21,14 @@ changeset for `portfolio`.
 
 ## The pull requests
 
-| PR  | Branch                        | New in `src/`                                                                                   | Test                                     |
-| --- | ----------------------------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| G2  | `feat/mission-difficulty`     | `director/domain/difficulty.ts`                                                                 | `mission-difficulty.test.ts`             |
-| G3  | `feat/mission-hud-diet`       | `arcade/domain/hud.ts`                                                                          | `mission-hud.test.ts`                    |
-| G4  | `feat/mission-pacing`         | `campaign/domain/pacing.ts`                                                                     | `mission-pacing.test.ts`                 |
-| G5  | `feat/mission-everyone-plays` | `arcade/domain/settings.ts`, `arcade/domain/hints.ts`, `arcade/adapters/storage.settings.ts`    | `mission-settings.test.ts`               |
-| G6  | `feat/mission-easter-eggs`    | `campaign/domain/levels/catalog/eggs.ts`, `arcade/adapters/canvas.eggs.ts`                      | `mission-eggs.test.ts`                   |
-| G7  | `feat/mission-publishable`    | `arcade/domain/save.ts`, `arcade/adapters/storage.save.ts`, `campaign/domain/levels/attract.ts` | `mission-save.test.ts`, one test per bug |
+| PR  | Branch                        | New in `src/`                                                                                                                                                         | Test                                                                |
+| --- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| G2  | `feat/mission-difficulty`     | `director/domain/difficulty.ts`                                                                                                                                       | `mission-difficulty.test.ts`                                        |
+| G3  | `feat/mission-hud-diet`       | `arcade/domain/hud.ts`                                                                                                                                                | `mission-hud.test.ts`                                               |
+| G4  | `feat/mission-pacing`         | `campaign/domain/pacing.ts`                                                                                                                                           | `mission-pacing.test.ts`                                            |
+| G5  | `feat/mission-everyone-plays` | `arcade/domain/settings.ts`, `arcade/domain/hints.ts`, `arcade/adapters/storage.settings.ts`                                                                          | `mission-settings.test.ts`                                          |
+| G6  | `feat/mission-easter-eggs`    | `campaign/domain/levels/catalog/eggs.ts`, `arcade/adapters/canvas.eggs.ts`                                                                                            | `mission-eggs.test.ts`                                              |
+| G7  | `feat/mission-publishable`    | `arcade/domain/save.ts`, `perf.ts` and `phases.ts`, `campaign/domain/levels/attract.ts`, `arcade/adapters/storage.save.ts`, `canvas.attract.ts` and `console.perf.ts` | `mission-save.test.ts`, `mission-attract.test.ts`, one test per bug |
 
 ### G2: the difficulty ladder
 
@@ -74,10 +74,15 @@ changeset for `portfolio`.
 
 ### G7: publishable
 
-- **Touches.** `save.ts` gets a zod schema. The `?perf` histogram. The four bug-bash fixes, each
-  with its test.
-- **Done when.** The checklist in [Publish](publish.md) has no open row. The PR records the frame
-  budget measured on the device.
+- **Touches.** `save.ts` holds the model; its zod schema sits in `storage.save.ts`, as the settings'
+  does. `attract.ts` is the scripted run as a function of the clock, drawn by `canvas.attract.ts`.
+  `perf.ts` is the `?perf` histogram, sampled in `frame` and printed by `console.perf.ts`. The four
+  bug-bash fixes, each with its test. To make room in `canvas.game.ts`, the scenery and the arm move
+  to `canvas.draw.ts`, the buttons' faces to `dom.buttons.ts`, the loadout's lines to `layout.ts`.
+- **Done when.** Every row of the checklist in [Publish](publish.md) is closed but one: the frame
+  budget on an iPhone SE. The PR records a desktop stand-in for it. **The measurement on the device
+  is outstanding**, and G7 is not finished until the owner
+  [makes it](publish.md#check-the-frame-budget).
 
 ## Order and dependencies
 
@@ -87,6 +92,6 @@ flowchart LR
 ```
 
 G3 needs G2's tier for the Assist line in pause. G5 needs G3's pause menu. G6 needs G2's tiers for
-the sudo crate and the shield. G7 closes the checklist. The order is also the order of value to a
-visitor. First a game that fits them and a screen they can read. Then a rhythm they feel, a game
-they can reach, the smiles, the polish.
+the sudo crate and the shield. G7 closes the checklist, all but the device measurement. The order is
+also the order of value to a visitor. First a game that fits them and a screen they can read. Then a
+rhythm they feel, a game they can reach, the smiles, the polish.
