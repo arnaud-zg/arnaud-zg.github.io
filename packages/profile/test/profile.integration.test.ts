@@ -599,3 +599,37 @@ test("saved data of the wrong shape stops the build", () => {
   const run = { now: new Date(), snapshots: { ...saved, npm: [{}] } };
   assert.throws(() => createProfile({ settings, run }));
 });
+
+test("side quests: a tool is told by its own package and dated by its latest, whatever npm lists first", async () => {
+  const registry = registryOf([
+    published("@kit/new", { date: "2025-12-20" }),
+    published("kit", { date: "2023-01-01" }),
+    published("@kit/old", { date: "2022-01-01" }),
+  ]);
+  const [quest] = await profileOn({ registry }, saved).live.npm();
+  assert.deepEqual([quest.name, quest.line, quest.updated], ["kit", "kit", "2025-12-20"]);
+});
+
+test("side quests: a tool joins a group by any one of its subjects", async () => {
+  const [group] = settings.npm.groups;
+  const npm = { ...settings.npm, groups: [{ ...group, match: ["release", "changelog"] }] };
+  const data = { ...saved, npm: await profileOn({}, saved).live.npm() };
+  const run = { now: new Date("2026-01-15"), snapshots: data };
+  const { groups } = createProfile({ settings: { ...settings, npm }, run }).sideQuests();
+  assert.deepEqual(
+    groups.map(({ name, tiles }) => [name, tiles.map(({ tool }) => tool.name)]),
+    [
+      ["Ship", ["release-kit"]],
+      ["Other", ["x", "y"]],
+    ],
+  );
+});
+
+test("contributions: a pull request gone stale since the last refresh leaves the page", () => {
+  const pr = { repo: "a/saved", title: "feat: wait", url: "w" };
+  const shownWhen = (date: string) => {
+    const github = { ...saved.github, open: [{ ...pr, date }] };
+    return profileOn(allDown, { ...saved, github }).contributions().repos[0].review;
+  };
+  assert.deepEqual([shownWhen("2025-12-01"), shownWhen("2025-06-01")], [1, 0]);
+});
