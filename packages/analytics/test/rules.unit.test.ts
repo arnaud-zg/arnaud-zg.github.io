@@ -45,3 +45,9 @@ test("a wrong setting stops the build and says what to write", () => {
     /needs POSTHOG_KEY/,
   );
 });
+
+test("a page view says a kind of site and of device, never the address a visitor came from", () => {
+  assert.ok(toEvent("page_viewed", { source: "search", device: "phone" }));
+  assert.equal(toEvent("page_viewed", { source: "mail.example.com", device: "phone" }), undefined);
+  assert.equal(toEvent("page_viewed", { source: "search", device: "Ada's iPhone" }), undefined);
+});
