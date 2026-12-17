@@ -1,7 +1,8 @@
 // Every sound of the mission is made here, live, with the Web Audio API: square, triangle and
 // saw waves and filtered noise. No recording, no sample, no borrowed tune: every melody is ours.
+import type { ChimeId } from "../../campaign/domain/levels/catalog/eggs.ts";
 import type { Heat, Hit, Tune } from "../../music/domain/song.ts";
-import { BAR, BOSS_TEMPO, chainNote, hitsAt } from "../../music/domain/song.ts";
+import { BAR, BOSS_TEMPO, chainNote, chordAt, hitsAt } from "../../music/domain/song.ts";
 
 const note = (n: number) => 440 * 2 ** ((n - 69) / 12); // MIDI number to hertz
 
@@ -296,6 +297,37 @@ export class Sound {
       this.tone(note(n), d, { type: "triangle", vol: 0.14, at });
       at += d;
     }
+  }
+
+  // ── The eggs (campaign/domain/levels/catalog/eggs.ts): five chimes of ours ──────────────────
+  egg(id: ChimeId) {
+    const [a, b, c] = chordAt(this.step).tones;
+    const chimes = {
+      // A secret found: four notes up the chord the song is on, the last one ringing.
+      secret: () =>
+        [a + 12, b + 12, c + 12, a + 24].forEach((n, i) => {
+          this.tone(note(n), i === 3 ? 0.5 : 0.16, { type: "triangle", vol: 0.12, at: i * 0.09 });
+          this.tone(note(n + 12), 0.1, { vol: 0.03, at: i * 0.09 + 0.02 });
+        }),
+      // Someone saw you first: two short notes, low then high.
+      sting: () => {
+        this.tone(note(81), 0.06, { vol: 0.09 });
+        this.tone(note(88), 0.14, { vol: 0.09, at: 0.07 });
+      },
+      // A coin in the cup: a high tick that drops a fourth.
+      coin: () => {
+        this.tone(note(93), 0.05, { type: "triangle", vol: 0.1 });
+        this.tone(note(88), 0.14, { type: "triangle", vol: 0.1, at: 0.06 });
+      },
+      // Up again: a low groan sliding down.
+      undead: () => this.tone(note(43), 0.35, { type: "sawtooth", to: note(38), vol: 0.07 }),
+      // A machine winding down: two slow sine notes, the second falling away.
+      monolith: () => {
+        this.tone(note(60), 0.5, { type: "sine", vol: 0.14 });
+        this.tone(note(55), 0.9, { type: "sine", to: note(48), vol: 0.14, at: 0.55 });
+      },
+    } as const satisfies Record<ChimeId, () => void>;
+    chimes[id]();
   }
 
   // The map's song, scheduled a little ahead so it never stumbles. How hot the fight is changes
