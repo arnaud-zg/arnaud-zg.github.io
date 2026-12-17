@@ -14,35 +14,33 @@ Numbers in brackets point to the [Sources](sources.md).
 
 ## Check the game is publishable
 
-Each line names what exists today, with its line in `src/arcade/adapters/canvas.game.ts`, and the
-pull request that adds the rest ([Stack plan](stack.md)).
+Each line says where the game stands, and what holds it: a file in `src/` or a test in `test/`. One
+row is open, and only a device can close it.
 
-| Item                    | Today                                                   | Done when                                                                                                   | PR  |
-| ----------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | --- |
-| Attract screen          | the title waits (`4399-4436`)                           | after 20 s idle, a 15 s scripted run plays behind the title, then the title returns                         | G7  |
-| Pause and settings      | PAUSED and a hint (`4295-4328`), sound on `M` (`969`)   | pause holds sound, vibration, Assist, motion, auto-fire, one thumb, keys. `P` and the pause button open it  | G5  |
-| Progress saved          | nothing. Only the site's theme is read (`524`)          | `localStorage` key `mission`, a zod schema beside `zod.data.ts`: best score per map, maps cleared, settings | G7  |
-| End screen share        | an image and a message, `web.share.ts`                  | keep, and the card says the map and the rank                                                                | in  |
-| Reduced motion          | a still loadout with "Play anyway" (`529`, `3702-3715`) | the game, with motion off                                                                                   | G5  |
-| 60 fps on an iPhone SE  | not measured                                            | 95% of frames under 16.7 ms over a 3-minute run, measured as below                                          | G7  |
-| Difficulty for everyone | heat (`director.ts`)                                    | the ladder and Assist ([Difficulty](difficulty.md))                                                         | G2  |
-| HUD diet                | 11 elements ([Screen](screen.md))                       | 5 always, the rest fade                                                                                     | G3  |
-| Pacing test             | none                                                    | three maps pass `mission-pacing.test.ts`                                                                    | G4  |
-| Easter eggs             | 8 ([Easter eggs](easter-eggs.md))                       | 22, with their test                                                                                         | G6  |
-| Bug bash                | none                                                    | the list below is empty                                                                                     | G7  |
+| Item                    | Done when                                                                                                     | State | Held by                                                                                                                                 |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Attract screen          | after 20 s idle, a 15 s scripted run plays behind the title, then the title returns. With motion off it waits | done  | `campaign/domain/levels/attract.ts`, `mission-attract.test.ts`                                                                          |
+| Pause and settings      | pause holds sound, vibration, Assist, motion, auto-fire, one thumb, keys. `P` and the pause button open it    | done  | `arcade/domain/settings.ts`, `mission-settings.test.ts`                                                                                 |
+| Progress saved          | the best score per map and the maps cleared survive a reload. The debrief says when a run beats the best      | done  | `localStorage` key `mission`, `arcade/domain/save.ts`, `mission-save.test.ts`. The settings keep a key of their own, `mission-settings` |
+| End screen share        | an image and a message, and the card says the map and the rank                                                | done  | `arcade/adapters/web.share.ts`, `mission-share.test.ts`                                                                                 |
+| Reduced motion          | the game, with motion off                                                                                     | done  | `effectsOf` in `arcade/domain/settings.ts`, `mission-settings.test.ts`                                                                  |
+| 60 fps on an iPhone SE  | 95% of frames on time over a 3-minute run, measured [on the device](#check-the-frame-budget)                  | open  | no device has run it. `?perf` is in, and a desktop stand-in [gives its numbers](#the-desktop-stand-in)                                  |
+| Difficulty for everyone | the ladder and Assist ([Difficulty](difficulty.md))                                                           | done  | `director/domain/difficulty.ts`, `mission-difficulty.test.ts`                                                                           |
+| HUD diet                | 3 always, the rest fade ([Screen](screen.md))                                                                 | done  | `arcade/domain/hud.ts`, `mission-hud.test.ts`                                                                                           |
+| Pacing test             | three maps pass the six assertions                                                                            | done  | `mission-pacing.test.ts`                                                                                                                |
+| Easter eggs             | 22, with their test ([Easter eggs](easter-eggs.md))                                                           | done  | `campaign/domain/levels/catalog/eggs.ts`, `mission-eggs.test.ts`                                                                        |
+| Bug bash                | the four bugs below each have a test and a fix                                                                | done  | the table below                                                                                                                         |
 
-### Bug bash list
+### Bug bash
 
-Found while reading the code for this document. Each becomes a failing test, then a fix, in G7.
+Four bugs, found while reading the code for this document. Each got a failing test, then a fix.
 
-1. `respawn` (`2583-2595`) spawns the hero at `camX + 24` while a lock holds the camera. A wave
-   mid-air can land on that point before the safe time ends, even at Intern.
-2. `pause` (`1027-1033`) returns early outside a fight. A brief or a debrief cannot pause, and a
-   phone call during the brief loses the page.
-3. `keyStrip` (`3817-3835`) drops hints on a narrow stage, the pause hint first. On an iPhone SE
-   nobody tells the player the pause key.
-4. On desktop the game copies the share image to the clipboard (`labels.ts:155`). Without permission
-   the copy fails silently.
+| Bug                                                                                                  | Now                                                                                                                                                                             | Test                     |
+| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| the hero came back at the left of a locked stage, where a wave could land before the safe time ended | the hero comes back on the first spot no bug or drone can get to within the safe time, or on the clearest one (`landingOf`, `moves/domain/ground.ts`)                           | `mission-ground.test.ts` |
+| nothing outside a fight could pause                                                                  | `P` and the button pause the brief, the continue countdown and the debrief. A call or a tab left pauses them too, but not the debrief, which waits (`arcade/domain/phases.ts`)  | `mission-pause.test.ts`  |
+| a narrow stage dropped the pause key from the strip of keycaps                                       | the keys the first stretch teaches go first, the pause key never goes (`stripFor`, `arcade/domain/hud.ts`)                                                                      | `mission-hud.test.ts`    |
+| a score image the browser refused to copy failed without a word                                      | the toast says the image was refused and the post holds the words alone. A toast waits for a player whose post opened over the game (`toastOf`, `arcade/adapters/web.share.ts`) | `mission-share.test.ts`  |
 
 ## Run a playtest
 
@@ -64,15 +62,40 @@ one large one \[39\]. One round is 5 non-gamers and 5 gamers.
 
 ## Check the frame budget
 
-The target device is an iPhone SE (2nd generation): 4.7 inch, 1334 by 750 pixels \[27\]. The budget
-is 16.7 ms per frame.
+The target device is an iPhone SE (2nd generation): 4.7 inch, 1334 by 750 pixels \[27\]. Its screen
+draws 60 frames a second, so the budget is 16.7 ms per frame. **No one has measured it on the device
+yet: that step is the owner's.**
 
-1. Add a histogram of `performance.now()` deltas in the loop (`canvas.game.ts:1318-1325`) behind a
-   `?perf` flag, printed at the debrief.
-2. Play Greenfield to the boss on the device, Safari, battery above 50%, no other tab.
-3. Read the histogram: 95% of frames at or under 16.7 ms, no frame over 50 ms during the finale.
-4. If it fails, profile the finale first (`arcade/domain/finale.ts`, `canvas.game.ts:3235-3272`):
-   debris and shards are the most pixels per frame.
+1. Open the site on the device with `?perf` at the end of the address, in Safari, battery above 50%,
+   low power mode off, no other tab. Low power mode halves the frame rate.
+2. Enter the code and play Greenfield to the boss. The clock picks the first map: 13:37 and 04:04
+   always bring Greenfield.
+3. Read the verdict at the debrief. It shows on the stage for a few seconds:
+   `95.0% OF 10800 FRAMES ON TIME · P95 16.7 MS · WORST 33.4 MS`. The finale, the time the game
+   takes in each frame and the buckets are in the console, which Safari on a Mac opens for a
+   plugged-in phone.
+4. The row closes at 95% or more on time, with no frame over 50 ms during the finale. Write the
+   numbers in the table above.
+5. If it fails, profile the finale first (`arcade/domain/finale.ts`, `drawVortex` in
+   `canvas.game.ts`): debris and shards are the most pixels per frame.
+
+A frame counts as on time up to 17.7 ms, since Safari's clock ticks in whole milliseconds and reads
+16.67 as 17 (`BUDGET`, `arcade/domain/perf.ts`). Only fights count, never a pause.
+
+### The desktop stand-in
+
+A bot played Greenfield to the boss's fall on 2026-12-17, in headless Chrome on a Mac, with the CPU
+slowed 4 times, at the iPhone SE's 375 by 667 points and scale 2. **These numbers are not the
+device's and do not close the row**: they say the game's own code leaves room in a frame, and
+nothing about Safari, the phone's graphics chip or its heat.
+
+| Figure                          | Desktop stand-in | Target            |
+| ------------------------------- | ---------------- | ----------------- |
+| frames on time, of 10,314       | 100%             | 95%               |
+| 95 frames in 100 under          | 16.7 ms          | 16.7 ms           |
+| worst frame of the finale, 278  | 16.8 ms          | 50 ms             |
+| game code in a frame, 95 in 100 | 2.2 ms           | none, for reading |
+| game code in a frame, the worst | 12.4 ms          | none, for reading |
 
 ## Build the footer hint
 

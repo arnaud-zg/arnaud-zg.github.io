@@ -109,18 +109,20 @@ test("the mute button's old save is read once: sound off, everything else as new
   assert.deepEqual({ ...s, sound: true }, SETTINGS);
 });
 
-test("reduced motion turns off the shake, the weather, the afterimages and the flash frame, and nothing else", () => {
+test("reduced motion turns off the shake, the weather, the afterimages, the flash frame and the attract run, and nothing else", () => {
   assert.deepEqual(effectsOf("reduced"), {
     shake: false,
     weather: false,
     afterimages: false,
     flash: false,
+    attract: false,
   });
   assert.deepEqual(effectsOf("full"), {
     shake: true,
     weather: true,
     afterimages: true,
     flash: true,
+    attract: true,
   });
   const reduced = toggle(SETTINGS, "motion");
   assert.deepEqual(

@@ -6,6 +6,7 @@ import {
   column,
   columnsFor,
   fitText,
+  flowOf,
   keepRows,
   linesOf,
   pagesOf,
@@ -160,4 +161,13 @@ test("the end screen keeps to one page: the least needed rows go first, the rest
 test("facts sit two to a row only when both fit", () => {
   assert.equal(columnsFor(STAT_COLUMN * 2 + 8), 2);
   assert.equal(columnsFor(STAT_COLUMN * 2), 1);
+});
+
+test("the loadout's words fill each line and never run past it", () => {
+  const words = ["REACT", "SSR", "TYPESCRIPT", "PHP"].map((text) => ({ text, on: true }));
+  const lines = flowOf(words, 60);
+  assert.deepEqual(
+    lines.map((line) => line.map((w) => w.text)),
+    [["REACT", "SSR"], ["TYPESCRIPT"], ["PHP"]],
+  );
 });
