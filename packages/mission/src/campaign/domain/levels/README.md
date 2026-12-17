@@ -7,6 +7,7 @@ here runs; the engine reads it.
 | ------------------- | ------------------------------------------------------------------------------- |
 | `<level>.ts`        | one level: its map, events on the beat, palette, turret and boss (`MissionMap`) |
 | `index.ts`          | the levels in the story's order, and how often the clock brings each            |
+| `attract.ts`        | the scripted run behind a title left alone, the same on every map               |
 | `catalog/foes.ts`   | every kind of foe: size, health, points                                         |
 | `catalog/points.ts` | what crates, weapons, teammates, the turret and the boss are worth              |
 | `catalog/lore.ts`   | one fun fact per skill, told when a crate unlocks it                            |

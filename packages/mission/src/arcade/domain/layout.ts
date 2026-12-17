@@ -214,3 +214,23 @@ export const zonesOf = ({
     goOn: Math.max(banner + lineStep(3) + 4, Math.round(height * 0.45)),
   };
 };
+
+// Words of two inks laid into lines no wider than `width`, WORD_GAP apart.
+export type Word = { readonly text: string; readonly on: boolean };
+const WORD_GAP = 6;
+export const flowOf = (words: readonly Word[], width: number) => {
+  const lines: Word[][] = [];
+  let used = Infinity;
+  for (const word of words) {
+    const taken = widthOf({ text: word.text }) + WORD_GAP;
+    const line = lines.at(-1);
+    if (line && used + taken <= width + WORD_GAP) {
+      line.push(word);
+      used += taken;
+      continue;
+    }
+    lines.push([word]);
+    used = taken;
+  }
+  return lines;
+};

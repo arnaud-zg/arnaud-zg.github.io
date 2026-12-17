@@ -68,7 +68,7 @@ Four elements already follow the rule:
 | Brief    | `4584-4675`   | pages of text and a controls card with 8 keys                                 | one page, two lines. The keys are taught in the first 400 units (below)              |
 | Pause    | `4295-4328`   | PAUSED and "press Enter"                                                      | the settings live here: sound, vibration, Assist, motion, auto-fire, one thumb, keys |
 | Continue | `4704` onward | a 10 s countdown                                                              | keep                                                                                 |
-| Debrief  | `4882-4922`   | score, rank, review rows, loadout, on one page                                | keep, it already drops rows that do not fit (`arcade/domain/layout.ts:157-178`)      |
+| Debrief  | `4882-4922`   | score, rank, review rows, loadout, on one page                                | keep, it already drops rows that do not fit. One line more when a best score falls   |
 
 ## Teach by doing
 

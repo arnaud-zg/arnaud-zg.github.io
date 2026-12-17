@@ -11,13 +11,14 @@ import {
   litOf,
   mark,
   ROW,
+  stripFor,
   TITLE_PIECES,
   titlePiecesOf,
   valuesOf,
   widthOfLine,
 } from "../src/arcade/domain/hud.ts";
 import { missionLabels } from "../src/arcade/domain/labels.ts";
-import { deckOf, scaleOf } from "../src/input/domain/controls.ts";
+import { deckOf, DEFAULT_KEYS, scaleOf, stripOf } from "../src/input/domain/controls.ts";
 
 // A fight as the cabinet reports it: two lives, a rocket launcher, a score, no chain going.
 const FIGHT: Fight = {
@@ -165,4 +166,21 @@ test("the hero's outline lights from the feet up with the energy in hand", () =>
   const full = litOf({ edge, height: 6, share: 1 });
   assert.ok(full.some((p) => p.y === lowest) && full.some((p) => p.y <= 0), "full lights it all");
   assert.ok(full.length < edge.length, "every other pixel, so the sprite stays readable");
+});
+
+test("a narrow stage drops the keys the first stretch teaches before the pause key", () => {
+  const strip = (room: number) =>
+    stripFor({ keys: stripOf(DEFAULT_KEYS), words: missionLabels, room });
+  const all = strip(600);
+  assert.equal(all.keys.length, 8, "a wide stage shows every key");
+  const { stage } = deckOf(375, 667, false); // a keyboard on an iPhone SE's 375 x 667
+  const width = Math.ceil(stage.w / scaleOf(stage.w, stage.h));
+  for (const room of [width - 8, 300, 220, 110, 60]) {
+    const { keys, width: taken } = strip(room);
+    assert.ok(
+      keys.some(([, word]) => word === missionLabels.keyPause),
+      `the pause key in ${room}`,
+    );
+    assert.ok(taken <= room, `${taken} fits ${room}`);
+  }
 });

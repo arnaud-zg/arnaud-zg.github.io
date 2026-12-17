@@ -25,8 +25,10 @@ import type { Move } from "../../moves/domain/combos.ts";
 import type { Hints } from "../domain/hints.ts";
 import type { Hud, Line } from "../domain/hud.ts";
 import type { MissionData } from "../domain/mission.ts";
+import type { Asks, Phase } from "../domain/phases.ts";
 import type { Settings, Row as Switch } from "../domain/settings.ts";
 import type { Arena, Mechanic, Target } from "./canvas.bosses.ts";
+import type { EndWords } from "./dom.buttons.ts";
 import type { Played } from "./web.share.ts";
 import { COLLEAGUES } from "../../campaign/domain/levels/catalog/colleagues.ts";
 import { WORDS } from "../../campaign/domain/levels/catalog/eggs.ts";
@@ -86,7 +88,7 @@ import {
   thumbOf,
 } from "../../input/domain/controls.ts";
 import { Combos, ENERGY, inputOf, MOVES } from "../../moves/domain/combos.ts";
-import { followGround, keptInLock, STRANDED } from "../../moves/domain/ground.ts";
+import { followGround, keptInLock, landingOf, STRANDED } from "../../moves/domain/ground.ts";
 import { HITSTOP, JUMP, Jumper, pullToward, sideOf, stopFor } from "../../moves/domain/motion.ts";
 import {
   blowAt,
@@ -104,6 +106,7 @@ import { fadeOf, flakesOf, GHOST, ghostOf, landed, poseOf, sprayAngle } from "..
 import { beatOf, FINALE, flameOf, outlineOf, spiralAt } from "../domain/finale.ts";
 import { cue, LESSONS, settle, HINTS as UNTAUGHT } from "../domain/hints.ts";
 import {
+  CAP,
   feed,
   frameOf,
   HEAD,
@@ -111,6 +114,7 @@ import {
   litOf,
   mark,
   ROW,
+  stripFor,
   titlePiecesOf,
   valuesOf,
   widthOfLine,
@@ -120,13 +124,16 @@ import {
   column,
   columnsFor,
   fitText,
+  flowOf,
   heightOf,
   keepRows,
   lineStep,
   pagesOf,
   zonesOf,
 } from "../domain/layout.ts";
+import { pausable } from "../domain/phases.ts";
 import { effectsOf, firesAlone, toggle } from "../domain/settings.ts";
+import { drawBehindTitle } from "./canvas.attract.ts";
 import { mechanicOf } from "./canvas.bosses.ts";
 import { Colleagues } from "./canvas.colleagues.ts";
 import * as art from "./canvas.draw.ts";
@@ -134,7 +141,9 @@ import { Eggs } from "./canvas.eggs.ts";
 import { Whiteboard } from "./canvas.exercise.ts";
 import { drawPlaced } from "./canvas.layout.ts";
 import { Menu } from "./canvas.menu.ts";
-import { ARM, darker, GOLD, HERO, INK, paper, sprites, TERM } from "./canvas.sprites.ts";
+import { darker, GOLD, HERO, INK, paper, sprites, TERM } from "./canvas.sprites.ts";
+import { Perf } from "./console.perf.ts";
+import { ICONS, paintEndButton } from "./dom.buttons.ts";
 import { closestTo } from "./dom.target.ts";
 import { themeOf } from "./dom.theme.ts";
 import css from "./mission.css?inline";
@@ -147,22 +156,12 @@ import {
   textWidth,
   wrap,
 } from "./pixel.font.ts";
+import { saveStoreOf } from "./storage.save.ts";
 import { settingsStoreOf } from "./storage.settings.ts";
 import { hapticsOf } from "./vibrate.haptics.ts";
-import { fill, messageRun, scoreCard, shareRun } from "./web.share.ts";
+import { fill, messageRun, scoreCard, shareRun, toastOf } from "./web.share.ts";
 import { Sound } from "./webaudio.sound.ts";
 
-type Phase =
-  | "boot"
-  | "title"
-  | "select"
-  | "brief"
-  | "play"
-  | "warning"
-  | "fall"
-  | "continue"
-  | "over"
-  | "clear";
 type Pt = { x: number; y: number };
 type Box = { x: number; y: number; w: number; h: number };
 type Foe = {
@@ -381,22 +380,6 @@ const REVIEW_LABELS = {
   interest: "reviewInterest",
 } as const satisfies { [K in ReviewId]: keyof MissionData["labels"] };
 
-type EndWords = { title: string; note: string };
-const paintEndButton = ({ button, words }: { button: HTMLButtonElement; words: EndWords }) => {
-  button.setAttribute("aria-label", `${words.title}. ${words.note.toLowerCase()}`);
-  button.innerHTML = `<span class="op-end-title">${glyphWords(words.title)}</span><span class="op-end-note">${glyphWords(words.note)}</span>`;
-};
-
-const SPEAKER = '<path d="M4 9h4l5-4v14l-5-4H4z" />';
-const ICONS = {
-  on: `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">${SPEAKER}<path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" /></svg>`,
-  off: `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">${SPEAKER}<path d="m17 9 5 6m0-6-5 6" /></svg>`,
-  close:
-    '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>',
-  pause:
-    '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5v14M16 5v14" /></svg>',
-};
-
 class Mission {
   private readonly L: MissionData["labels"];
   private readonly root = document.createElement("div");
@@ -494,6 +477,9 @@ class Mission {
     reduced: () => matchMedia("(prefers-reduced-motion: reduce)").matches,
   });
   private settings: Settings = this.store.read();
+  private readonly saves = saveStoreOf({ storage: () => localStorage }); // best scores, maps cleared
+  private readonly perf = flag("perf") ? new Perf() : undefined; // a tester reads the frame budget
+  private aloneSince = 0; // the title was last touched then: left alone, it plays the attract run
   private readonly menu: Menu;
   private hints: Hints = UNTAUGHT; // the keys taught so far, and the one up (arcade/domain/hints.ts)
   private thumb: Thumb; // the one-thumb mode's one button, while pressed
@@ -512,7 +498,9 @@ class Mission {
     seconds: 0,
     bestChain: 0,
     exercises: { asked: 0, solved: 0, points: 0 },
-  }; // this map's, for its rank and review
+    from: 0, // the run's score as the map began
+    beaten: false, // the map's best score fell to this run
+  }; // this map's, for its rank, review and save
   private boards: Board[] = [];
   private whiteboard: Whiteboard | undefined; // an exercise is up: the fight waits
   private opened = 0; // whiteboards opened this run: only the first one explains the keys
@@ -771,16 +759,16 @@ class Mission {
       },
       { signal },
     );
-    window.addEventListener("blur", () => this.pause(true), { signal });
-    document.addEventListener("visibilitychange", () => document.hidden && this.pause(true), {
-      signal,
-    });
+    const lost = () => this.pause(true, "page");
+    window.addEventListener("blur", lost, { signal });
+    document.addEventListener("visibilitychange", () => document.hidden && lost(), { signal });
     canvas.addEventListener("contextmenu", (e) => e.preventDefault(), { signal });
     // The pointer never aims, as on a cabinet: it moves the screens on, and carries on after a message.
     canvas.addEventListener(
       "pointerdown",
       (e) => {
         e.preventDefault();
+        this.aloneSince = this.t;
         const box = canvas.getBoundingClientRect();
         const at = { x: (e.clientX - box.left) / this.S, y: (e.clientY - box.top) / this.S };
         if (this.whiteboard) return this.whiteboard.tap(at);
@@ -953,7 +941,12 @@ class Mission {
     this.toast.innerHTML = glyphWords(text);
     this.toast.hidden = false;
     window.clearTimeout(this.toasted);
-    this.toasted = window.setTimeout(() => (this.toast.hidden = true), 3400);
+    const hide = () => {
+      if (document.hidden)
+        this.toasted = window.setTimeout(hide, 3400); // a post opened over it: it waits
+      else this.toast.hidden = true;
+    };
+    this.toasted = window.setTimeout(hide, 3400);
     this.say(text);
   }
 
@@ -1008,7 +1001,7 @@ class Mission {
     if (this.tooSmall) this.say(`${this.L.tooSmallTitle} ${this.L.tooSmall}`);
     if (before.ground === this.gy && before.width === this.W) return;
     this.followGround(before.ground);
-    this.pause(true); // a turned phone: nothing hits the hero while they find their grip again
+    if (this.fighting()) this.pause(true); // a turned phone: nothing hits the hero while they find their grip again
   }
 
   // The stage the deck leaves, in stage pixels.
@@ -1062,21 +1055,24 @@ class Mission {
       menu: this.map.theme.menu,
       plate: this.map.theme.plate[1],
     });
-    const how = await shareRun(text, card, touch());
-    if (how === "image") this.flashToast(this.L.imageCopied);
-    if (how === "text") this.flashToast(this.L.copied);
+    const said = toastOf(await shareRun(text, card, touch()), this.L);
+    if (said) this.flashToast(said);
   }
   private async messageMe() {
     const contact = this.data.contact;
     if (!contact) return;
     const url = `${location.origin}${location.pathname}`;
-    if (await messageRun(fill(this.L.messageText, this.L, this.result(), url), contact.href))
-      this.flashToast(this.L.copied);
+    const copied = await messageRun(
+      fill(this.L.messageText, this.L, this.result(), url),
+      contact.href,
+    );
+    this.flashToast(copied ? this.L.copied : this.L.copyRefused);
   }
 
   // ── Input ──────────────────────────────────────────────────────────────────────────────────
   private keydown(e: KeyboardEvent) {
     const k = e.key.toLowerCase();
+    this.aloneSince = this.t;
     if (k === "escape") {
       e.preventDefault();
       return this.close();
@@ -1120,13 +1116,13 @@ class Mission {
       return;
     }
     if (this.paused) return this.menu.press(key);
+    if (key === "pause") return this.pause(true);
     if (!this.fighting()) {
       if (this.phase === "select" && (key === "left" || key === "right"))
         return this.move(key === "left" ? -1 : 1);
       if (go) this.screen(undefined);
       return;
     }
-    if (key === "pause") return this.pause(true);
     if (this.special(key)) return;
     if (key === "guard" && this.carried) return this.useCarried();
     if (key === "guard") this.guardedAt = this.t;
@@ -1157,13 +1153,17 @@ class Mission {
     (all.at(next) ?? first).focus();
   }
 
-  private pause(on: boolean) {
-    if (!this.fighting() || this.paused === on) return;
+  // Any screen where a pause saves something (phases.ts). The debrief's buttons step aside for the
+  // menu, and come back with the clock.
+  private pause(on: boolean, by: Asks = "player") {
+    if (this.paused === on || (on && !pausable({ phase: this.phase, by }))) return;
     this.paused = on;
     this.held.clear();
     this.thumb = undefined;
     if (!on) this.hudState = mark(this.hudState, "keys", this.t); // the keys again, after a pause
-    this.sound.music(on ? undefined : this.map.music, Boolean(this.boss));
+    this.sound.music(on || !this.fighting() ? undefined : this.map.music, Boolean(this.boss));
+    this.end.hidden = true;
+    this.measureEnd();
     if (on) this.menu.open();
     else this.say("");
     if (on) this.eggs.did("paused");
@@ -1204,8 +1204,8 @@ class Mission {
     this.phase = phase;
     this.pt = 0;
     this.pad.hidden = this.deck.mode === "none" || this.tooSmall; // the deck stays put
-    this.pauseBtn.hidden = !this.fighting(); // pause anywhere, on every pointer
-    if (phase === "title") this.stamps = [];
+    this.pauseBtn.hidden = !pausable({ phase, by: "player" }); // on every pointer
+    if (phase === "title") [this.stamps, this.aloneSince] = [[], this.t];
     if (phase === "title" && this.stage === 0) this.eggs.run(); // a run starts here
     if (phase === "title") this.eggs.fire({ kind: "time", date: new Date() });
     if (phase === "select")
@@ -1329,6 +1329,8 @@ class Mission {
       seconds: 0,
       bestChain: 0,
       exercises: { asked: 0, solved: 0, points: 0 },
+      from: this.score,
+      beaten: false,
     };
     this.whiteboard = undefined;
     this.colleagues.clear();
@@ -1430,11 +1432,19 @@ class Mission {
 
   // ── Frame ──────────────────────────────────────────────────────────────────────────────────
   private frame = (now: number) => {
-    const dt = Math.min(0.05, (now - this.last) / 1000);
+    const passed = now - this.last;
+    const dt = Math.min(0.05, passed / 1000);
+    const began = performance.now();
     this.last = now;
     this.step(dt);
     const paint = this.tooSmall ? () => this.drawTooSmall() : () => this.draw();
     if (this.lagging(dt)) paint();
+    if (this.fighting() && !this.paused)
+      this.perf?.sample({
+        frame: passed,
+        work: performance.now() - began,
+        finale: this.phase === "fall",
+      });
     this.raf = requestAnimationFrame(this.frame);
   };
 
@@ -1518,6 +1528,7 @@ class Mission {
       case "clear":
         this.updateHero(dt);
         this.effects(dt);
+        if (this.end.hidden && this.pt > 2.6) this.openEnd();
         return;
       default:
         this.seconds += dt;
@@ -2805,7 +2816,7 @@ class Mission {
     this.checkpoint();
     const { hero, hand } = this;
     Object.assign(hero, {
-      x: this.camX + 24,
+      x: this.landing(hand.safe + this.mercy.safe),
       feet: -10,
       vy: 0,
       ground: false,
@@ -2822,9 +2833,28 @@ class Mission {
     this.mercy = mercyOf(0);
   }
 
-  // A weapon from the map's loot, falling where the hero comes back. It holds no skill.
+  // Clear of the foes that kill by coming close, the ones on stage and the ones about to enter,
+  // and short of the turret or the boss (ground.ts, landingOf).
+  private landing(safe: number) {
+    const { camX, W, t } = this;
+    const pace = { bug: 28 * this.tune().bug, drone: 40, robot: 0 }; // a robot keeps its distance
+    const coming = [
+      ...this.foes.map((f) => ({ kind: f.kind, x: f.x + f.w / 2 - 8, after: 0 })),
+      ...this.queue.flatMap(({ spawn: kind, from, at }) =>
+        kind ? [{ kind, x: from === "left" ? camX - 16 : camX + W, after: at - t }] : [],
+      ),
+    ];
+    const solid = Math.min(this.turret?.x ?? Infinity, this.boss?.x ?? Infinity);
+    return landingOf({
+      left: camX + 24,
+      right: Math.min(camX + W - 56, solid - 40),
+      threats: coming.map((c) => ({ x: c.x, reach: pace[c.kind] * Math.max(0, safe - c.after) })),
+    });
+  }
+
+  // A weapon from the map's loot, falling within reach of where the hero comes back. It holds no skill.
   private supplyDrop() {
-    this.drop("weapon", { x: this.camX + 58, y: -14, vy: 0 });
+    this.drop("weapon", { x: this.hero.x + 16, y: -14, vy: 0 });
     this.banners.push({ title: this.L.supply, t: 0, dur: 1.4 });
     this.say(this.L.supply);
   }
@@ -3927,17 +3957,29 @@ class Mission {
           .replace("{n}", String(this.stage + 2))
           .replace("{total}", String(this.order.length));
     paintEndButton({ button: this.playBtn, words: { title: play, note } });
-    window.setTimeout(() => {
-      if (this.phase !== "clear") return;
-      this.end.hidden = false;
-      this.measureEnd();
-      this.playBtn.focus({ preventScroll: true });
-    }, 2600);
+    this.here.beaten = this.saves.record({
+      map: this.map.id,
+      score: this.score - this.here.from,
+      cleared: !this.failed,
+    });
+    if (this.perf) this.flashToast(this.perf.print());
     const spoken = this.stats()
       .map(([k, v]) => `${k.toLowerCase()} ${v}`)
       .join(", ");
     const tail = this.failed ? "" : this.isLast() ? this.L.congratsLine : this.L.nextUnlocked;
-    this.say(`${this.headline()}. ${spoken}. ${this.L.rank.toLowerCase()} ${this.rank()}. ${tail}`);
+    const rank = `${this.L.rank.toLowerCase()} ${this.rank()}`;
+    this.say([this.headline(), spoken, rank, this.bestLine(), tail].filter(Boolean).join(". "));
+  }
+  // The buttons under the debrief, once its first rows are in.
+  private openEnd() {
+    this.end.hidden = false;
+    this.measureEnd();
+    this.playBtn.focus({ preventScroll: true });
+  }
+  private bestLine() {
+    if (!this.here.beaten) return "";
+    const earned = String(this.score - this.here.from).padStart(7, "0"); // as the score reads
+    return this.L.newBest.replace("{score}", earned);
   }
 
   // ── Drawing ────────────────────────────────────────────────────────────────────────────────
@@ -4004,7 +4046,7 @@ class Mission {
   // The keys, one row of keycaps along the ground, while the HUD's model shows them: after a key
   // is first used and after a pause. Drawn at the alpha the model set.
   private keycap(x: number, y: number, key: string) {
-    const w = textWidth(key) + 6;
+    const w = textWidth(key) + CAP.pad;
     art.block(this.ctx, x, y, w, 9, INK.sandLight);
     art.rect(this.ctx, x, y + 8, w, 1, INK.khaki);
     drawText(this.ctx, key, x + 3, y + 1, 1, INK.soot);
@@ -4012,22 +4054,16 @@ class Mission {
   }
   private keyStrip() {
     const { ctx, W, H, L } = this;
-    const width = (keys: readonly (readonly [string, string])[]) =>
-      keys.reduce((n, [k, l]) => n + textWidth(k) + 9 + textWidth(l) + 8, -8);
-    const all = stripOf(this.settings.keys).map(([k, l]) => [k, L[l]] as const);
-    // On a narrow stage the hints a player learns first go last: aim, crouch, pause.
-    let keys = all;
-    for (const drop of [L.keyAim, L.keyCrouch, L.keyPause])
-      if (width(keys) > W - 8) keys = keys.filter(([, l]) => l !== drop);
-    let x = Math.round((W - width(keys)) / 2);
+    const strip = stripFor({ keys: stripOf(this.settings.keys), words: L, room: W - 8 });
+    let x = Math.round((W - strip.width) / 2);
     const y = H - 13;
     const alpha = ctx.globalAlpha;
     ctx.globalAlpha = 0.8 * alpha;
     art.rect(ctx, 0, y - 3, W, 16, INK.soot);
     ctx.globalAlpha = alpha;
-    for (const [k, l] of keys) {
-      x += this.keycap(x, y, k) + 3;
-      x += drawText(ctx, l, x, y + 1, 1, INK.sandLight) + 8;
+    for (const [k, l] of strip.keys) {
+      x += this.keycap(x, y, k) + CAP.gap;
+      x += drawText(ctx, l, x, y + 1, 1, INK.sandLight) + CAP.after;
     }
   }
 
@@ -4052,24 +4088,9 @@ class Mission {
   private drawWorld() {
     const { ctx, W, gy, t, map } = this;
     const cam = Math.round(this.camX);
-    for (const l of map.theme.layers) art.layer(ctx, l, cam, W, gy, t);
+    art.scenery(ctx, { map, ground: this.groundImg, cam, W, gy, t });
     ctx.save();
     ctx.translate(-cam, 0);
-    for (const p of map.props)
-      if (p.x > cam - 50 && p.x < cam + W + 10) art.prop(ctx, p.kind, p.x, gy, t);
-    ctx.drawImage(
-      this.groundImg,
-      cam,
-      0,
-      W,
-      this.groundImg.height,
-      cam,
-      gy,
-      W,
-      this.groundImg.height,
-    );
-    for (const p of map.platforms)
-      if (p.x + p.w > cam && p.x < cam + W) art.ledge(ctx, p.x, gy - p.h, p.w, gy, map.theme.ledge);
     for (const b of this.boards) art.whiteboard(ctx, b.x, gy, t, b.used);
     this.drawProps();
     this.colleagues.draw({ ctx, t });
@@ -4239,28 +4260,13 @@ class Mission {
       ctx.restore();
     }
     const s = this.shoulder();
-    const sx = s.x + back,
-      sy = s.y - Math.round(pose.dh * 0.6); // the arm rides the squashed shoulder
-    const dx = Math.cos(hero.angle),
-      dy = Math.sin(hero.angle);
-    ctx.fillStyle = INK.soot;
-    ARM.forEach((_, i) =>
-      ctx.fillRect(Math.round(sx + dx * i) - 1, Math.round(sy + dy * i) - 1, 4, 4),
-    );
-    ARM.forEach((color, i) =>
-      art.rect(
-        ctx,
-        sx + dx * i,
-        sy + dy * i,
-        2,
-        2,
-        i > 6 && hero.weapon !== "pistol" ? INK.gold : color,
-      ),
-    );
-    if (hero.flash > 0) {
-      art.disc(ctx, sx + dx * 12, sy + dy * 12, 3, INK.gold);
-      art.disc(ctx, sx + dx * 12, sy + dy * 12, 1.5, INK.goldLight);
-    }
+    art.arm(ctx, {
+      x: s.x + back,
+      y: s.y - Math.round(pose.dh * 0.6), // the arm rides the squashed shoulder
+      angle: hero.angle,
+      gold: hero.weapon !== "pistol",
+      flash: hero.flash > 0,
+    });
     if (hero.guard) {
       // A shield of light in front, flickering.
       const gx = x + (hero.facing === 1 ? 15 : -1);
@@ -4576,9 +4582,10 @@ class Mission {
   private drawTitle() {
     const { ctx, W, H, L, pt, map } = this;
     const [base, light, dark] = map.theme.plate;
-    art.rect(ctx, 0, 0, W, H, map.theme.menu);
-    for (const l of map.theme.layers) art.layer(ctx, l, this.t * 20, W, H - 10, this.t);
-    art.rect(ctx, 0, H - 10, W, 10, map.theme.ground.base);
+    drawBehindTitle(
+      { ctx, W, H, gy: this.gy, t: this.t, map, ground: this.groundImg, sprites: this.sp },
+      { idle: this.t - this.aloneSince, motion: this.fx.attract },
+    );
     const colon = map.title.indexOf(":");
     const lead = colon < 0 ? "" : map.title.slice(0, colon + 1);
     const word = colon < 0 ? map.title : map.title.slice(colon + 1).trim();
@@ -5035,6 +5042,10 @@ class Mission {
     const tail = this.failed ? "" : this.isLast() ? L.congratsLine : L.nextUnlocked;
     const rows: Row[] = [
       this.scoreRow({ step: 0, edges }),
+      ...(this.here.beaten ? wrap(this.bestLine(), inner) : []).map((text) => ({
+        ...this.textRow({ text, step: 0, x: W / 2, ink: INK.goldLight, align: "center" }),
+        rank: 1,
+      })),
       ...facts,
       ...this.eggs.reviews().map((text) => ({
         ...this.textRow({ text, step: last, x: W / 2, ink: INK.goldLight, align: "center" }),
@@ -5126,7 +5137,7 @@ class Mission {
   // The skills of this chapter, found ones bright: a whole block, the first to go when short.
   private loadoutRow({ step, x, inner }: { step: number; x: number; inner: number }): Row {
     const pickups = this.chapter().pickups;
-    const lines = this.flow(
+    const lines = flowOf(
       pickups.map((p, i) => ({
         text: p.name.toUpperCase() + (i < pickups.length - 1 ? " ·" : ""),
         on: this.got.includes(p),
@@ -5344,24 +5355,6 @@ class Mission {
           at += drawText(this.ctx, it.text, at, y, 1, it.on ? INK.sandLight : INK.stoneDark) + 6;
       },
     };
-  }
-
-  // Lays words of two inks into lines no wider than `width`.
-  private flow(items: { text: string; on: boolean }[], width: number) {
-    const lines: { text: string; on: boolean }[][] = [];
-    let used = Infinity;
-    for (const it of items) {
-      const w = textWidth(it.text) + 6;
-      const cur = lines.at(-1);
-      if (!cur || used + w > width + 6) {
-        lines.push([it]);
-        used = w;
-      } else {
-        cur.push(it);
-        used += w;
-      }
-    }
-    return lines;
   }
 
   // Without a touch deck the end buttons cover the stage's foot, so the debrief keeps clear of it.

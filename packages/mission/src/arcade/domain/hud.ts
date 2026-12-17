@@ -4,6 +4,7 @@
 // gets back; no rule about what shows lives there. Times in seconds, sizes in stage pixels.
 import type { WeaponId } from "../../combat/domain/weapons.ts";
 import type { Tier } from "../../director/domain/difficulty.ts";
+import type { stripOf } from "../../input/domain/controls.ts";
 import type { MissionLabels } from "./labels.ts";
 import type { Piece } from "./layout.ts";
 import { multiplierOf } from "../../combat/domain/score.ts";
@@ -218,3 +219,29 @@ export const titlePiecesOf = ({
   { kind: "text", text: chapter, max: 2 },
   { kind: "text", text: press, max: 2 },
 ];
+
+// The strip of keycaps on a stage this narrow: while it does not fit, the keys the first stretch
+// teaches in the world go (hints.ts), the pause key never: nothing else on the stage names it.
+export const CAP = { pad: 6, gap: 3, after: 8 } as const; // a cap around its key, to its word, to the next cap
+const DROPS = ["keyAim", "keyCrouch", "keyMove", "keyJump", "keyGuard", "keyFire", "keyBomb"];
+export const stripFor = ({
+  keys,
+  words,
+  room,
+}: {
+  keys: ReturnType<typeof stripOf>;
+  words: MissionLabels;
+  room: number;
+}) => {
+  const width = (some: readonly (typeof keys)[number][]) =>
+    some.reduce(
+      (n, [cap, word]) =>
+        n + widthOf({ text: cap }) + CAP.pad + CAP.gap + widthOf({ text: words[word] }) + CAP.after,
+      -CAP.after,
+    );
+  const kept = DROPS.reduce<readonly (typeof keys)[number][]>(
+    (some, drop) => (width(some) > room ? some.filter(([, word]) => word !== drop) : some),
+    keys,
+  );
+  return { keys: kept.map(([cap, word]) => [cap, words[word]] as const), width: width(kept) };
+};
