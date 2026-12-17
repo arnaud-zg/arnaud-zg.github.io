@@ -27,7 +27,7 @@ changeset for `portfolio`.
 | G3  | `feat/mission-hud-diet`       | `arcade/domain/hud.ts`                                                                          | `mission-hud.test.ts`                    |
 | G4  | `feat/mission-pacing`         | `campaign/domain/pacing.ts`                                                                     | `mission-pacing.test.ts`                 |
 | G5  | `feat/mission-everyone-plays` | `arcade/domain/settings.ts`, `arcade/domain/hints.ts`, `arcade/adapters/storage.settings.ts`    | `mission-settings.test.ts`               |
-| G6  | `feat/mission-easter-eggs`    | `campaign/domain/levels/catalog/eggs.ts`                                                        | `mission-eggs.test.ts`                   |
+| G6  | `feat/mission-easter-eggs`    | `campaign/domain/levels/catalog/eggs.ts`, `arcade/adapters/canvas.eggs.ts`                      | `mission-eggs.test.ts`                   |
 | G7  | `feat/mission-publishable`    | `arcade/domain/save.ts`, `arcade/adapters/storage.save.ts`, `campaign/domain/levels/attract.ts` | `mission-save.test.ts`, one test per bug |
 
 ### G2: the difficulty ladder
@@ -67,7 +67,8 @@ changeset for `portfolio`.
 ### G6: easter eggs
 
 - **Touches.** In `combat/domain/bosses.ts`: the sudo window. In `canvas.game.ts`: the triggers,
-  each a call.
+  each a call; the payoffs play in `arcade/adapters/canvas.eggs.ts`, a new adapter, and the HUD
+  model gets one line for an egg's words.
 - **Done when.** 22 eggs fire from their triggers. None punishes. Every string passes the
   banned-text list.
 
