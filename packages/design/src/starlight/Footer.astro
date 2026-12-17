@@ -6,3 +6,9 @@ import SiteLinks from "../components/SiteLinks.astro";
 ---
 <Default />
 <SiteLinks site={site} />
+<script>
+  import { keepText } from "./toc";
+
+  const shown = document.querySelector("mobile-starlight-toc .display-current");
+  if (shown) keepText(shown, document.createTextNode(""));
+</script>
