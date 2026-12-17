@@ -134,3 +134,12 @@ test("a no in another tab, or before coming back to this page, reaches it and wh
     assert.deepEqual(heard, ["unasked", "granted", "refused"], "so what it watched can stop");
   }
 });
+
+test("clearing the browser's data in another tab takes the yes back here too", () => {
+  const visitor = browser();
+  const page = visitor.visit();
+  page.choose("granted");
+  visitor.kept.clear();
+  visitor.say("storage", { key: null });
+  assert.equal(page.status(), "unasked");
+});
