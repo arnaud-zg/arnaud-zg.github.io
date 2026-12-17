@@ -178,13 +178,10 @@ test("guard, a direction and an action, quickly, trigger a special move; slowly,
 
 test("the action keys sit side by side, in the same place on QWERTY and AZERTY", async () => {
   const { keyOf } = await import("../src/input/domain/controls.ts");
-  assert.deepEqual(["s", "d", "f", " ", "p"].map(keyOf), [
-    "fire",
-    "bomb",
-    "guard",
-    "jump",
-    "pause",
-  ]);
+  assert.deepEqual(
+    ["s", "d", "f", " ", "p"].map((key) => keyOf(key)),
+    ["fire", "bomb", "guard", "jump", "pause"],
+  );
   assert.equal(keyOf("S"), "fire");
   assert.equal(keyOf("q"), undefined, "nothing on the letters that move between layouts");
 });
