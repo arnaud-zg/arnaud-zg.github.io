@@ -67,15 +67,16 @@ export const toggle = (settings: Settings, row: Row): Settings => {
 export const firesAlone = ({ autoFire, oneThumb }: Settings) => autoFire || oneThumb;
 
 // What reduced motion turns off, and nothing else (screen.md): what shakes the whole stage, what
-// drifts across it, the copies a fast move leaves behind, and the frames that flash white. The
-// cabinet reads this once a frame and asks nothing else about motion.
+// drifts across it, the copies a fast move leaves behind, the frames that flash white, and the run
+// that plays behind a title left alone. The cabinet reads this once a frame and asks nothing else about motion.
 export type Effects = {
   readonly shake: boolean;
   readonly weather: boolean;
   readonly afterimages: boolean;
   readonly flash: boolean;
+  readonly attract: boolean;
 };
 export const effectsOf = (motion: Motion): Effects => {
   const on = motion === "full";
-  return { shake: on, weather: on, afterimages: on, flash: on };
+  return { shake: on, weather: on, afterimages: on, flash: on, attract: on };
 };

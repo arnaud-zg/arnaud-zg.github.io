@@ -93,6 +93,7 @@ export const missionLabels = {
   next: "Next operation",
   nextUnlocked: "NEXT OPERATION UNLOCKED",
   congrats: "CONGRATULATIONS!",
+  newBest: "NEW BEST ON THIS MAP: {score}",
   congratsLine: "EVERY OPERATION CLEAR: THE WHOLE JOURNEY, SEEN",
   // The review after each map: one row per metric, then the bonus it adds up to.
   reviewTitle: "CODE REVIEW",
@@ -179,6 +180,8 @@ export const missionLabels = {
   exitNote: "LEAVES THE GAME",
   copied: "MESSAGE COPIED: PASTE IT IN YOUR MESSAGE",
   imageCopied: "SCORE IMAGE COPIED: PASTE IT INTO YOUR POST",
+  imageRefused: "THE BROWSER REFUSED THE IMAGE COPY: YOUR POST HOLDS THE WORDS ALONE",
+  copyRefused: "THE BROWSER REFUSED THE COPY: WRITE IT IN YOUR OWN WORDS",
   // A screen too small to play on: the hero says so, and where to play instead.
   tooSmallTitle: "SORRY!",
   tooSmall:

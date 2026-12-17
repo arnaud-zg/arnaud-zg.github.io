@@ -1,7 +1,7 @@
 // The mission's drawn things that are not sprites: foes, props, ledges, bosses, the intro's
 // plates. Each is drawn pixel by pixel from rectangles, in the map's theme, so it stays crisp.
-import type { BossArt, Layer, PropKind, Theme } from "../../campaign/domain/map.ts";
-import { INK } from "./canvas.sprites.ts";
+import type { BossArt, Layer, MissionMap, PropKind, Theme } from "../../campaign/domain/map.ts";
+import { ARM, INK } from "./canvas.sprites.ts";
 
 type Ctx = CanvasRenderingContext2D;
 const r = Math.round;
@@ -686,4 +686,50 @@ export const item = (
   ctx.scale(-1, turn === 3 ? -1 : 1);
   PROP_ART[args.id](ctx, -6, -4);
   ctx.restore();
+};
+
+// The map itself: its layers, its props, the ground and the ledges, from the camera at `cam`.
+export const scenery = (
+  ctx: Ctx,
+  {
+    map,
+    ground,
+    cam,
+    W,
+    gy,
+    t,
+  }: { map: MissionMap; ground: HTMLCanvasElement; cam: number; W: number; gy: number; t: number },
+) => {
+  for (const l of map.theme.layers) layer(ctx, l, cam, W, gy, t);
+  ctx.save();
+  ctx.translate(-cam, 0);
+  for (const p of map.props)
+    if (p.x > cam - 50 && p.x < cam + W + 10) prop(ctx, p.kind, p.x, gy, t);
+  ctx.drawImage(ground, cam, 0, W, ground.height, cam, gy, W, ground.height);
+  for (const p of map.platforms)
+    if (p.x + p.w > cam && p.x < cam + W) ledge(ctx, p.x, gy - p.h, p.w, gy, map.theme.ledge);
+  ctx.restore();
+};
+
+// The arm and the gun from the shoulder out, and the flash of a shot at the muzzle.
+export const arm = (
+  ctx: Ctx,
+  {
+    x,
+    y,
+    angle,
+    gold,
+    flash,
+  }: { x: number; y: number; angle: number; gold: boolean; flash: boolean },
+) => {
+  const dx = Math.cos(angle),
+    dy = Math.sin(angle);
+  ctx.fillStyle = INK.soot;
+  ARM.forEach((_, i) => ctx.fillRect(Math.round(x + dx * i) - 1, Math.round(y + dy * i) - 1, 4, 4));
+  ARM.forEach((color, i) =>
+    rect(ctx, x + dx * i, y + dy * i, 2, 2, i > 6 && gold ? INK.gold : color),
+  );
+  if (!flash) return;
+  disc(ctx, x + dx * 12, y + dy * 12, 3, INK.gold);
+  disc(ctx, x + dx * 12, y + dy * 12, 1.5, INK.goldLight);
 };
