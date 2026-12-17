@@ -83,7 +83,16 @@ export const scoreCard = (
   return new Promise<Blob | null>((done) => big.toBlob(done, "image/png"));
 };
 
-export type Shared = "shared" | "image" | "text" | "none";
+export type Shared = "shared" | "image" | "text" | "refused" | "none"; // none: the sheet, dismissed
+
+// What the player is told. A copy the browser refused is always said: the post opens without its
+// image, and they would paste something else.
+export const toastOf = (how: Shared, L: MissionLabels) =>
+  how === "image"
+    ? L.imageCopied
+    : how === "text" || how === "refused"
+      ? L.imageRefused
+      : undefined;
 
 // The card goes on the clipboard still drawing, as a promise: the copy has to start inside the
 // click, and Safari refuses one that waits for the drawing first, so the post had no image.
@@ -129,7 +138,7 @@ export const shareRun = async (
     ? "image"
     : (await copyText(text))
       ? "text"
-      : "none";
+      : "refused";
   window.open(
     `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(text)}`,
     "_blank",

@@ -1,9 +1,9 @@
 // Every sound of the mission is made here, live, with the Web Audio API: square, triangle and
 // saw waves and filtered noise. No recording, no sample, no borrowed tune: every melody is ours.
+import type { ChimeId } from "../../campaign/domain/levels/catalog/eggs.ts";
 import type { Heat, Hit, Tune } from "../../music/domain/song.ts";
-import { BAR, chainNote, hitsAt } from "../../music/domain/song.ts";
+import { BAR, BOSS_TEMPO, chainNote, chordAt, hitsAt } from "../../music/domain/song.ts";
 
-const MUTED = "mission-muted";
 const note = (n: number) => 440 * 2 ** ((n - 69) / 12); // MIDI number to hertz
 
 // `vary` nudges the pitch by up to that share, so a sound repeated a hundred times never grates;
@@ -35,14 +35,8 @@ export class Sound {
   private boss = false;
   private wanted: Heat = 0; // how hot the fight is, as the game last said
   private nextAt = 0;
-  // A browser that blocks storage still plays, unmuted, and forgets the choice.
-  muted = (() => {
-    try {
-      return localStorage.getItem(MUTED) === "1";
-    } catch {
-      return false;
-    }
-  })();
+  private stepDur = 0; // seconds the step being scheduled lasts
+  muted = false; // the settings say (arcade/domain/settings.ts); the cabinet passes it on
 
   start() {
     if (this.ctx || !("AudioContext" in window)) return;
@@ -63,16 +57,10 @@ export class Sound {
     void this.ctx.resume();
   }
 
-  toggle() {
-    this.muted = !this.muted;
-    try {
-      localStorage.setItem(MUTED, this.muted ? "1" : "0");
-    } catch {
-      // kept for this visit only
-    }
+  mute(on: boolean) {
+    this.muted = on;
     if (this.ctx && this.master)
-      this.master.gain.setTargetAtTime(this.muted ? 0 : 0.5, this.ctx.currentTime, 0.02);
-    return this.muted;
+      this.master.gain.setTargetAtTime(on ? 0 : 0.5, this.ctx.currentTime, 0.02);
   }
 
   stop() {
@@ -311,6 +299,37 @@ export class Sound {
     }
   }
 
+  // ── The eggs (campaign/domain/levels/catalog/eggs.ts): five chimes of ours ──────────────────
+  egg(id: ChimeId) {
+    const [a, b, c] = chordAt(this.step).tones;
+    const chimes = {
+      // A secret found: four notes up the chord the song is on, the last one ringing.
+      secret: () =>
+        [a + 12, b + 12, c + 12, a + 24].forEach((n, i) => {
+          this.tone(note(n), i === 3 ? 0.5 : 0.16, { type: "triangle", vol: 0.12, at: i * 0.09 });
+          this.tone(note(n + 12), 0.1, { vol: 0.03, at: i * 0.09 + 0.02 });
+        }),
+      // Someone saw you first: two short notes, low then high.
+      sting: () => {
+        this.tone(note(81), 0.06, { vol: 0.09 });
+        this.tone(note(88), 0.14, { vol: 0.09, at: 0.07 });
+      },
+      // A coin in the cup: a high tick that drops a fourth.
+      coin: () => {
+        this.tone(note(93), 0.05, { type: "triangle", vol: 0.1 });
+        this.tone(note(88), 0.14, { type: "triangle", vol: 0.1, at: 0.06 });
+      },
+      // Up again: a low groan sliding down.
+      undead: () => this.tone(note(43), 0.35, { type: "sawtooth", to: note(38), vol: 0.07 }),
+      // A machine winding down: two slow sine notes, the second falling away.
+      monolith: () => {
+        this.tone(note(60), 0.5, { type: "sine", vol: 0.14 });
+        this.tone(note(55), 0.9, { type: "sine", to: note(48), vol: 0.14, at: 0.55 });
+      },
+    } as const satisfies Record<ChimeId, () => void>;
+    chimes[id]();
+  }
+
   // The map's song, scheduled a little ahead so it never stumbles. How hot the fight is changes
   // what plays, from the next bar on; the boss is always the hottest, and a little faster.
   music(tune: Tune | undefined, boss = false) {
@@ -326,13 +345,22 @@ export class Sound {
       while (this.ctx && this.nextAt < this.ctx.currentTime + 0.12) {
         if (this.step % BAR === 0) playing = this.boss ? 3 : this.wanted;
         const at = this.nextAt - this.ctx.currentTime;
-        const stepDur = tune.step * (playing === 3 ? 0.85 : 1);
+        const stepDur = tune.step * (playing === 3 ? BOSS_TEMPO : 1);
+        this.stepDur = stepDur;
         for (const hit of hitsAt({ tune, step: this.step, heat: playing }))
           this.voice({ hit, at, stepDur, hot: playing === 3 });
         this.step++;
         this.nextAt += stepDur;
       }
     }, 25);
+  }
+
+  // Seconds until the song's next half bar, so a wave enters on the beat; nothing while no song
+  // plays.
+  untilHalfBar() {
+    if (this.loop === undefined || !this.ctx) return undefined;
+    const steps = (BAR / 2 - (this.step % (BAR / 2))) % (BAR / 2);
+    return Math.max(0, this.nextAt - this.ctx.currentTime) + steps * this.stepDur;
   }
 
   // How hot the fight is, from the game, each frame; heard from the next bar.

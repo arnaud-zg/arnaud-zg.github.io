@@ -24,3 +24,17 @@ for. The game, its art and its sound load after.
 
 Every level, and what levels share (foes, points, lore), lives in one folder:
 [`src/campaign/domain/levels/`](src/campaign/domain/levels/README.md) says how to add one.
+
+## 📚 Documentation
+
+| If you want to…                                 | Read                                                                                                                 |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| know why people play, and what the mission does | 💡 [Design](https://github.com/arnaud-zg/arnaud-zg.github.io/blob/main/packages/mission/docs/design.md)              |
+| see how the difficulty follows the player       | 💡 [Difficulty](https://github.com/arnaud-zg/arnaud-zg.github.io/blob/main/packages/mission/docs/difficulty.md)      |
+| know what stays on screen, and how it teaches   | 💡 [Screen](https://github.com/arnaud-zg/arnaud-zg.github.io/blob/main/packages/mission/docs/screen.md)              |
+| look an easter egg up                           | 📖 [Easter eggs](https://github.com/arnaud-zg/arnaud-zg.github.io/blob/main/packages/mission/docs/easter-eggs.md)    |
+| ship it                                         | 🛠️ [Publish](https://github.com/arnaud-zg/arnaud-zg.github.io/blob/main/packages/mission/docs/publish.md)            |
+| know why not the obvious way                    | 🧭 [Decisions](https://github.com/arnaud-zg/arnaud-zg.github.io/blob/main/packages/mission/docs/decisions/README.md) |
+
+The whole set, with its sources, starts at
+[`docs/`](https://github.com/arnaud-zg/arnaud-zg.github.io/blob/main/packages/mission/docs/README.md).

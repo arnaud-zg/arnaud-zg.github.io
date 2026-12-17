@@ -7,7 +7,9 @@
 // checkpoints, mid-boss and boss; its crates hold the chapter's skills and unlock its weapons.
 // One hit and you are down; three lives, then a continue. The difficulty follows the player
 // (rules.ts), never the score. Every message stops the game until Space carries on.
-// Reduced motion gets the loadout, still.
+// Reduced motion plays too, with the shake, the weather, the afterimages and the flashes off
+// (settings.ts); the pause menu holds every switch.
+import type { Stencil } from "../../campaign/domain/levels/catalog/eggs.ts";
 import type { FoeLook, Shift, Trait } from "../../campaign/domain/levels/catalog/foes.ts";
 import type { PropId } from "../../campaign/domain/levels/catalog/items.ts";
 import type { Chapter, Pickup } from "../../campaign/domain/loadout.ts";
@@ -17,13 +19,19 @@ import type { Loop } from "../../challenge/domain/loop.ts";
 import type { Mechanic as BossMechanic } from "../../combat/domain/bosses.ts";
 import type { ReviewId, ReviewRow } from "../../combat/domain/score.ts";
 import type { WeaponId } from "../../combat/domain/weapons.ts";
-import type { Deck, Key } from "../../input/domain/controls.ts";
+import type { Hand, Loot } from "../../director/domain/difficulty.ts";
+import type { Deck, Key, Thumb, ThumbResult } from "../../input/domain/controls.ts";
 import type { Move } from "../../moves/domain/combos.ts";
-import type { Piece } from "../domain/layout.ts";
+import type { Hints } from "../domain/hints.ts";
+import type { Hud, Line } from "../domain/hud.ts";
 import type { MissionData } from "../domain/mission.ts";
+import type { Asks, Phase } from "../domain/phases.ts";
+import type { Settings, Row as Switch } from "../domain/settings.ts";
 import type { Arena, Mechanic, Target } from "./canvas.bosses.ts";
+import type { EndWords } from "./dom.buttons.ts";
 import type { Played } from "./web.share.ts";
 import { COLLEAGUES } from "../../campaign/domain/levels/catalog/colleagues.ts";
+import { WORDS } from "../../campaign/domain/levels/catalog/eggs.ts";
 import { EXERCISES } from "../../campaign/domain/levels/catalog/exercises.ts";
 import { FOES, ROSTERS } from "../../campaign/domain/levels/catalog/foes.ts";
 import { HAPTICS } from "../../campaign/domain/levels/catalog/haptics.ts";
@@ -35,6 +43,7 @@ import { POINTS, TALLY } from "../../campaign/domain/levels/catalog/points.ts";
 import { REVIEW } from "../../campaign/domain/levels/catalog/review.ts";
 import { MAPS, MOMENTS, ODDS } from "../../campaign/domain/levels/index.ts";
 import { orderMaps, pickMap } from "../../campaign/domain/map.ts";
+import { beatsOf, restOf, spawnTimesOf } from "../../campaign/domain/pacing.ts";
 import { resultOf } from "../../challenge/domain/exercise.ts";
 import { Ledger } from "../../challenge/domain/ledger.ts";
 import { faster, shotOf, skipTests, stageOf } from "../../challenge/domain/loop.ts";
@@ -49,6 +58,14 @@ import {
 } from "../../combat/domain/score.ts";
 import { weaponOf, WEAPONS } from "../../combat/domain/weapons.ts";
 import {
+  crateOf,
+  distanceFromPar,
+  handOf,
+  START,
+  tierOf,
+  trimWave,
+} from "../../director/domain/difficulty.ts";
+import {
   afterDeath,
   floorOf,
   HEAT,
@@ -61,13 +78,20 @@ import {
   Tracker,
   tuningOf,
 } from "../../director/domain/director.ts";
-import { deckOf, keyOf, playable, scaleOf, STRIP } from "../../input/domain/controls.ts";
+import {
+  deckOf,
+  keyOf,
+  nameOf,
+  playable,
+  scaleOf,
+  stripOf,
+  thumbOf,
+} from "../../input/domain/controls.ts";
 import { Combos, ENERGY, inputOf, MOVES } from "../../moves/domain/combos.ts";
-import { followGround, keptInLock, STRANDED } from "../../moves/domain/ground.ts";
+import { followGround, keptInLock, landingOf, STRANDED } from "../../moves/domain/ground.ts";
 import { HITSTOP, JUMP, Jumper, pullToward, sideOf, stopFor } from "../../moves/domain/motion.ts";
 import {
   blowAt,
-  HITS,
   hitsAfter,
   nextBlow,
   parries,
@@ -77,25 +101,49 @@ import {
   rushes,
   waiting,
 } from "../../moves/domain/strings.ts";
-import { heatOf } from "../../music/domain/song.ts";
+import { barOf, heatOf } from "../../music/domain/song.ts";
 import { fadeOf, flakesOf, GHOST, ghostOf, landed, poseOf, sprayAngle } from "../domain/effects.ts";
 import { beatOf, FINALE, flameOf, outlineOf, spiralAt } from "../domain/finale.ts";
+import { cue, LESSONS, settle, HINTS as UNTAUGHT } from "../domain/hints.ts";
+import {
+  CAP,
+  feed,
+  frameOf,
+  HEAD,
+  linesOf,
+  litOf,
+  mark,
+  ROW,
+  stripFor,
+  titlePiecesOf,
+  valuesOf,
+  widthOfLine,
+} from "../domain/hud.ts";
 import {
   clipLine,
   column,
   columnsFor,
   fitText,
+  flowOf,
   heightOf,
   keepRows,
+  lineStep,
   pagesOf,
   zonesOf,
 } from "../domain/layout.ts";
+import { pausable } from "../domain/phases.ts";
+import { effectsOf, firesAlone, toggle } from "../domain/settings.ts";
+import { drawBehindTitle } from "./canvas.attract.ts";
 import { mechanicOf } from "./canvas.bosses.ts";
 import { Colleagues } from "./canvas.colleagues.ts";
 import * as art from "./canvas.draw.ts";
+import { Eggs } from "./canvas.eggs.ts";
 import { Whiteboard } from "./canvas.exercise.ts";
 import { drawPlaced } from "./canvas.layout.ts";
-import { ARM, darker, GOLD, HERO, INK, paper, sprites, TERM } from "./canvas.sprites.ts";
+import { Menu } from "./canvas.menu.ts";
+import { darker, GOLD, HERO, INK, paper, sprites, TERM } from "./canvas.sprites.ts";
+import { Perf } from "./console.perf.ts";
+import { ICONS, paintEndButton } from "./dom.buttons.ts";
 import { closestTo } from "./dom.target.ts";
 import { themeOf } from "./dom.theme.ts";
 import css from "./mission.css?inline";
@@ -108,22 +156,12 @@ import {
   textWidth,
   wrap,
 } from "./pixel.font.ts";
+import { saveStoreOf } from "./storage.save.ts";
+import { settingsStoreOf } from "./storage.settings.ts";
 import { hapticsOf } from "./vibrate.haptics.ts";
-import { fill, messageRun, scoreCard, shareRun } from "./web.share.ts";
+import { fill, messageRun, scoreCard, shareRun, toastOf } from "./web.share.ts";
 import { Sound } from "./webaudio.sound.ts";
 
-type Phase =
-  | "boot"
-  | "title"
-  | "select"
-  | "brief"
-  | "play"
-  | "warning"
-  | "fall"
-  | "continue"
-  | "over"
-  | "clear"
-  | "still";
 type Pt = { x: number; y: number };
 type Box = { x: number; y: number; w: number; h: number };
 type Foe = {
@@ -223,13 +261,15 @@ type Banner = { title: string; big?: boolean; t: number; dur: number };
 type Crate = {
   p: Pickup | undefined;
   weapon: WeaponId;
+  holds: Loot; // what the ladder put in it, beside the skill
+  stencil?: Stencil; // an egg's tag (catalog/eggs.ts)
   x: number;
   y: number;
   seed: number;
   floor: number;
 }; // floor < 0: still falling
 type Item = {
-  kind: "weapon" | "bombs" | "life";
+  kind: Loot; // "nothing": the skill alone
   p?: Pickup;
   weapon?: WeaponId;
   x: number;
@@ -291,6 +331,8 @@ const SELECT_TIME = 20;
 const READ = 0.8; // a message can be dismissed after this long: it is never skipped by accident
 const CHROME = ["#ffffff", "#e6ecf5", "#b8c4d6", "#8a98b0", "#5a6680", "#c9d4e6", "#ffffff"];
 const STARS = { common: "★", special: "★★", rare: "★★★" };
+const ENERGY_INK = "#3f9fd0"; // the energy on the hero's outline
+const inkOf = ({ ink }: Line) => (ink === "shine" ? GOLD : INK[ink]); // the HUD's model names its inks
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const ease = (p: number) => 1 - (1 - p) ** 3;
 const overlap = (a: Box, b: Box) =>
@@ -301,14 +343,14 @@ const visibleArea = () => {
   if (!view) return { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
   return { left: view.offsetLeft, top: view.offsetTop, width: view.width, height: view.height };
 };
-const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 // The boss's finale starts so that its implosion ends as the boss bursts, 1.5 s into its fall.
 const VORTEX_AT = 1.5 - FINALE.pull - FINALE.feed - FINALE.implode;
 const RING = { time: 0.5, reach: 120 } as const;
 const touch = () => matchMedia("(pointer: coarse)").matches;
+const flag = (name: string) => new URLSearchParams(location.search).has(name); // ?name, for testers
 
 let open = false;
-export const start = (data: MissionData) => {
+export const start = (data: MissionData, began: "code" | "button" = "code") => {
   if (open) return;
   open = true;
   const now = new Date();
@@ -317,6 +359,7 @@ export const start = (data: MissionData) => {
     orderMaps(MAPS, ODDS, MOMENTS, now),
     pickMap(MAPS, ODDS, MOMENTS, now).note,
     () => (open = false),
+    began,
   );
 };
 
@@ -336,22 +379,6 @@ const REVIEW_LABELS = {
   combo: "reviewCombo",
   interest: "reviewInterest",
 } as const satisfies { [K in ReviewId]: keyof MissionData["labels"] };
-
-type EndWords = { title: string; note: string };
-const paintEndButton = ({ button, words }: { button: HTMLButtonElement; words: EndWords }) => {
-  button.setAttribute("aria-label", `${words.title}. ${words.note.toLowerCase()}`);
-  button.innerHTML = `<span class="op-end-title">${glyphWords(words.title)}</span><span class="op-end-note">${glyphWords(words.note)}</span>`;
-};
-
-const SPEAKER = '<path d="M4 9h4l5-4v14l-5-4H4z" />';
-const ICONS = {
-  on: `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">${SPEAKER}<path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" /></svg>`,
-  off: `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">${SPEAKER}<path d="m17 9 5 6m0-6-5 6" /></svg>`,
-  close:
-    '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>',
-  pause:
-    '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5v14M16 5v14" /></svg>',
-};
 
 class Mission {
   private readonly L: MissionData["labels"];
@@ -402,6 +429,8 @@ class Mission {
   private reading = 0; // > 0: a message is up and the game waits; seconds it has been up
   private failed = false;
   private held = new Set<Key>();
+  private keysUsed = new Set<Key>(); // on a keyboard: the strip of keycaps shows as they are learnt
+  private hudState: Hud = {}; // what the HUD has seen, for its model (arcade/domain/hud.ts)
   private shake = 0;
   // The level
   private camX = 0;
@@ -440,6 +469,21 @@ class Mission {
   private continues = 0;
   private heat: number = HEAT.start;
   private tracker = new Tracker(); // what the player does, for the difficulty
+  private hand: Hand = handOf(START, false); // what the ladder's tier hands out, read at checkpoints
+  private shield = 0; // Assist: the next hit bounces off
+  // Every switch a player sees, kept between visits; the pause menu is their one screen.
+  private readonly store = settingsStoreOf({
+    storage: () => localStorage,
+    reduced: () => matchMedia("(prefers-reduced-motion: reduce)").matches,
+  });
+  private settings: Settings = this.store.read();
+  private readonly saves = saveStoreOf({ storage: () => localStorage }); // best scores, maps cleared
+  private readonly perf = flag("perf") ? new Perf() : undefined; // a tester reads the frame budget
+  private aloneSince = 0; // the title was last touched then: left alone, it plays the attract run
+  private readonly menu: Menu;
+  private hints: Hints = UNTAUGHT; // the keys taught so far, and the one up (arcade/domain/hints.ts)
+  private thumb: Thumb; // the one-thumb mode's one button, while pressed
+  private readonly showTier = flag("tier"); // a tester reads the tier on the HUD; a player never does
   private countdown = 0;
   private score = 0;
   private kills = 0;
@@ -454,7 +498,9 @@ class Mission {
     seconds: 0,
     bestChain: 0,
     exercises: { asked: 0, solved: 0, points: 0 },
-  }; // this map's, for its rank and review
+    from: 0, // the run's score as the map began
+    beaten: false, // the map's best score fell to this run
+  }; // this map's, for its rank, review and save
   private boards: Board[] = [];
   private whiteboard: Whiteboard | undefined; // an exercise is up: the fight waits
   private opened = 0; // whiteboards opened this run: only the first one explains the keys
@@ -469,10 +515,35 @@ class Mission {
   private carriedAt = 0;
   private caffeineUntil = 0;
   private debugUntil = 0; // a rubber duck heard it all: the boss's weak points show
-  private readonly haptics = hapticsOf({ allowed: () => !this.sound.muted && !reduced() });
+  private readonly haptics = hapticsOf({ allowed: () => this.settings.haptics });
+  // The easter eggs (canvas.eggs.ts): the cabinet reports each trigger and plays nothing itself.
+  private readonly eggs = new Eggs({
+    now: () => this.t,
+    frame: () => ({ ctx: this.ctx, W: this.W, gy: this.gy, camX: this.camX }),
+    map: () => this.map,
+    hero: () => this.hero,
+    boss: () => {
+      const b = this.boss;
+      return b && { phase: b.phase, ratio: b.hp / b.max, x: b.x, top: this.gy - BOSS.h - b.hop };
+    },
+    crates: () => this.crates,
+    screen: () => (this.paused ? "pause" : this.phase === "title" ? "title" : undefined),
+    waiting: () => this.menu.waiting,
+    tier: () => this.hand.tier,
+    sound: this.sound,
+    say: (text) => this.say(text),
+    buzz: () => this.haptics.buzz(HAPTICS.start), // ↑ ↑ ↓ ↓, in the hand
+    points: (n) => (this.score += n),
+    repay: () => this.ledger.repay({ amount: 1, stage: this.stage }),
+    drop: (kind, at) => this.drop(kind, at),
+    crate: (x) => this.placeCrate(x, this.gy - 10, false),
+    solve: (x) => this.solveBoard(x),
+    shift: () => (this.shift = this.shift === "light" ? "dark" : "light"),
+  });
   private targetsNow: readonly Target[] = []; // the weak points a blow was just tested against
-  // Light: office hours; dark: the night shift. Read once from the site, as the mission opens.
-  private readonly shift: Shift;
+  // Light: office hours; dark: the night shift. Read once from the site, as the mission opens;
+  // one egg swaps them.
+  private shift: Shift;
   private introduced = new Set<string>(); // foe names already called out on this map
   private slowUntil = 0; // a nit landed: the hero walks slower until then
   private busyUntil = 0; // a meeting invite landed: no shooting until then
@@ -516,6 +587,7 @@ class Mission {
     private readonly order: readonly MissionMap[],
     private readonly note: string | undefined,
     private readonly done: () => void,
+    began: "code" | "button",
   ) {
     const first = order.at(0);
     if (!first) throw new Error("No mission map");
@@ -523,14 +595,24 @@ class Mission {
     this.L = data.labels;
     this.shift = themeOf(data.theme ?? { attribute: "theme", storageKey: "theme" }).read();
     this.ctx = paper(this.canvas);
+    this.menu = new Menu({
+      frame: () => ({ ctx: this.ctx, W: this.W, top: this.zones().bar.bottom, bottom: this.gy }),
+      labels: this.L,
+      touch,
+      upright: () => this.H > this.W,
+      settings: () => this.settings,
+      change: (settings) => this.apply(settings),
+      resume: () => this.pause(false),
+      sound: this.sound,
+      say: (text) => this.say(text),
+    });
     this.mount();
     this.resize();
     this.sound.start();
-    this.go(reduced() ? "still" : "boot");
-    this.haptics.buzz(HAPTICS.start); // ↑ ↑ ↓ ↓, in the hand
-    this.say(
-      reduced() ? this.loadoutWords() : `${this.L.boot}. ${this.map.title}. ${this.L.press}.`,
-    );
+    this.sound.mute(!this.settings.sound);
+    this.go("boot");
+    if (began === "code") this.eggs.fire({ kind: "code", code: "konami", screen: "page" });
+    this.say(`${this.L.boot}. ${this.map.title}. ${this.L.press}.`);
     this.last = performance.now();
     this.raf = requestAnimationFrame(this.frame);
   }
@@ -603,7 +685,7 @@ class Mission {
     mute.dataset.look = "dark";
     mute.type = "button";
     this.paintMute();
-    mute.addEventListener("click", () => this.toggleMute());
+    mute.addEventListener("click", () => this.flip("sound"));
     const close = this.button(L.close, () => this.close(), "dark");
     close.classList.add("op-icon");
     close.innerHTML = ICONS.close;
@@ -649,6 +731,7 @@ class Mission {
       }),
     );
     this.mountPad();
+    root.toggleAttribute("data-thumb", this.settings.oneThumb);
     root.append(this.styleTag(), canvas, tools, card, this.pad, end, toast, live);
     for (const el of document.body.children)
       if (!el.hasAttribute("inert")) {
@@ -667,29 +750,31 @@ class Mission {
     window.addEventListener(
       "keyup",
       (e) => {
-        const k = keyOf(e.key);
-        if (k) this.release(k);
+        const k = keyOf(e.key, this.settings.keys);
+        if (k && this.oneButton(k)) this.thumbed(thumbOf(this.thumb, "up", this.t));
+        else if (k) this.release(k);
         // Some browsers press a button as Space comes up: not a tool's, during a fight.
         const onTool = closestTo({ target: e.target, selector: ".op-tools" });
         if (e.key === " " && onTool && this.fighting()) e.preventDefault();
       },
       { signal },
     );
-    window.addEventListener("blur", () => this.pause(true), { signal });
-    document.addEventListener("visibilitychange", () => document.hidden && this.pause(true), {
-      signal,
-    });
+    const lost = () => this.pause(true, "page");
+    window.addEventListener("blur", lost, { signal });
+    document.addEventListener("visibilitychange", () => document.hidden && lost(), { signal });
     canvas.addEventListener("contextmenu", (e) => e.preventDefault(), { signal });
     // The pointer never aims, as on a cabinet: it moves the screens on, and carries on after a message.
     canvas.addEventListener(
       "pointerdown",
       (e) => {
         e.preventDefault();
+        this.aloneSince = this.t;
         const box = canvas.getBoundingClientRect();
         const at = { x: (e.clientX - box.left) / this.S, y: (e.clientY - box.top) / this.S };
         if (this.whiteboard) return this.whiteboard.tap(at);
-        if (this.reading || this.paused) return this.press("start");
-        if (!this.fighting()) this.menu(at);
+        if (this.reading) return this.press("start");
+        if (this.paused) return void (this.menu.tap(at) || this.press("start"));
+        if (!this.fighting()) this.screen(at);
       },
       { signal },
     );
@@ -722,7 +807,12 @@ class Mission {
       const k = n > 34 ? 34 / n : 1;
       knob.style.translate = `${dx * k}px ${dy * k}px`;
       const set = (key: Key, on: boolean) => {
-        if (on && !this.held.has(key) && !this.special(key)) this.tap(key); // a flick counts in a combo, and twice runs
+        if (on && this.paused && !this.held.has(key)) return this.press(key); // the menu's rows
+        if (on && !this.held.has(key)) {
+          this.keysUsed.add(key);
+          if (!this.special(key)) this.tap(key); // a flick counts in a combo, and twice runs
+          if (this.thumb) this.thumbed(thumbOf(this.thumb, "steer", this.t)); // steered: no tap, no hold
+        }
         if (on) this.held.add(key);
         else this.held.delete(key);
       };
@@ -738,10 +828,14 @@ class Mission {
       ring.style.left = ring.style.top = "";
       knob.style.translate = "0 0";
       for (const k of ["left", "right", "up", "down"] as const) this.held.delete(k);
+      if (this.thumb) this.thumbed(thumbOf(this.thumb, "up", this.t));
     };
     stick.addEventListener("pointerdown", (e) => {
       e.preventDefault();
       if (this.reading) return this.press("start");
+      // One thumb: the stick is the one button too, a tap to jump, a hold to guard.
+      if (this.settings.oneThumb && this.fighting() && !this.paused)
+        this.thumb = thumbOf(this.thumb, "down", this.t).thumb;
       stick.setPointerCapture(e.pointerId);
       const box = stick.getBoundingClientRect();
       origin = { x: e.clientX, y: e.clientY, id: e.pointerId };
@@ -817,9 +911,24 @@ class Mission {
     mute.innerHTML = sound.muted ? ICONS.off : ICONS.on;
     mute.setAttribute("aria-label", sound.muted ? L.unmute : L.mute);
   }
-  private toggleMute() {
-    this.sound.toggle();
-    this.paintMute();
+  // A setting changed, from the menu, the mute button or M: kept, and handed to what reads it
+  // only once. Everything else reads `this.settings` as it draws or moves.
+  private flip(row: Switch) {
+    this.apply(toggle(this.settings, row));
+  }
+  private apply(settings: Settings) {
+    const before = this.settings;
+    this.settings = settings;
+    this.store.write(settings);
+    if (before.sound !== settings.sound) {
+      this.sound.mute(!settings.sound);
+      this.paintMute();
+    }
+    if (before.assist !== settings.assist) this.checkpoint();
+    this.root.toggleAttribute("data-thumb", settings.oneThumb);
+  }
+  private get fx() {
+    return effectsOf(this.settings.motion); // the one place the motion switch is read
   }
 
   // Spoken by screen readers. The region exists before its first words, or they are lost.
@@ -832,7 +941,12 @@ class Mission {
     this.toast.innerHTML = glyphWords(text);
     this.toast.hidden = false;
     window.clearTimeout(this.toasted);
-    this.toasted = window.setTimeout(() => (this.toast.hidden = true), 3400);
+    const hide = () => {
+      if (document.hidden)
+        this.toasted = window.setTimeout(hide, 3400); // a post opened over it: it waits
+      else this.toast.hidden = true;
+    };
+    this.toasted = window.setTimeout(hide, 3400);
     this.say(text);
   }
 
@@ -872,7 +986,7 @@ class Mission {
     this.root.dataset.deck = mode;
     this.root.style.setProperty("--op-deck", `${size}px`);
     this.root.style.setProperty("--op-deck-under", `${mode === "bottom" ? size : 0}px`);
-    this.pad.hidden = mode === "none" || this.phase === "still" || this.tooSmall;
+    this.pad.hidden = mode === "none" || this.tooSmall;
     canvas.width = W;
     canvas.height = H;
     canvas.style.width = `${W * S}px`;
@@ -887,7 +1001,7 @@ class Mission {
     if (this.tooSmall) this.say(`${this.L.tooSmallTitle} ${this.L.tooSmall}`);
     if (before.ground === this.gy && before.width === this.W) return;
     this.followGround(before.ground);
-    this.pause(true); // a turned phone: nothing hits the hero while they find their grip again
+    if (this.fighting()) this.pause(true); // a turned phone: nothing hits the hero while they find their grip again
   }
 
   // The stage the deck leaves, in stage pixels.
@@ -941,21 +1055,24 @@ class Mission {
       menu: this.map.theme.menu,
       plate: this.map.theme.plate[1],
     });
-    const how = await shareRun(text, card, touch());
-    if (how === "image") this.flashToast(this.L.imageCopied);
-    if (how === "text") this.flashToast(this.L.copied);
+    const said = toastOf(await shareRun(text, card, touch()), this.L);
+    if (said) this.flashToast(said);
   }
   private async messageMe() {
     const contact = this.data.contact;
     if (!contact) return;
     const url = `${location.origin}${location.pathname}`;
-    if (await messageRun(fill(this.L.messageText, this.L, this.result(), url), contact.href))
-      this.flashToast(this.L.copied);
+    const copied = await messageRun(
+      fill(this.L.messageText, this.L, this.result(), url),
+      contact.href,
+    );
+    this.flashToast(copied ? this.L.copied : this.L.copyRefused);
   }
 
   // ── Input ──────────────────────────────────────────────────────────────────────────────────
   private keydown(e: KeyboardEvent) {
     const k = e.key.toLowerCase();
+    this.aloneSince = this.t;
     if (k === "escape") {
       e.preventDefault();
       return this.close();
@@ -966,16 +1083,31 @@ class Mission {
     // it stays the game's, so a tool reached with Tab never toggles under a jump.
     const onTool = closestTo({ target: e.target, selector: ".op-tools" });
     if (onControl && (k === "enter" || (k === " " && !(onTool && this.fighting())))) return;
-    if (k === "m") return this.toggleMute();
-    const key = keyOf(e.key);
+    const key = keyOf(e.key, this.settings.keys);
+    this.eggs.type(e.key, key); // a code, on the title or in pause
+    if (this.paused && this.menu.keydown(e.key)) return e.preventDefault(); // a row took its new key
+    if (k === "m" && !key) return this.flip("sound");
     if (!key) return;
     e.preventDefault();
     if (e.repeat) return;
-    this.press(key);
+    if (this.oneButton(key)) this.thumb = thumbOf(this.thumb, "down", this.t).thumb;
+    else this.press(key);
+  }
+
+  // One thumb on a keyboard: the jump key is the one button, a tap to jump, a hold to guard.
+  private oneButton(key: Key) {
+    return this.settings.oneThumb && key === "jump" && this.fighting() && !this.paused;
+  }
+  private thumbed({ thumb, press, release }: ThumbResult) {
+    this.thumb = thumb;
+    if (press) this.press(press);
+    if (press === "jump") this.held.delete("jump"); // a tap: the whole jump, never cut short
+    if (release) this.release(release);
   }
 
   private press(key: Key) {
     this.held.add(key);
+    this.keysUsed.add(key);
     if (this.whiteboard) return this.whiteboard.press(key);
     const go = key === "start" || key === "jump" || key === "fire";
     // A message is up: Enter, Space or a tap carries on, once it has been read.
@@ -983,17 +1115,14 @@ class Mission {
       if (go && this.reading > READ) this.carryOnReading();
       return;
     }
-    if (this.paused) {
-      if (go || key === "pause") this.pause(false);
-      return;
-    }
+    if (this.paused) return this.menu.press(key);
+    if (key === "pause") return this.pause(true);
     if (!this.fighting()) {
       if (this.phase === "select" && (key === "left" || key === "right"))
         return this.move(key === "left" ? -1 : 1);
-      if (go) this.menu(undefined);
+      if (go) this.screen(undefined);
       return;
     }
-    if (key === "pause") return this.pause(true);
     if (this.special(key)) return;
     if (key === "guard" && this.carried) return this.useCarried();
     if (key === "guard") this.guardedAt = this.t;
@@ -1007,7 +1136,7 @@ class Mission {
   // tapped quickly, so on touch a jump keeps its full height.
   private release(key: Key) {
     this.held.delete(key);
-    if (key === "jump" && this.fighting() && this.deck.mode === "none")
+    if (key === "jump" && this.fighting() && this.deck.mode === "none" && !this.settings.oneThumb)
       this.hero.vy = this.jumper.release(this.hero.vy);
   }
 
@@ -1024,12 +1153,20 @@ class Mission {
     (all.at(next) ?? first).focus();
   }
 
-  private pause(on: boolean) {
-    if (!this.fighting() || this.paused === on) return;
+  // Any screen where a pause saves something (phases.ts). The debrief's buttons step aside for the
+  // menu, and come back with the clock.
+  private pause(on: boolean, by: Asks = "player") {
+    if (this.paused === on || (on && !pausable({ phase: this.phase, by }))) return;
     this.paused = on;
     this.held.clear();
-    this.sound.music(on ? undefined : this.map.music, Boolean(this.boss));
-    this.say(on ? this.L.paused : "");
+    this.thumb = undefined;
+    if (!on) this.hudState = mark(this.hudState, "keys", this.t); // the keys again, after a pause
+    this.sound.music(on || !this.fighting() ? undefined : this.map.music, Boolean(this.boss));
+    this.end.hidden = true;
+    this.measureEnd();
+    if (on) this.menu.open();
+    else this.say("");
+    if (on) this.eggs.did("paused");
   }
 
   private fighting() {
@@ -1037,7 +1174,7 @@ class Mission {
   }
 
   // Space, a button or a tap outside the fight: moves the screens on.
-  private menu(at: Pt | undefined) {
+  private screen(at: Pt | undefined) {
     switch (this.phase) {
       case "boot":
         return this.go("title");
@@ -1066,9 +1203,11 @@ class Mission {
   private go(phase: Phase) {
     this.phase = phase;
     this.pt = 0;
-    this.pad.hidden = this.deck.mode === "none" || phase === "still" || this.tooSmall; // the deck stays put
-    this.pauseBtn.hidden = !this.fighting() || !touch();
-    if (phase === "title") this.stamps = [];
+    this.pad.hidden = this.deck.mode === "none" || this.tooSmall; // the deck stays put
+    this.pauseBtn.hidden = !pausable({ phase, by: "player" }); // on every pointer
+    if (phase === "title") [this.stamps, this.aloneSince] = [[], this.t];
+    if (phase === "title" && this.stage === 0) this.eggs.run(); // a run starts here
+    if (phase === "title") this.eggs.fire({ kind: "time", date: new Date() });
     if (phase === "select")
       this.say(
         `${this.L.select}. ${this.L.hero}. ${this.L.heroLine}. Three more, ${this.L.locked.toLowerCase()}.`,
@@ -1086,7 +1225,7 @@ class Mission {
         ].join(" "),
       );
     }
-    if (phase === "still" || phase === "clear") this.showEnd(phase);
+    if (phase === "clear") this.showEnd();
   }
 
   // After a debrief: the next map once this one is finished, or a new campaign.
@@ -1107,6 +1246,8 @@ class Mission {
         ledger: new Ledger(),
         opened: 0,
         heat: HEAT.start,
+        hand: handOf(START, this.settings.assist),
+        shield: 0,
         tracker: new Tracker(),
         found: new Set<string>(),
       });
@@ -1128,6 +1269,7 @@ class Mission {
 
   // A new map: the level back to its start; the run (score, lives, skills found) carries on.
   private resetMap() {
+    this.eggs.enter();
     Object.assign(this, {
       camX: 0,
       lockAt: undefined,
@@ -1187,6 +1329,8 @@ class Mission {
       seconds: 0,
       bestChain: 0,
       exercises: { asked: 0, solved: 0, points: 0 },
+      from: this.score,
+      beaten: false,
     };
     this.whiteboard = undefined;
     this.colleagues.clear();
@@ -1214,6 +1358,7 @@ class Mission {
   private startPlay() {
     this.go("play");
     this.hero.x = Math.max(this.hero.x, 20);
+    this.hints = cue(this.hints, "start", this.lesson(this.hero.x));
     this.banners.push({ title: this.L.go, big: true, t: 0, dur: 1.1 });
     this.sound.go();
     this.sound.music(this.map.music);
@@ -1256,9 +1401,9 @@ class Mission {
   }
 
   // ── A message: the game stops until it has been read ───────────────────────────────────────
-  private showCard(p: Pickup, weapon: WeaponId) {
+  // The skill's card, with what came with it: a weapon, bombs, a life, or nothing at all.
+  private showCard(p: Pickup, unlocked: string | undefined) {
     const { card, L } = this;
-    const name = L[weapon === "pistol" ? "rapid" : weapon];
     const pickups = this.chapter().pickups;
     const line = (text: string, size: string) =>
       `<span class="op-line" data-size="${size}">${glyphWords(text)}</span>`;
@@ -1268,7 +1413,7 @@ class Mission {
       line(p.name.toUpperCase(), "big"),
       line(this.fact(p).split(" · ")[0] ?? "", "mid"),
       line(p.places.join(", ").toUpperCase(), "mid"),
-      line(`${L.unlocked}: ${name}`, "gold"),
+      unlocked ? line(`${L.unlocked}: ${unlocked}`, "gold") : "",
       lore ? line(lore.toUpperCase(), "lore") : "",
       line(`${L.skills} ${pickups.indexOf(p) + 1}/${pickups.length}`, "dim"),
       `<span class="op-carry">${glyphWords(touch() ? L.tap : L.resume)}</span>`,
@@ -1276,9 +1421,8 @@ class Mission {
     card.hidden = false;
     this.reading = 0.001;
     this.held.clear();
-    this.say(
-      `${p.name}: ${this.fact(p, true)}. ${L.unlocked.toLowerCase()}: ${name.toLowerCase()}. ${lore ?? ""} ${touch() ? L.tap : L.resume}`,
-    );
+    const got = unlocked ? `${L.unlocked.toLowerCase()}: ${unlocked.toLowerCase()}. ` : "";
+    this.say(`${p.name}: ${this.fact(p, true)}. ${got}${lore ?? ""} ${touch() ? L.tap : L.resume}`);
   }
   private carryOnReading() {
     this.reading = 0;
@@ -1288,11 +1432,19 @@ class Mission {
 
   // ── Frame ──────────────────────────────────────────────────────────────────────────────────
   private frame = (now: number) => {
-    const dt = Math.min(0.05, (now - this.last) / 1000);
+    const passed = now - this.last;
+    const dt = Math.min(0.05, passed / 1000);
+    const began = performance.now();
     this.last = now;
     this.step(dt);
     const paint = this.tooSmall ? () => this.drawTooSmall() : () => this.draw();
     if (this.lagging(dt)) paint();
+    if (this.fighting() && !this.paused)
+      this.perf?.sample({
+        frame: passed,
+        work: performance.now() - began,
+        finale: this.phase === "fall",
+      });
     this.raf = requestAnimationFrame(this.frame);
   };
 
@@ -1321,7 +1473,7 @@ class Mission {
       this.stop -= dt;
       return;
     }
-    if (!this.paused && this.phase !== "still" && !this.tooSmall) this.update(dt);
+    if (!this.paused && !this.tooSmall) this.update(dt * this.hand.speed);
   }
 
   private update(dt: number) {
@@ -1333,6 +1485,7 @@ class Mission {
     const inSight = this.foes.filter((f) => f.x > this.camX - 8 && f.x < this.camX + this.W).length;
     const streak = this.t - this.lastKill <= CHAIN ? this.chain : 0;
     this.sound.heat(heatOf({ boss: Boolean(this.boss), foes: inSight, chain: streak }));
+    this.eggs.tick();
     switch (this.phase) {
       case "boot":
         return this.updateBoot(dt);
@@ -1375,6 +1528,7 @@ class Mission {
       case "clear":
         this.updateHero(dt);
         this.effects(dt);
+        if (this.end.hidden && this.pt > 2.6) this.openEnd();
         return;
       default:
         this.seconds += dt;
@@ -1382,6 +1536,7 @@ class Mission {
         this.energy = Math.min(ENERGY.max, this.energy + ENERGY.regen * dt);
         this.adjust(dt);
         this.level();
+        if (this.thumb) this.thumbed(thumbOf(this.thumb, "tick", this.t));
         this.updateHero(dt);
         this.updateFoes(dt);
         this.updateTurret(dt);
@@ -1390,6 +1545,7 @@ class Mission {
         this.updateHostiles(dt);
         this.updateThings(dt);
         this.effects(dt);
+        this.teach();
         if (this.phase === "warning" && this.pt > 2.4) this.bossIn();
         if (this.phase === "fall" && this.pt > 3.8) {
           this.reviewMap();
@@ -1400,16 +1556,47 @@ class Mission {
     }
   }
 
-  // The difficulty follows the player: a little above what they have shown lately (rules.ts).
-  private floor() {
-    return floorOf(this.played.length, this.seconds / 60);
+  // The difficulty follows the player: the heat sits a little above what they have shown lately,
+  // inside the band the ladder's tier allows (director.ts, difficulty.ts).
+  private band() {
+    const { heat } = this.hand;
+    return { floor: floorOf(this.played.length, this.seconds / 60, heat), ceiling: heat.ceiling };
   }
   private adjust(dt: number) {
     this.tracker.tick(dt);
-    this.heat = heatToward(this.heat, this.tracker.skill(), this.floor(), dt);
+    this.heat = heatToward(this.heat, this.tracker.skill(), this.band(), dt);
   }
   private tune() {
-    return tuningOf(this.heat);
+    return tuningOf(this.heat, this.hand);
+  }
+  // The boss's rest between two attacks: its phase's bars at the boss's tempo, on the beat.
+  private restFor(bars: number) {
+    return restOf({ bars, bar: barOf(this.map.music, true), scale: this.tune().rest });
+  }
+  // A checkpoint: a crate about to fill, a respawn, a lock cleared, the Assist switch. The ladder
+  // reads how far the run is from par and moves one row at most; Assist caps the tier and renews
+  // its shield.
+  private checkpoint() {
+    const { map, here } = this;
+    const run = { ...here, x: this.camX, length: map.length, par: map.par, lives: this.lives };
+    const tier = this.eggs.cheated() ? "principal" : tierOf(distanceFromPar(run), this.hand.tier);
+    this.hand = handOf(tier, this.settings.assist);
+    this.shield = this.hand.shield;
+  }
+
+  // Teach by doing (hints.ts): what is in sight asks for its key, once, and the hint up comes
+  // down with the key's first use or its time.
+  private lesson(x: number) {
+    return { x, now: this.t, used: this.keysUsed };
+  }
+  private teach() {
+    const seen = (x: number) => x > this.camX - 8 && x < this.camX + this.W;
+    this.hints = settle(this.hints, this.lesson(0));
+    const crate = this.crates.find((c) => c.floor >= 0 && seen(c.x));
+    if (crate) this.hints = cue(this.hints, "crate", this.lesson(crate.x));
+    for (const f of this.foes)
+      if (f.kind !== "robot" && seen(f.x))
+        this.hints = cue(this.hints, f.kind, this.lesson(f.kind === "bug" ? f.x : this.hero.x));
   }
 
   private updateBoot(dt: number) {
@@ -1467,6 +1654,7 @@ class Mission {
       if (!busy) {
         this.lockAt = undefined;
         this.cleared = this.t;
+        this.checkpoint();
       }
     }
     // The camera follows, never back, never past a lock.
@@ -1512,11 +1700,11 @@ class Mission {
         };
         return;
       case "spawn":
-        return this.enqueue(e.spawn, -1);
+        return trimWave([e.spawn], this.hand.tier).forEach((s) => this.enqueue(s, -1));
       case "lock": {
         const id = ++this.lockId;
         this.lockAt = e.x;
-        e.wave.forEach((s) => this.enqueue(s, id));
+        trimWave(e.wave, this.hand.tier).forEach((s) => this.enqueue(s, id));
         for (let i = 0; i < (e.chutes ?? 0); i++)
           this.queue.push({ at: this.t + 2 + i * 3, lock: id, chute: true });
         if (e.turret !== undefined) {
@@ -1547,46 +1735,45 @@ class Mission {
     }
   }
 
-  // A wave's foes come at the map's pace, spread out a little more for a player at ease.
+  // A wave's foes enter on the song's half bars, from the next one: the map's gaps and delays
+  // sit on the beat, and at ease the heat's pace stretches them by whole half bars.
   private enqueue(s: Spawn, lock: number) {
-    const pace = this.tune().pace;
-    for (let i = 0; i < (s.n ?? 1); i++)
-      this.queue.push({
-        at: this.t + ((s.delay ?? 0) + i * (s.gap ?? 1)) * pace,
-        spawn: s.foe,
-        from: s.from,
-        lock,
-      });
+    const start = this.t + (this.sound.untilHalfBar() ?? 0);
+    const { half } = beatsOf(this.map.music);
+    for (const at of spawnTimesOf(s, { half, pace: this.tune().pace }))
+      this.queue.push({ at: start + at, spawn: s.foe, from: s.from, lock });
   }
 
+  // A crate about to fill is a checkpoint: the ladder decides what it holds beside the skill.
   private placeCrate(x: number, y: number, chute: boolean) {
+    this.checkpoint();
     const p = this.chapter().pickups.at(this.crateIndex);
     const weapon = weaponOf(this.map.loot, this.crateIndex);
+    const holds = crateOf(this.hand.tier, Math.random());
+    const stencil = this.eggs.stencil(x, chute);
     this.crateIndex++;
-    this.crates.push({ p, weapon, x, y, seed: rand(0, 6), floor: chute ? -1 : y });
+    this.crates.push({ p, weapon, holds, stencil, x, y, seed: rand(0, 6), floor: chute ? -1 : y });
   }
 
   private spawnFoe(kind: FoeKind, from: "right" | "left", lock: number, extra: boolean) {
     const x = from === "left" ? this.camX - 16 : this.camX + this.W + 6;
-    const tough = this.tune().tough;
     const spec = FOES[kind];
-    const size = {
-      w: spec.width,
-      h: spec.height,
-      hp: spec.toughens ? toughen(spec.health, tough) : spec.health,
-    };
+    const hp = spec.toughens ? toughen(spec.health, this.tune().tough) : spec.health;
+    const { half } = beatsOf(this.map.music);
     // One from behind is called out at the edge it comes from.
     if (from === "left" && !extra) {
       this.alerts.push({ side: -1, t: 0 });
       this.sound.tick();
     }
-    const y = kind === "drone" ? -10 : this.gy - size.h;
+    const y = kind === "drone" ? -10 : this.gy - spec.height;
     this.foes.push({
       kind,
       x,
       y,
       vy: 0,
-      ...size,
+      w: spec.width,
+      h: spec.height,
+      hp,
       t: 0,
       flash: 0,
       facing: from === "left" ? 1 : -1,
@@ -1601,9 +1788,9 @@ class Mission {
       juggles: 0,
       ...this.skinOf(kind),
     });
-    // At ease, the player meets one more now and then.
+    // At ease, the player meets one more now and then, half a bar behind.
     if (!extra && Math.random() < this.tune().extra)
-      this.queue.push({ at: this.t + 0.7, spawn: kind, from, lock, extra: true });
+      this.queue.push({ at: this.t + half, spawn: kind, from, lock, extra: true });
   }
 
   // ── The whiteboards: walking into one opens it, and the fight waits for the answer ─────────
@@ -1883,9 +2070,23 @@ class Mission {
       return;
     }
     s.life = 0;
+    const board = s.prop === "duck" ? this.boardNear(s.x) : undefined;
+    if (board) this.eggs.did("duck", { x: board.x, y: this.gy - 30 });
     if (prop.splash) return this.blast(s.x, Math.min(s.y, this.gy - 2), prop.splash, 1);
     this.burst(s.x, s.y, 8, [INK.stoneLight, INK.soot], 60);
     this.sound.thud();
+  }
+
+  // A whiteboard still to do, where a rubber duck landed: thrown at it, the duck solves it.
+  private boardNear(x: number) {
+    return this.boards.find((b) => !b.used && !b.kiosk && Math.abs(b.x - x) < 14);
+  }
+  private solveBoard(x: number) {
+    const board = this.boardNear(x);
+    if (!board) return;
+    board.used = true;
+    const done = this.here.exercises;
+    this.here.exercises = { ...done, asked: done.asked + 1, solved: done.solved + 1 };
   }
 
   private drawProps() {
@@ -1925,6 +2126,7 @@ class Mission {
       labels: this.L,
       context: () => this.ledger.contextName() ?? this.L.booking,
       fluent: () => this.ledger.speaksTheLanguage() || this.t < this.debugUntil,
+      root: () => this.eggs.root(),
       owes: (reason) => this.ledger.reasons().includes(reason),
       note: ({ x, y, text, bad }) =>
         this.notes.push({ x, y, text, t: 0, color: bad ? INK.rust : INK.goldLight }),
@@ -1971,6 +2173,7 @@ class Mission {
     if (h.kind === "nit" && this.hero.guard && front) {
       this.score += POINTS.nit;
       this.notes.push({ ...at, text: this.L.resolved, t: 0, color: INK.goldLight });
+      this.eggs.fire({ kind: "colleague", id: "nitpicker", deed: "guarded", at });
       return;
     }
     if (h.kind === "nit") this.slowUntil = this.t + 1.2;
@@ -2088,6 +2291,7 @@ class Mission {
       hero.ground = false;
       hero.vy = 20;
       this.jumper.fall();
+      this.eggs.fire({ kind: "place", map: this.map.id, how: "drop", x: hero.x + 8 });
       return;
     }
     hero.vy = -JUMP.speed;
@@ -2177,7 +2381,7 @@ class Mission {
           ? 0
           : Math.PI;
     if (hero.cooldown <= 0 && waiting({ pressed: this.firedEarly, now: this.t })) this.fire(false);
-    else if (held.has("fire")) this.fire(true);
+    else if (held.has("fire") || firesAlone(this.settings)) this.fire(true);
   }
 
   private shoulder(): Pt {
@@ -2265,7 +2469,7 @@ class Mission {
     else if (kind === "rocket") this.sound.rocket();
     else if (kind === "flame") this.sound.flame();
     else this.sound.shoot(hero.weapon === "rapid");
-    if (hero.weapon !== "pistol" && --hero.ammo <= 0) {
+    if (hero.weapon !== "pistol" && !this.eggs.cheated() && --hero.ammo <= 0) {
       hero.weapon = "pistol";
       hero.ammo = Infinity;
       this.sound.empty();
@@ -2400,6 +2604,7 @@ class Mission {
     this.banners.push({ title: L[move.id], t: 0, dur: 1.2 });
     this.say(L[move.id]);
     this.shake = Math.max(this.shake, 3);
+    if (move.id === "force") this.eggs.fire({ kind: "code", code: "force", screen: "fight" });
     const moves = {
       dash: () => this.dashMove(),
       rollback: () => this.rollMove(),
@@ -2561,18 +2766,19 @@ class Mission {
   private kill() {
     const { hero } = this;
     if (hero.dead > 0 || hero.inv > 0 || this.phase === "fall") return;
+    if (this.shield > 0) return this.shieldTakesIt();
     this.haptics.buzz(HAPTICS.death);
     hero.dead = 1.5;
     hero.vy = -120;
     this.here.deaths++;
     this.chain = 0;
     this.tracker.observe("death");
-    this.heat = afterDeath(this.heat, this.floor());
-    // Stuck in one spot: the game helps (rules.ts, mercyOf).
+    this.heat = afterDeath(this.heat, this.band().floor);
+    // Stuck in one spot: the game helps (director.ts, mercyOf).
     this.mercy = mercyOf(
       this.spots.die(spotOf(this.lockAt === undefined ? undefined : this.lockId, this.camX)),
     );
-    if (this.mercy.calm) this.heat = this.floor();
+    if (this.mercy.calm) this.heat = this.band().floor;
     this.stop = stopFor(this.stop, HITSTOP.heavy);
     this.sound.death();
     this.shake = 6;
@@ -2594,16 +2800,30 @@ class Mission {
     this.say(`${this.L.down} ${this.lives + 1} ${this.L.livesLeft}.`);
   }
 
+  // Assist's shield: the hit lands on it instead, and the hero gets a breath.
+  private shieldTakesIt() {
+    const { hero } = this;
+    this.shield--;
+    hero.inv = Math.max(hero.inv, 1.2);
+    this.sound.parry();
+    this.eggs.did("shield", { x: hero.x + 8, y: hero.feet - 30 });
+    this.burst(hero.x + 8, hero.feet - 9, 10, [INK.goldLight, "#ffffff"], 70);
+  }
+
+  // A respawn is a checkpoint: the tier says how long the hero is safe and whether the weapon in
+  // hand survived the death; a player stuck in one spot gets longer still (mercyOf).
   private spawnHero() {
-    Object.assign(this.hero, {
-      x: this.camX + 24,
+    this.checkpoint();
+    const { hero, hand } = this;
+    Object.assign(hero, {
+      x: this.landing(hand.safe + this.mercy.safe),
       feet: -10,
       vy: 0,
       ground: false,
-      weapon: "pistol",
-      ammo: Infinity,
+      weapon: hand.keepWeapon ? hero.weapon : "pistol",
+      ammo: hand.keepWeapon ? hero.ammo : Infinity,
       bombs: 10,
-      inv: this.mercy.safe,
+      inv: hand.safe + this.mercy.safe,
       dead: 0,
       dash: 0,
       roll: 0,
@@ -2613,21 +2833,47 @@ class Mission {
     this.mercy = mercyOf(0);
   }
 
-  // A weapon from the map's loot, falling where the hero comes back. It holds no skill.
-  private supplyDrop() {
-    const loot = this.map.loot;
-    const weapon = loot.at(Math.floor(Math.random() * loot.length)) ?? "rapid";
-    this.items.push({
-      kind: "weapon",
-      weapon,
-      x: this.camX + 58,
-      y: -14,
-      vy: 0,
-      t: 0,
-      floor: this.gy - 9,
+  // Clear of the foes that kill by coming close, the ones on stage and the ones about to enter,
+  // and short of the turret or the boss (ground.ts, landingOf).
+  private landing(safe: number) {
+    const { camX, W, t } = this;
+    const pace = { bug: 28 * this.tune().bug, drone: 40, robot: 0 }; // a robot keeps its distance
+    const coming = [
+      ...this.foes.map((f) => ({ kind: f.kind, x: f.x + f.w / 2 - 8, after: 0 })),
+      ...this.queue.flatMap(({ spawn: kind, from, at }) =>
+        kind ? [{ kind, x: from === "left" ? camX - 16 : camX + W, after: at - t }] : [],
+      ),
+    ];
+    const solid = Math.min(this.turret?.x ?? Infinity, this.boss?.x ?? Infinity);
+    return landingOf({
+      left: camX + 24,
+      right: Math.min(camX + W - 56, solid - 40),
+      threats: coming.map((c) => ({ x: c.x, reach: pace[c.kind] * Math.max(0, safe - c.after) })),
     });
+  }
+
+  // A weapon from the map's loot, falling within reach of where the hero comes back. It holds no skill.
+  private supplyDrop() {
+    this.drop("weapon", { x: this.hero.x + 16, y: -14, vy: 0 });
     this.banners.push({ title: this.L.supply, t: 0, dur: 1.4 });
     this.say(this.L.supply);
+  }
+
+  // Something falls where it was earned: a supply, a mate's gift, an egg's. A weapon is one of
+  // the map's loot.
+  private drop(kind: Loot, at: { x: number; y: number; vy?: number; floor?: number }) {
+    const loot = this.map.loot;
+    const weapon = loot.at(Math.floor(Math.random() * loot.length)) ?? "rapid";
+    const { x, y, vy = -80, floor = this.gy - 9 } = at;
+    this.items.push({
+      kind,
+      weapon: kind === "weapon" ? weapon : undefined,
+      x,
+      y,
+      vy,
+      t: 0,
+      floor,
+    });
   }
 
   private carryOn() {
@@ -2737,6 +2983,7 @@ class Mission {
     if (f.trait === "undead" && !f.revived && !this.blasting) {
       f.revived = true;
       f.hp = 2;
+      this.eggs.did("zombie", { x: f.x + f.w / 2, y: f.y - 12 });
       this.notes.push({
         x: f.x + f.w / 2,
         y: f.y - 4,
@@ -2797,16 +3044,19 @@ class Mission {
     this.score += POINTS.crate;
     this.burst(c.x + 6, c.y + 5, 16, [INK.khaki, "#d29a55", "#8a5a2b", INK.soot], 90);
     this.boomAt(c.x + 6, c.y + 5, 7, 0.35);
-    this.items.push({
-      kind: "weapon",
-      p: c.p,
-      weapon: c.weapon,
-      x: c.x + 1,
-      y: c.y,
-      vy: -90,
-      t: 0,
-      floor: c.floor < 0 ? this.gy - 9 : c.floor + 1,
-    });
+    if (c.stencil) this.eggs.fire({ kind: "crate", stencil: c.stencil, at: { x: c.x, y: c.y } });
+    // What falls out carries the skill; an empty crate with no skill leaves only its points.
+    if (c.holds !== "nothing" || c.p)
+      this.items.push({
+        kind: c.holds,
+        p: c.p,
+        weapon: c.weapon,
+        x: c.x + 1,
+        y: c.y,
+        vy: -90,
+        t: 0,
+        floor: c.floor < 0 ? this.gy - 9 : c.floor + 1,
+      });
     this.sound.crate();
   }
 
@@ -2818,34 +3068,43 @@ class Mission {
     this.score += POINTS.mate;
     this.sound.free();
     this.notes.push({ x: m.x + 6, y: m.feet - 22, text: "1000", t: 0, color: INK.goldLight });
+    this.eggs.did("mate", { x: m.x + 6, y: m.feet - 32 }, this.freed);
   }
 
+  // A pickup gives what it holds, then the skill it carries, if any: the card names both.
   private collect(it: Item) {
-    const { hero, L } = this;
     this.items = this.items.filter((o) => o !== it);
-    if (it.kind === "bombs") {
-      hero.bombs += 5;
-      this.banners.push({ title: L.moreBombs, t: 0, dur: 1.4 });
-      this.sound.pickup();
-      return;
-    }
-    if (it.kind === "life") {
-      this.lives++;
-      this.banners.push({ title: L.oneUp, t: 0, dur: 1.6 });
-      this.sound.oneUp();
-      this.say(L.oneUp);
-      return;
-    }
-    const weapon = it.weapon ?? "rapid";
-    hero.weapon = weapon;
-    hero.ammo = WEAPONS[weapon].ammo;
-    this.score += POINTS.weapon;
-    this.sound.pickup();
+    const given = this.take(it);
     if (it.p) {
       this.got.push(it.p);
-      this.showCard(it.p, weapon);
-    } else
-      this.banners.push({ title: `${L[weapon === "pistol" ? "rapid" : weapon]}!`, t: 0, dur: 1.6 });
+      return this.showCard(it.p, given);
+    }
+    if (given) this.banners.push({ title: given, t: 0, dur: 1.6 });
+  }
+  // What a pickup gives, and the words for it. Nothing says nothing.
+  private take(it: Item) {
+    const { hero, L } = this;
+    switch (it.kind) {
+      case "bombs":
+        hero.bombs += 5;
+        this.sound.pickup();
+        return L.moreBombs;
+      case "life":
+        this.lives++;
+        this.sound.oneUp();
+        this.say(L.oneUp);
+        return L.oneUp;
+      case "nothing":
+        return undefined;
+      default: {
+        const weapon = it.weapon ?? "rapid";
+        hero.weapon = weapon;
+        hero.ammo = WEAPONS[weapon].ammo;
+        this.score += POINTS.weapon;
+        this.sound.pickup();
+        return `${L[weapon === "pistol" ? "rapid" : weapon]}!`;
+      }
+    }
   }
 
   private fact(p: Pickup, spoken = false) {
@@ -2918,6 +3177,7 @@ class Mission {
             if (aiming < tune.shooters) {
               [f.state, f.timer] = ["aim", tune.warn];
               aiming++;
+              if (f.facing === hero.facing) this.eggs.did("spotted", { x: f.x + f.w / 2, y: f.y });
             } else f.timer = rand(0.2, 0.5);
           }
         } else if (f.timer <= 0) {
@@ -2971,6 +3231,7 @@ class Mission {
     // At ease, the aim strays a little: standing still is not always a hit.
     const j = this.tune().jitter;
     const a = Math.atan2(ty, tx) + rand(-j, j);
+    this.hints = cue(this.hints, "shot", this.lesson(this.hero.x)); // the first shot teaches the guard
     this.hostiles.push({
       kind: "bullet",
       x: from.x,
@@ -3153,7 +3414,7 @@ class Mission {
         if (b.t > 1.2) rest();
         break;
       case "idle":
-        if (stage && b.t > stage.rest * this.tune().rest) {
+        if (stage && b.t > this.restFor(stage.rest)) {
           const pick =
             nextAttack(stage.attacks, b.last, this.tune().repeat, Math.random()) ?? "hop";
           [b.state, b.t, b.count, b.last] = [pick, 0, 0, pick];
@@ -3161,7 +3422,8 @@ class Mission {
           if (pick === "sweepLow" || pick === "sweepHigh") {
             this.sweep = {
               y: pick === "sweepLow" ? gy - 16 : gy - 29,
-              charge: Math.max(0.55, 0.95 - phase * 0.05 - (this.heat - 1) * 0.2),
+              // Low or high is a choice: the telegraph never shorter than the tier's choice warn.
+              charge: Math.max(this.tune().choice, 0.95 - phase * 0.05 - (this.heat - 1) * 0.2),
               fire: 0.55,
               t: 0,
             };
@@ -3482,14 +3744,7 @@ class Mission {
     for (const m of this.mates) {
       m.t += dt;
       if (m.state === "free" && m.t > 0.8 && m.t - dt <= 0.8)
-        this.items.push({
-          kind: m.gift,
-          x: m.x + 2,
-          y: m.feet - 14,
-          vy: -80,
-          t: 0,
-          floor: m.feet - 9,
-        });
+        this.drop(m.gift, { x: m.x + 2, y: m.feet - 14, floor: m.feet - 9 });
       if (m.state === "free" && m.t > 1.2) m.x -= 70 * dt;
     }
     this.mates = this.mates.filter((m) => m.x > this.camX - 30);
@@ -3532,7 +3787,7 @@ class Mission {
   private leaveTrail() {
     const { hero, t } = this;
     this.trail = this.trail.filter((g) => t - g.at < GHOST.keep);
-    const fast = hero.dash > 0 || hero.roll > 0;
+    const fast = this.fx.afterimages && (hero.dash > 0 || hero.roll > 0);
     const last = this.trail.at(-1);
     if (!fast || (last && t - last.at < GHOST.every)) return;
     const sheet = hero.crouch ? this.sp.crouch : this.sp.hero.at(3);
@@ -3644,6 +3899,7 @@ class Mission {
 
   // ── The debrief ────────────────────────────────────────────────────────────────────────────
   private rank() {
+    if (this.eggs.cheated()) return WORDS.cheated;
     const { deaths, fired, landed } = this.here;
     const pickups = this.chapter().pickups;
     const skills = pickups.filter((p) => this.got.includes(p)).length;
@@ -3673,6 +3929,7 @@ class Mission {
       weights: TALLY,
     });
     this.score = Math.max(0, this.score + bonusOf(this.review));
+    this.eggs.did("score", undefined, this.score);
   }
   private stats() {
     const secs = Math.round(this.seconds);
@@ -3687,58 +3944,42 @@ class Mission {
       [this.L.time, `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`],
     ] as const;
   }
-  private loadoutWords() {
-    return MAPS.map((m) => {
-      const c = this.chapter(m);
-      return [c.title, ...c.pickups.map((p) => `${p.name}: ${this.fact(p, true)}`)].join(". ");
-    }).join(". ");
-  }
   private headline() {
     return this.failed ? this.L.failed : this.isLast() ? this.L.congrats : this.L.clear;
   }
 
-  private showEnd(phase: Phase) {
-    const play =
-      phase === "still"
-        ? this.L.playAnyway
-        : this.failed || this.isLast()
-          ? this.L.replay
-          : this.L.next;
-    const note =
-      phase === "still"
-        ? this.L.playAnywayNote
-        : this.failed || this.isLast()
-          ? this.L.replayNote
-          : this.L.nextNote
-              .replace("{n}", String(this.stage + 2))
-              .replace("{total}", String(this.order.length));
+  private showEnd() {
+    const again = this.failed || this.isLast();
+    const play = again ? this.L.replay : this.L.next;
+    const note = again
+      ? this.L.replayNote
+      : this.L.nextNote
+          .replace("{n}", String(this.stage + 2))
+          .replace("{total}", String(this.order.length));
     paintEndButton({ button: this.playBtn, words: { title: play, note } });
-    this.root.querySelector(".op-list")?.remove();
-    if (phase === "still") {
-      const list = document.createElement("ul");
-      list.className = "op-sr op-list";
-      for (const p of this.allPickups()) {
-        const li = document.createElement("li");
-        li.textContent = `${p.marks.join(" ")} ${p.name}: ${this.fact(p, true)}`;
-        list.append(li);
-      }
-      this.root.append(list);
-      this.end.hidden = false;
-      this.measureEnd();
-      this.playBtn.focus({ preventScroll: true });
-      return;
-    }
-    window.setTimeout(() => {
-      if (this.phase !== phase) return;
-      this.end.hidden = false;
-      this.measureEnd();
-      this.playBtn.focus({ preventScroll: true });
-    }, 2600);
+    this.here.beaten = this.saves.record({
+      map: this.map.id,
+      score: this.score - this.here.from,
+      cleared: !this.failed,
+    });
+    if (this.perf) this.flashToast(this.perf.print());
     const spoken = this.stats()
       .map(([k, v]) => `${k.toLowerCase()} ${v}`)
       .join(", ");
     const tail = this.failed ? "" : this.isLast() ? this.L.congratsLine : this.L.nextUnlocked;
-    this.say(`${this.headline()}. ${spoken}. ${this.L.rank.toLowerCase()} ${this.rank()}. ${tail}`);
+    const rank = `${this.L.rank.toLowerCase()} ${this.rank()}`;
+    this.say([this.headline(), spoken, rank, this.bestLine(), tail].filter(Boolean).join(". "));
+  }
+  // The buttons under the debrief, once its first rows are in.
+  private openEnd() {
+    this.end.hidden = false;
+    this.measureEnd();
+    this.playBtn.focus({ preventScroll: true });
+  }
+  private bestLine() {
+    if (!this.here.beaten) return "";
+    const earned = String(this.score - this.here.from).padStart(7, "0"); // as the score reads
+    return this.L.newBest.replace("{score}", earned);
   }
 
   // ── Drawing ────────────────────────────────────────────────────────────────────────────────
@@ -3749,7 +3990,7 @@ class Mission {
     if (this.phase === "title") return this.drawTitle();
     if (this.phase === "select") return this.drawSelect();
     ctx.save();
-    if (this.shake > 0 && !reduced())
+    if (this.shake > 0 && this.fx.shake)
       ctx.translate(
         Math.round(rand(-this.shake, this.shake)),
         Math.round(rand(-this.shake, this.shake)),
@@ -3757,10 +3998,7 @@ class Mission {
     this.drawWorld();
     this.drawWeather();
     ctx.restore();
-    if (this.fighting() || this.phase === "continue") {
-      this.hud();
-      if (!touch()) this.keyStrip();
-    }
+    if (this.fighting() || this.phase === "continue") this.hud();
     if (this.phase === "play") this.drawAlerts();
     this.drawFoeBar();
     if (this.phase === "brief") this.briefing();
@@ -3780,8 +4018,7 @@ class Mission {
     if (this.phase === "continue") this.drawContinue();
     if (this.phase === "over") this.bigText(this.L.failed, INK.rust);
     if (this.phase === "clear") this.debrief();
-    if (this.phase === "still") this.loadout();
-    if (this.paused) this.drawPaused();
+    if (this.paused) this.menu.draw(this.t);
     if (this.degraded && this.fighting()) this.consoleSpam();
     if (this.inLoop()) this.buildBar();
     if (this.crash) this.tornFrames(this.crash.t);
@@ -3806,9 +4043,10 @@ class Mission {
     }
   }
 
-  // The keys, always in sight while playing: one row of keycaps along the ground.
+  // The keys, one row of keycaps along the ground, while the HUD's model shows them: after a key
+  // is first used and after a pause. Drawn at the alpha the model set.
   private keycap(x: number, y: number, key: string) {
-    const w = textWidth(key) + 6;
+    const w = textWidth(key) + CAP.pad;
     art.block(this.ctx, x, y, w, 9, INK.sandLight);
     art.rect(this.ctx, x, y + 8, w, 1, INK.khaki);
     drawText(this.ctx, key, x + 3, y + 1, 1, INK.soot);
@@ -3816,28 +4054,23 @@ class Mission {
   }
   private keyStrip() {
     const { ctx, W, H, L } = this;
-    const width = (keys: readonly (readonly [string, string])[]) =>
-      keys.reduce((n, [k, l]) => n + textWidth(k) + 9 + textWidth(l) + 8, -8);
-    const all = STRIP.map(([k, l]) => [k, L[l]] as const);
-    // On a narrow stage the hints a player learns first go last: aim, crouch, pause.
-    let keys = all;
-    for (const drop of [L.keyAim, L.keyCrouch, L.keyPause])
-      if (width(keys) > W - 8) keys = keys.filter(([, l]) => l !== drop);
-    let x = Math.round((W - width(keys)) / 2);
+    const strip = stripFor({ keys: stripOf(this.settings.keys), words: L, room: W - 8 });
+    let x = Math.round((W - strip.width) / 2);
     const y = H - 13;
-    ctx.globalAlpha = 0.8;
+    const alpha = ctx.globalAlpha;
+    ctx.globalAlpha = 0.8 * alpha;
     art.rect(ctx, 0, y - 3, W, 16, INK.soot);
-    ctx.globalAlpha = 1;
-    for (const [k, l] of keys) {
-      x += this.keycap(x, y, k) + 3;
-      x += drawText(ctx, l, x, y + 1, 1, INK.sandLight) + 8;
+    ctx.globalAlpha = alpha;
+    for (const [k, l] of strip.keys) {
+      x += this.keycap(x, y, k) + CAP.gap;
+      x += drawText(ctx, l, x, y + 1, 1, INK.sandLight) + CAP.after;
     }
   }
 
   // Leaves, rain or sand across the stage; none when motion is reduced.
   private drawWeather() {
     const { ctx, W, gy, t, map } = this;
-    if (reduced()) return;
+    if (!this.fx.weather) return;
     const [far, near] = map.theme.weather.colors;
     for (const f of flakesOf({ kind: map.theme.weather.kind, t, cam: this.camX, w: W, h: gy })) {
       const color = f.near ? near : far;
@@ -3855,24 +4088,9 @@ class Mission {
   private drawWorld() {
     const { ctx, W, gy, t, map } = this;
     const cam = Math.round(this.camX);
-    for (const l of map.theme.layers) art.layer(ctx, l, cam, W, gy, t);
+    art.scenery(ctx, { map, ground: this.groundImg, cam, W, gy, t });
     ctx.save();
     ctx.translate(-cam, 0);
-    for (const p of map.props)
-      if (p.x > cam - 50 && p.x < cam + W + 10) art.prop(ctx, p.kind, p.x, gy, t);
-    ctx.drawImage(
-      this.groundImg,
-      cam,
-      0,
-      W,
-      this.groundImg.height,
-      cam,
-      gy,
-      W,
-      this.groundImg.height,
-    );
-    for (const p of map.platforms)
-      if (p.x + p.w > cam && p.x < cam + W) art.ledge(ctx, p.x, gy - p.h, p.w, gy, map.theme.ledge);
     for (const b of this.boards) art.whiteboard(ctx, b.x, gy, t, b.used);
     this.drawProps();
     this.colleagues.draw({ ctx, t });
@@ -3949,6 +4167,8 @@ class Mission {
         align: "center",
       });
     }
+    this.eggs.draw();
+    this.drawHint();
     ctx.restore();
   }
 
@@ -3988,8 +4208,12 @@ class Mission {
   private drawItem(it: Item) {
     if (!it.p && it.t > 9 && Math.floor(it.t * 8) % 2) return; // about to vanish
     const bob = it.vy === 0 ? Math.round(Math.sin(it.t * 5)) : 0;
-    const letter =
-      it.kind === "bombs" ? "B" : it.kind === "life" ? "1" : WEAPONS[it.weapon ?? "rapid"].letter;
+    const letter = {
+      weapon: WEAPONS[it.weapon ?? "rapid"].letter,
+      bombs: "B",
+      life: "1",
+      nothing: "★", // the skill alone
+    }[it.kind];
     art.box(this.ctx, it.x, it.y + bob, it.kind === "life" ? INK.violetLight : INK.gold);
     drawText(this.ctx, letter, it.x + 5, it.y + bob + 1, 1, INK.soot, { align: "center" });
   }
@@ -4017,7 +4241,7 @@ class Mission {
       ctx.restore();
       return;
     }
-    if (this.energy >= Math.max(...MOVES.map((m) => m.cost))) this.drawAura(sheet.img, x, y);
+    this.drawAura(sheet.img, x, y);
     // Squashed or stretched from the feet up, in whole pixels.
     const pose = poseOf({
       sinceJump: t - hero.jumped,
@@ -4036,28 +4260,13 @@ class Mission {
       ctx.restore();
     }
     const s = this.shoulder();
-    const sx = s.x + back,
-      sy = s.y - Math.round(pose.dh * 0.6); // the arm rides the squashed shoulder
-    const dx = Math.cos(hero.angle),
-      dy = Math.sin(hero.angle);
-    ctx.fillStyle = INK.soot;
-    ARM.forEach((_, i) =>
-      ctx.fillRect(Math.round(sx + dx * i) - 1, Math.round(sy + dy * i) - 1, 4, 4),
-    );
-    ARM.forEach((color, i) =>
-      art.rect(
-        ctx,
-        sx + dx * i,
-        sy + dy * i,
-        2,
-        2,
-        i > 6 && hero.weapon !== "pistol" ? INK.gold : color,
-      ),
-    );
-    if (hero.flash > 0) {
-      art.disc(ctx, sx + dx * 12, sy + dy * 12, 3, INK.gold);
-      art.disc(ctx, sx + dx * 12, sy + dy * 12, 1.5, INK.goldLight);
-    }
+    art.arm(ctx, {
+      x: s.x + back,
+      y: s.y - Math.round(pose.dh * 0.6), // the arm rides the squashed shoulder
+      angle: hero.angle,
+      gold: hero.weapon !== "pistol",
+      flash: hero.flash > 0,
+    });
     if (hero.guard) {
       // A shield of light in front, flickering.
       const gx = x + (hero.facing === 1 ? 15 : -1);
@@ -4200,7 +4409,7 @@ class Mission {
       art.disc(ctx, cx, cy, core, k < 0.6 ? INK.soot : INK.white);
       return;
     }
-    if (beat === "implode") art.disc(ctx, cx, cy, 40, INK.white);
+    if (beat === "implode" && this.fx.flash) art.disc(ctx, cx, cy, 40, INK.white);
   }
 
   // A shockwave: a ring of pixels racing out, stepping down the palette as it goes.
@@ -4228,15 +4437,24 @@ class Mission {
     return edge;
   }
 
-  // Energy enough for every special: the hero burns, a flame licking up their own outline.
+  // The energy for the special moves, on the hero's own outline instead of a bar (hud.ts, litOf):
+  // lit from the feet up as it fills; with enough for every special the hero burns, a flame
+  // licking up the outline.
   private drawAura(img: HTMLCanvasElement, x: number, y: number) {
     const { hero, t } = this;
-    this.outline(img).forEach((p, i) => {
+    const edge = this.outline(img);
+    const at = (p: { x: number; y: number }) =>
+      hero.facing === 1 ? x + p.x : x + img.width - 1 - p.x;
+    if (this.energy < Math.max(...MOVES.map((m) => m.cost))) {
+      for (const p of litOf({ edge, height: img.height, share: this.energy / ENERGY.max }))
+        art.rect(this.ctx, at(p), y + p.y, 1, 1, ENERGY_INK);
+      return;
+    }
+    edge.forEach((p, i) => {
       const flame = flameOf({ i, t });
       if (!flame.lit) return;
-      const px = hero.facing === 1 ? x + p.x : x + img.width - 1 - p.x;
       const color = flame.hot ? INK.goldLight : i % 3 ? INK.gold : INK.ember;
-      art.rect(this.ctx, px, y + p.y - flame.lick, 1, 1, color);
+      art.rect(this.ctx, at(p), y + p.y - flame.lick, 1, 1, color);
     });
   }
 
@@ -4290,41 +4508,6 @@ class Mission {
       [w - 3, h - 3],
     ] as const)
       art.rect(ctx, x + rx, y + ry, 1, 1, INK.gold);
-  }
-
-  private drawPaused() {
-    const { ctx, W, L } = this;
-    const { placed } = column({
-      pieces: [
-        { kind: "text", text: L.paused, max: 5 },
-        { kind: "text", text: touch() ? L.tap : L.resume, max: 1 },
-      ],
-      top: this.zones().bar.bottom,
-      bottom: this.gy,
-      width: W - 16,
-      gap: 8,
-    });
-    const [title, hint] = placed;
-    const first = title ?? hint;
-    const last = hint ?? title;
-    if (!first || !last) return;
-    ctx.globalAlpha = 0.6;
-    art.rect(ctx, 0, first.y - 6, W, last.y + last.height - first.y + 12, INK.soot);
-    ctx.globalAlpha = 1;
-    drawPlaced({
-      ctx,
-      placed: title,
-      x: W / 2,
-      ink: GOLD,
-      look: { outline: INK.soot, align: "center" },
-    });
-    drawPlaced({
-      ctx,
-      placed: hint,
-      x: W / 2,
-      ink: INK.sandLight,
-      look: { outline: INK.soot, align: "center" },
-    });
   }
 
   private bigText(text: string, ink: string) {
@@ -4399,9 +4582,10 @@ class Mission {
   private drawTitle() {
     const { ctx, W, H, L, pt, map } = this;
     const [base, light, dark] = map.theme.plate;
-    art.rect(ctx, 0, 0, W, H, map.theme.menu);
-    for (const l of map.theme.layers) art.layer(ctx, l, this.t * 20, W, H - 10, this.t);
-    art.rect(ctx, 0, H - 10, W, 10, map.theme.ground.base);
+    drawBehindTitle(
+      { ctx, W, H, gy: this.gy, t: this.t, map, ground: this.groundImg, sprites: this.sp },
+      { idle: this.t - this.aloneSince, motion: this.fx.attract },
+    );
     const colon = map.title.indexOf(":");
     const lead = colon < 0 ? "" : map.title.slice(0, colon + 1);
     const word = colon < 0 ? map.title : map.title.slice(colon + 1).trim();
@@ -4409,41 +4593,31 @@ class Mission {
     const pw = textWidth(word, s) + 24,
       ph = GLYPH_H * s + 20;
     const hero = this.sp.hero.at(0);
-    const note = this.stage > 0 ? L.nextUnlocked : (this.note ?? "");
+    const note = this.stage > 0 ? L.nextUnlocked : (this.note ?? this.eggs.note() ?? "");
     const chapterLine = `${L.chapter} ${MAPS.indexOf(map) + 1} · ${this.chapter().title}`;
-    const text = (t: string, max: number, optional = false): Piece => ({
-      kind: "text",
-      text: t,
-      max,
-      optional,
-    });
+    // Five pieces at most (hud.ts): the note, or else the rarity, is the one line of small print.
     const { placed } = column({
-      pieces: [
-        text(`${STARS[map.rarity]} ${L[map.rarity]}`, 1),
-        note ? text(note, 1, true) : undefined,
-        { kind: "box", height: Math.max(GLYPH_H * 2, hero ? hero.h * 2 - 4 : 0) },
-        { kind: "box", height: ph },
-        text(chapterLine, 2),
-        text(map.time, 1, true),
-        touch() && H > W ? text(L.rotate, 1, true) : undefined,
-        text(touch() ? L.tapStart : L.press, 2),
-        text(L.coin, 1, true),
-      ],
+      pieces: titlePiecesOf({
+        top: note || `${STARS[map.rarity]} ${L[map.rarity]}`,
+        lead: Math.max(GLYPH_H * 2, hero ? hero.h * 2 - 4 : 0),
+        plate: ph,
+        chapter: chapterLine,
+        press: touch() ? L.tapStart : L.press,
+      }),
       top: 6,
       bottom: H - 12,
       width: W - 16,
       gap: 5,
     });
-    const [rarity, top, leadRow, plate, chapter, time, rotate, press, coin] = placed;
+    const [top, leadRow, plate, chapter, press] = placed;
     const look = { outline: INK.soot, align: "center" } as const;
     drawPlaced({
       ctx,
-      placed: rarity,
+      placed: top,
       x: W / 2,
-      ink: map.rarity === "rare" ? INK.gold : INK.sandLight,
+      ink: note ? INK.goldLight : map.rarity === "rare" ? INK.gold : INK.sandLight,
       look,
     });
-    drawPlaced({ ctx, placed: top, x: W / 2, ink: INK.goldLight, look });
     const px = Math.round((W - pw) / 2),
       py = plate?.y ?? Math.round(H * 0.3);
     art.block(ctx, px, py, pw, ph, base);
@@ -4476,17 +4650,12 @@ class Mission {
         outline: INK.soot,
       });
     }
-    if (pt > slam + 0.4) {
-      drawPlaced({ ctx, placed: chapter, x: W / 2, ink: light, look });
-      drawPlaced({ ctx, placed: time, x: W / 2, ink: INK.sandLight, look });
-    }
+    if (pt > slam + 0.4) drawPlaced({ ctx, placed: chapter, x: W / 2, ink: light, look });
     if (pt <= slam + 0.6) return;
-    drawPlaced({ ctx, placed: rotate, x: W / 2, ink: INK.goldLight, look });
     if (hero) this.blit(hero.img, px + pw - 30, py - hero.h * 2 + 4, true, 2);
     if (Math.floor(this.t * 2) % 2 === 0)
       drawPlaced({ ctx, placed: press, x: W / 2, ink: GOLD, look });
-    drawPlaced({ ctx, placed: coin, x: W / 2, ink: INK.sandLight, look: { align: "center" } });
-    const lowest = (coin ?? press)?.y ?? H;
+    const lowest = press?.y ?? H;
     if (W >= 200 && lowest < H - 34)
       drawText(ctx, `${L.credits} 03`, W - 8, H - 22, 1, INK.sandLight, {
         outline: INK.soot,
@@ -4635,7 +4804,7 @@ class Mission {
     }
     if (this.typed < this.briefChars()) return;
     const last = this.briefPage >= pages.length - 1;
-    const cy = last ? this.briefHelp(by + bh + 8) : by + bh + 8;
+    const cy = by + bh + 8; // no card of controls under it: the first stretch teaches the keys
     if (Math.floor(this.t * 2) % 2 !== 0) return;
     const more = `${touch() ? "TAP" : "ENTER"} · ${L.more} ${this.briefPage + 1}/${pages.length}`;
     const go = last ? (touch() ? L.tap : L.pressGo) : more;
@@ -4645,34 +4814,19 @@ class Mission {
     });
   }
 
-  // Under the briefing, the controls, when the stage has room for them; returns where it ends.
-  private briefHelp(top: number) {
-    const { ctx, W, H, L } = this;
-    if (touch()) {
-      const lines = wrap(L.touch, W - 24);
-      if (top + lines.length * 10 + 22 > H) return top;
-      lines.forEach((l, i) =>
-        drawText(ctx, l, W / 2, top + i * 10, 1, INK.sandLight, {
-          outline: INK.soot,
-          align: "center",
-        }),
-      );
-      return top + lines.length * 10 + 4;
-    }
-    const entries = STRIP.map(([k, label]) => ({ k, text: L[label] }));
-    const rows = Math.ceil(entries.length / 2);
-    const cw = Math.min(W - 16, 280),
-      cx = Math.round((W - cw) / 2);
-    const ch = 14 + rows * 11 + 4;
-    if (top + ch + 26 > H) return top;
-    this.frame3(cx, top, cw, ch);
-    drawText(ctx, L.controlsTitle, cx + 7, top + 6, 1, INK.gold);
-    entries.forEach(({ k, text }, i) => {
-      const kx = cx + 7 + (i % 2) * Math.floor((cw - 14) / 2),
-        ky = top + 17 + Math.floor(i / 2) * 11;
-      drawText(ctx, text, kx + this.keycap(kx, ky, k) + 4, ky + 1, 1, INK.sandLight);
-    });
-    return top + ch + 10;
+  // The hint up (hints.ts): the key's cap and its word over what asks for it, in the world. On
+  // touch the deck's button carries the word, so the word alone is drawn.
+  private drawHint() {
+    const up = this.hints.up;
+    if (!up || !this.fighting()) return;
+    const { ctx, L } = this;
+    const caps = touch() ? [] : LESSONS[up.lesson].map((k) => nameOf(this.settings.keys[k]));
+    const word = L[up.lesson];
+    const width = caps.reduce((n, k) => n + textWidth(k) + 9, 0) + textWidth(word);
+    let x = Math.max(this.camX + 4, Math.min(this.camX + this.W - width - 4, up.x + 6 - width / 2));
+    const y = this.gy - 42;
+    for (const k of caps) x += this.keycap(x, y, k) + 3;
+    drawText(ctx, word, x, y + 1, 1, INK.goldLight, { outline: INK.soot });
   }
 
   private warning() {
@@ -4687,7 +4841,7 @@ class Mission {
     for (const sy of [y, y + h - 4])
       for (let r = 0; r < 4; r++)
         for (let x = -((r + run) % 10); x < W; x += 10) art.rect(ctx, x, sy + r, 5, 1, INK.gold);
-    if (Math.floor(t * 4) % 2 === 0 || reduced()) {
+    if (Math.floor(t * 4) % 2 === 0 || !this.fx.flash) {
       const s = fitScale(this.map.warning, W - 16, 2);
       drawText(
         ctx,
@@ -4742,103 +4896,90 @@ class Mission {
       });
   }
 
-  private skillsLine() {
+  // The HUD, by its model (arcade/domain/hud.ts): this frame's values go in, the lines to draw
+  // come out, each with its slot, its ink and its alpha. The cabinet draws and decides nothing.
+  private hudNow() {
     const pickups = this.chapter().pickups;
-    return `${this.L.skills} ${pickups.filter((p) => this.got.includes(p)).length}/${pickups.length}`;
-  }
-
-  private hudLines() {
-    const { hero, L } = this;
-    const arms =
-      hero.weapon === "pistol"
-        ? `${L.arms} P --`
-        : `${L.arms} ${WEAPONS[hero.weapon].letter} ${String(Math.ceil(hero.ammo)).padStart(3, "0")}`;
-    const top = this.degraded
-      ? L.objectObject
-      : `${L.score} ${String(this.score).padStart(7, "0")}`;
-    const mid = `${arms}  ${L.bombs} ${String(hero.bombs).padStart(2, "0")}`;
-    const debt = this.ledger.total();
-    const third = `${this.skillsLine()}${debt > 0 ? ` ${L.debt} ${debt}` : ""}`;
-    const width = Math.max(
-      textWidth(top),
-      textWidth(mid),
-      textWidth(third) + Math.max(3, this.lives) * 8 + 4,
+    this.hudState = feed(
+      this.hudState,
+      valuesOf({
+        words: this.L,
+        hero: this.hero,
+        lives: this.lives,
+        score: this.score,
+        degraded: this.degraded,
+        skills: { got: pickups.filter((p) => this.got.includes(p)).length, total: pickups.length },
+        debt: this.ledger.total(),
+        chain: this.chain,
+        hits: this.hits.count,
+        egg: this.eggs.label(),
+        keys: touch() ? undefined : this.keysUsed.size,
+        tier: this.hand.tier,
+        heat: this.heat,
+      }),
+      this.t,
     );
-    return { top, mid, width: width + 10 };
+    return linesOf(this.hudState, this.t, this.showTier);
   }
   private zones() {
-    return zonesOf({
-      width: this.W,
-      height: this.H,
-      hud: { right: this.hudLines().width + 2, bottom: 44 },
-    });
+    const hud = frameOf(linesOf(this.hudState, this.t));
+    return zonesOf({ width: this.W, height: this.H, hud });
   }
 
   private hud() {
-    const { ctx, L } = this;
-    const look = { outline: INK.soot };
-    const { top, mid, width: w } = this.hudLines();
+    const { ctx } = this;
+    const lines = this.hudNow();
+    const { right, bottom } = frameOf(lines);
     ctx.globalAlpha = 0.9;
-    art.rect(ctx, 2, 2, w, 33, INK.soot);
+    art.rect(ctx, ROW.x, ROW.y, right - ROW.x, ROW.height, INK.soot);
     ctx.globalAlpha = 1;
-    drawText(ctx, top, 6, 5, 1, INK.sandLight, look);
-    drawText(ctx, mid, 6, 14, 1, INK.gold, look);
-    // Lives: a small head each, hair and headphones.
-    for (let i = 0; i < this.lives; i++) {
-      const x = 6 + i * 8;
-      art.block(ctx, x, 23, 6, 6, "#f1bf91");
-      art.rect(ctx, x, 23, 6, 2, "#3a2620");
-      art.rect(ctx, x - 1, 25, 1, 2, "#4b4f5a");
-      art.rect(ctx, x + 4, 25, 1, 1, INK.soot);
+    let x = ROW.x + ROW.pad;
+    // The lines that pop stack under the row, or under the foe's bar while one is up.
+    let y = (this.foeBar() ? Math.max(bottom, this.zones().bar.bottom) : bottom) + 2;
+    for (const line of lines) {
+      ctx.globalAlpha = line.alpha;
+      if (line.slot === "row") {
+        this.piece(line, x, ROW.y + 2);
+        x += widthOfLine(line) + ROW.gap;
+      } else if (line.slot === "pop") {
+        this.piece(line, ROW.x + ROW.pad, y);
+        y += lineStep(line.scale);
+      } else this.piece(line, 0, 0);
+      ctx.globalAlpha = 1;
     }
-    const at = drawText(
-      ctx,
-      this.skillsLine(),
-      10 + Math.max(3, this.lives) * 8,
-      23,
-      1,
-      INK.sandLight,
-      look,
-    );
-    const debt = this.ledger.total();
-    if (debt > 0)
-      drawText(
-        ctx,
-        `${L.debt} ${debt}`,
-        10 + Math.max(3, this.lives) * 8 + at + 6,
-        23,
-        1,
-        INK.rust,
-        look,
-      );
-    if (this.chain >= 2 && this.t - this.lastKill < 1.6)
-      drawText(ctx, `X${multiplierOf(this.chain)}`, w + 8, 12, 2, GOLD, look);
-    if (this.hits.count >= 2 && this.t - this.hits.at < HITS.window)
-      drawText(ctx, `${this.hits.count} ${L.hits}`, w + 8, 30, 1, INK.goldLight, look);
-    // Energy, for the special moves: it fills with time and with each kill.
-    const full = this.energy >= Math.max(...MOVES.map((m) => m.cost));
-    const lx = 6 + textWidth(L.energy) + 3,
-      bw = w - textWidth(L.energy) - 12;
-    art.rect(ctx, 2, 35, w, 8, INK.soot);
-    drawText(ctx, L.energy, 6, 35, 1, INK.sand);
-    art.rect(ctx, lx, 37, bw, 3, INK.mortar);
-    art.rect(
-      ctx,
-      lx,
-      37,
-      Math.round((bw * this.energy) / ENERGY.max),
-      3,
-      full && Math.floor(this.t * 6) % 2 ? INK.goldLight : "#3f9fd0",
-    );
+  }
+
+  // One piece of the HUD by its kind: words, one head a life, the strip of keycaps.
+  private piece(line: Line, x: number, y: number) {
+    if (line.kind === "keys") return this.keyStrip();
+    if (line.kind === "heads") return this.heads(Number(line.value), x, y, line.fresh);
+    drawText(this.ctx, String(line.value), x, y, line.scale, inkOf(line), { outline: INK.soot });
+  }
+
+  // Lives: a small head each, hair and headphones; they blink while a change is fresh.
+  private heads(count: number, x: number, y: number, fresh: boolean) {
+    const { ctx } = this;
+    if (fresh && Math.floor(this.t * 6) % 2) return;
+    for (let i = 0; i < count; i++) {
+      const hx = x + i * HEAD.step;
+      art.block(ctx, hx, y, HEAD.width, 6, "#f1bf91");
+      art.rect(ctx, hx, y, HEAD.width, 2, "#3a2620");
+      art.rect(ctx, hx - 1, y + 2, 1, 2, "#4b4f5a");
+      art.rect(ctx, hx + 4, y + 2, 1, 1, INK.soot);
+    }
   }
 
   // The boss's health while it fights, or else the turret's once it is in sight.
-  private drawFoeBar() {
-    if (this.boss && this.phase === "play")
-      return this.bar(this.map.boss.name, this.boss.hp / this.boss.max);
-    const tu = this.turret;
+  private foeBar() {
+    const { boss, turret: tu } = this;
+    if (boss && this.phase === "play") return { name: this.map.boss.name, hp: boss.hp / boss.max };
     if (tu && tu.x < this.camX + this.W && this.fighting())
-      this.bar(this.map.turret.name, tu.hp / tu.max);
+      return { name: this.map.turret.name, hp: tu.hp / tu.max };
+    return undefined;
+  }
+  private drawFoeBar() {
+    const foe = this.foeBar();
+    if (foe) this.bar(foe.name, foe.hp);
   }
 
   private bar(name: string, hp: number) {
@@ -4901,7 +5042,15 @@ class Mission {
     const tail = this.failed ? "" : this.isLast() ? L.congratsLine : L.nextUnlocked;
     const rows: Row[] = [
       this.scoreRow({ step: 0, edges }),
+      ...(this.here.beaten ? wrap(this.bestLine(), inner) : []).map((text) => ({
+        ...this.textRow({ text, step: 0, x: W / 2, ink: INK.goldLight, align: "center" }),
+        rank: 1,
+      })),
       ...facts,
+      ...this.eggs.reviews().map((text) => ({
+        ...this.textRow({ text, step: last, x: W / 2, ink: INK.goldLight, align: "center" }),
+        rank: 2,
+      })),
       ...(tail ? wrap(tail, inner) : []).map((text) => ({
         ...this.textRow({ text, step: last, x: W / 2, ink: INK.gold, align: "center" }),
         rank: 2,
@@ -4988,7 +5137,7 @@ class Mission {
   // The skills of this chapter, found ones bright: a whole block, the first to go when short.
   private loadoutRow({ step, x, inner }: { step: number; x: number; inner: number }): Row {
     const pickups = this.chapter().pickups;
-    const lines = this.flow(
+    const lines = flowOf(
       pickups.map((p, i) => ({
         text: p.name.toUpperCase() + (i < pickups.length - 1 ? " ·" : ""),
         on: this.got.includes(p),
@@ -5052,24 +5201,6 @@ class Mission {
       y += row.height;
     }
   }
-  // Reduced motion: every chapter's skills, still, in pages when they do not fit.
-  private loadout() {
-    const { W } = this;
-    const bw = Math.min(W - 16, 270),
-      bx = Math.round((W - bw) / 2);
-    const rows = MAPS.map((m) => this.chapter(m)).flatMap((c) => [
-      this.textRow({ text: c.title, step: -1, x: bx + 8, ink: INK.gold }),
-      ...this.flow(
-        c.pickups.map((p, i) => ({
-          text: p.name.toUpperCase() + (i < c.pickups.length - 1 ? " ·" : ""),
-          on: true,
-        })),
-        bw - 16,
-      ).map((line) => this.flowRow({ line, step: -1, x: bx + 8 })),
-    ]);
-    this.pagedBox({ box: { x: bx, w: bw }, head: this.L.loadout, sub: "", rows });
-  }
-
   // A framed box with as many rows as fit above the end buttons; more, and pages take turns.
   private pagedBox({
     box,
@@ -5226,24 +5357,6 @@ class Mission {
     };
   }
 
-  // Lays words of two inks into lines no wider than `width`.
-  private flow(items: { text: string; on: boolean }[], width: number) {
-    const lines: { text: string; on: boolean }[][] = [];
-    let used = Infinity;
-    for (const it of items) {
-      const w = textWidth(it.text) + 6;
-      const cur = lines.at(-1);
-      if (!cur || used + w > width + 6) {
-        lines.push([it]);
-        used = w;
-      } else {
-        cur.push(it);
-        used += w;
-      }
-    }
-    return lines;
-  }
-
   // Without a touch deck the end buttons cover the stage's foot, so the debrief keeps clear of it.
   private measureEnd() {
     this.endRoom =
@@ -5282,7 +5395,7 @@ class Mission {
   // Production going down: slices of the frame torn sideways, and the fault, flickering.
   private tornFrames(t: number) {
     const { ctx, W, H } = this;
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < (this.fx.shake ? 7 : 0); i++) {
       const y = Math.floor(rand(0, H - 8));
       const h = Math.floor(rand(3, 14));
       ctx.drawImage(this.canvas, 0, y, W, h, Math.round(rand(-10, 10)), y, W, h);

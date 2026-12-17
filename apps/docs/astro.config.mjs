@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import design from "@arnaud-zg/design/starlight";
+import sitemap from "@astrojs/sitemap";
 import starlight from "@astrojs/starlight";
 import mermaid from "astro-mermaid";
 import { defineConfig } from "astro/config";
@@ -12,6 +13,7 @@ import starlightViewModes from "starlight-view-modes";
 import pkg from "../portfolio/package.json" with { type: "json" };
 import config from "../portfolio/portfolio.config.ts";
 import { baseOf, prefixes } from "./scripts/docs.mjs";
+import { searchOf } from "./src/search.ts";
 
 // One prefix of docs per build, chosen by scripts/site.mjs: packages, skills...
 const prefix = process.env.DOCS_PREFIX ?? prefixes[0]?.[0] ?? "packages";
@@ -47,17 +49,28 @@ const OLDER_VERSIONS = ["*/v[0-9]*", "*/v[0-9]*/**"];
 // No view modes on the docs home, nor on older versions: readers there only pass through.
 const VIEW_MODES_EXCLUDE = ["index", ...OLDER_VERSIONS];
 
+// The sitemap lists a page once, at the address it counts under (src/search.ts).
+const listed = (page) => {
+  const path = new URL(page).pathname.slice(baseOf(prefix).length);
+  const { index, canonical } = searchOf(path);
+  return index && canonical === path;
+};
+
 // Served on the portfolio's origin, inside its build: arnaud-zg.github.io/<prefix>/.
 export default defineConfig({
   site: config.site.url,
   base: baseOf(prefix),
+  // The address pages are served at: without its slash, a link goes through a redirect.
+  trailingSlash: "always",
   integrations: [
+    sitemap({ filter: listed }),
     // Draws ```mermaid blocks in the browser, in the light or dark theme. Before Starlight, which
     // would otherwise show them as code.
     mermaid(),
     starlight({
       title: site?.label ?? prefix,
       description: site?.line,
+      routeMiddleware: "./src/routeData.ts",
       social: github ? [{ icon: "github", label: "GitHub", href: github }] : [],
       plugins: [
         // A link to a page or #anchor that is not there fails the build.
@@ -89,6 +102,7 @@ export default defineConfig({
             sites: config.sites,
             version: pkg.version,
             source: config.site.source,
+            image: config.site.image,
           },
         }),
       ],

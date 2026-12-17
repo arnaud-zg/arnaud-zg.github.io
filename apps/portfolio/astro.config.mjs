@@ -31,6 +31,7 @@ export default defineConfig({
             sites: config.sites,
             version: pkg.version,
             source: config.site.source,
+            image: config.site.image,
           },
         }),
       ],

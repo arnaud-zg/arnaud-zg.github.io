@@ -1,35 +1,106 @@
 // The controls. The right hand keeps the arrows; the thumb jumps on Space; the left hand rests on
 // S D F, the three actions side by side, which sit in the same place on QWERTY and AZERTY, as
-// does P, to pause. Enter or Space moves the screens on.
+// does P, to pause. Enter or Space moves the screens on. Every one of them can be moved: the
+// player gives an action another key from the pause menu, and no two actions share one.
 export type Key =
   "left" | "right" | "up" | "down" | "jump" | "fire" | "bomb" | "guard" | "pause" | "start";
+export const ACTIONS: readonly Key[] = [
+  "left",
+  "right",
+  "up",
+  "down",
+  "jump",
+  "fire",
+  "bomb",
+  "guard",
+  "pause",
+  "start",
+];
 
-const KEYS: Partial<Record<string, Key>> = {
-  arrowleft: "left",
-  arrowright: "right",
-  arrowup: "up",
-  arrowdown: "down",
-  " ": "jump",
-  s: "fire",
-  d: "bomb",
-  f: "guard",
-  p: "pause",
-  enter: "start",
+// Which key each action answers to, by the key's name as the browser gives it, in lower case.
+export type KeyMap = Readonly<Record<Key, string>>;
+export const DEFAULT_KEYS: KeyMap = {
+  left: "arrowleft",
+  right: "arrowright",
+  up: "arrowup",
+  down: "arrowdown",
+  jump: " ",
+  fire: "s",
+  bomb: "d",
+  guard: "f",
+  pause: "p",
+  start: "enter",
 };
-export const keyOf = (key: string): Key | undefined => KEYS[key.toLowerCase()];
+export const keyOf = (key: string, map: KeyMap = DEFAULT_KEYS): Key | undefined => {
+  const name = key.toLowerCase();
+  return ACTIONS.find((action) => map[action] === name);
+};
 
-// What the strip under the stage shows, in the order of the hands: the label names a word in
-// the mission's labels.
-export const STRIP = [
-  ["← →", "keyMove"],
-  ["↑", "keyAim"],
-  ["↓", "keyCrouch"],
-  ["SPACE", "keyJump"],
-  ["S", "keyFire"],
-  ["D", "keyBomb"],
-  ["F", "keyGuard"],
-  ["P", "keyPause"],
-] as const;
+// The keys the page keeps for itself: Tab moves focus, Escape leaves, the modifiers chord.
+const KEPT = ["tab", "escape", "meta", "control", "alt"];
+// An action given a new key. Refused, and the map left as it was, when another action already
+// answers to it (`taken` says which) or when it is one the page keeps (`kept`).
+export type Remap = { readonly map: KeyMap; readonly taken?: Key; readonly kept?: boolean };
+export const remap = (map: KeyMap, action: Key, key: string): Remap => {
+  const name = key.toLowerCase();
+  if (KEPT.includes(name)) return { map, kept: true };
+  const taken = ACTIONS.find((other) => other !== action && map[other] === name);
+  if (taken) return { map, taken };
+  return { map: { ...map, [action]: name } };
+};
+
+// How a key reads on a keycap: arrows as arrows, the space bar by name, letters as capitals.
+const NAMES: Partial<Record<string, string>> = {
+  arrowleft: "←",
+  arrowright: "→",
+  arrowup: "↑",
+  arrowdown: "↓",
+  " ": "SPACE",
+  enter: "ENTER",
+  shift: "SHIFT",
+  backspace: "BACK",
+  capslock: "CAPS",
+};
+export const nameOf = (key: string) => NAMES[key] ?? key.toUpperCase();
+
+// What the strip under the stage shows, in the order of the hands, with the keys as the player
+// has them: the label names a word in the mission's labels.
+export const stripOf = (map: KeyMap) =>
+  [
+    [`${nameOf(map.left)} ${nameOf(map.right)}`, "keyMove"],
+    [nameOf(map.up), "keyAim"],
+    [nameOf(map.down), "keyCrouch"],
+    [nameOf(map.jump), "keyJump"],
+    [nameOf(map.fire), "keyFire"],
+    [nameOf(map.bomb), "keyBomb"],
+    [nameOf(map.guard), "keyGuard"],
+    [nameOf(map.pause), "keyPause"],
+  ] as const;
+
+// One thumb plays: the hero fires on their own, and one control does the rest. The stick (the
+// arrows, on a keyboard) moves and aims as ever. The one button is the stick itself on the deck
+// and the jump key on a keyboard: a tap jumps, a hold guards, and the hold let go, or the stick
+// steered, stops guarding. The deck and the keyboard both feed this, so they play the same.
+export const THUMB = { tap: 0.22 } as const; // seconds: a press shorter than this is a tap
+export type Thumb =
+  { readonly downAt: number; readonly holding: boolean; readonly moved: boolean } | undefined;
+export type ThumbEvent = "down" | "steer" | "tick" | "up";
+export type ThumbResult = { readonly thumb: Thumb; readonly press?: Key; readonly release?: Key };
+export const thumbOf = (thumb: Thumb, event: ThumbEvent, now: number): ThumbResult => {
+  if (event === "down") return { thumb: { downAt: now, holding: false, moved: false } };
+  if (!thumb) return { thumb };
+  if (event === "steer")
+    return {
+      thumb: { ...thumb, moved: true, holding: false },
+      ...(thumb.holding ? { release: "guard" } : {}),
+    };
+  if (event === "tick")
+    return !thumb.holding && !thumb.moved && now - thumb.downAt >= THUMB.tap
+      ? { thumb: { ...thumb, holding: true }, press: "guard" }
+      : { thumb };
+  if (thumb.holding) return { thumb: undefined, release: "guard" };
+  return { thumb: undefined, ...(thumb.moved ? {} : { press: "jump" }) };
+};
 
 // On a touch screen the controls get a deck of their own, never laid over the stage: under it
 // when the phone stands upright, in two columns either side when it lies on its side (the

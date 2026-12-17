@@ -10,6 +10,7 @@ import {
   floorOf,
   HEAT,
   heatToward,
+  OPEN,
   Tracker,
   tuningOf,
 } from "../src/director/domain/director.ts";
@@ -40,7 +41,7 @@ const settle = (
       heat = afterDeath(heat, floorOf(0, 0));
     }
     t.tick(1);
-    heat = heatToward(heat, t.skill(), floorOf(0, 0), 1);
+    heat = heatToward(heat, t.skill(), { floor: floorOf(0, 0), ceiling: OPEN.ceiling }, 1);
   }
   return { heat, skill: t.skill() };
 };
@@ -60,7 +61,7 @@ test("the difficulty settles a little above what the player shows", () => {
 });
 
 test("it eases towards the target rather than jumping", () => {
-  const next = heatToward(1, 2, 0.7, 1);
+  const next = heatToward(1, 2, OPEN, 1);
   assert.ok(next > 1 && next < 1.2);
 });
 
@@ -139,6 +140,7 @@ test("the campaign plays every map once, the clock's pick first, the rare one mo
   for (let m = 0; m < 24 * 60; m += 7) {
     const date = new Date(2026, 10, 28, Math.floor(m / 60), m % 60);
     const order = orderMaps(MAPS, ODDS, MOMENTS, date);
+    assert.equal(order.length, MAPS.length, "none twice");
     assert.equal(new Set(order).size, MAPS.length);
     assert.equal(order[0], pickMap(MAPS, ODDS, MOMENTS, date).map);
     if (order[0]?.rarity !== "rare") {
@@ -177,13 +179,25 @@ test("guard, a direction and an action, quickly, trigger a special move; slowly,
 
 test("the action keys sit side by side, in the same place on QWERTY and AZERTY", async () => {
   const { keyOf } = await import("../src/input/domain/controls.ts");
-  assert.deepEqual(["s", "d", "f", " ", "p"].map(keyOf), [
-    "fire",
-    "bomb",
-    "guard",
-    "jump",
-    "pause",
-  ]);
+  assert.deepEqual(
+    ["s", "d", "f", " ", "p"].map((key) => keyOf(key)),
+    ["fire", "bomb", "guard", "jump", "pause"],
+  );
   assert.equal(keyOf("S"), "fire");
   assert.equal(keyOf("q"), undefined, "nothing on the letters that move between layouts");
+});
+
+test("a skill missed costs the S, two cost the A, and two deaths still leave it", () => {
+  const run = {
+    cleared: true,
+    continues: 0,
+    deaths: 0,
+    skills: 11,
+    total: 11,
+    accuracy: 0.9,
+    debt: 0,
+  };
+  assert.equal(rankOf({ ...run, skills: 10 }), "A");
+  assert.equal(rankOf({ ...run, skills: 9 }), "B");
+  assert.equal(rankOf({ ...run, deaths: 2 }), "A");
 });

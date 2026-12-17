@@ -22,6 +22,7 @@ export type Arena = {
   readonly labels: MissionLabels;
   readonly context: () => string;
   readonly fluent: () => boolean;
+  readonly root: () => boolean; // the sudo window is open: a blow lands in full on any seam
   readonly owes: (reason: string) => boolean;
   readonly note: (note: { x: number; y: number; text: string; bad?: boolean }) => void;
   readonly banner: (text: string) => void;
@@ -118,9 +119,10 @@ class Strangler implements Mechanic {
     if (!seam) return;
     const row = this.rowOf(at.y);
     const armoured = this.gateway > 0;
-    const blow = armoured ? damage * 0.1 : seamBlow({ lit, row, damage });
+    const root = this.arena.root();
+    const blow = armoured ? damage * 0.1 : seamBlow({ lit, row, damage, root });
     if (armoured) this.warner.warn(this.arena, { ...at, text: this.arena.labels.armoured });
-    if (!armoured && row !== lit)
+    if (!armoured && row !== lit && !root)
       this.warner.warn(this.arena, { ...at, text: this.arena.labels.wrongSeam });
     const dealt = Math.min(seam.health, blow);
     seam.health -= dealt;
