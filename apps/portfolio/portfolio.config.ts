@@ -81,6 +81,14 @@ export default {
     brand: "arnaud-zg",
     // One of the photos of @arnaud-zg/design, with its credit.
     photo: "bund",
+    // What a shared link shows: the top of the home page. After a change to the hero, the name or
+    // the role, build, then `pnpm --filter portfolio social:image`.
+    image: {
+      path: `${home}social.jpg`,
+      width: 1200,
+      height: 630,
+      alt: "Arnaud Zheng, Software Engineer at Doctolib, over the Shanghai skyline",
+    },
     title: "Arnaud Zheng · Software engineer",
     description:
       "Arnaud Zheng, software engineer working on platform at Doctolib, previously senior engineer at PayFit. Open-source tools for monorepos, Expo and Vite, agent skills, and contributions to rspack and Module Federation.",
@@ -250,6 +258,10 @@ export default {
     smallerContributions: (n: number) => `See ${n} smaller contributions`,
     smallerTitle: "Smaller contributions",
     prsOnGitHub: "Pull requests on GitHub",
+    // The page for an address that leads nowhere.
+    notFound: "Page not found",
+    notFoundLine: "Nothing lives at this address.",
+    goHome: "Back to the home page",
     projects: (n: number) => (n === 1 ? "project" : "projects"),
     openSourceFigures: "Open source, merged code",
   },

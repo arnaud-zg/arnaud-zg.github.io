@@ -1,0 +1,14 @@
+---
+// GitHub Pages serves it, from the root, for every address that leads nowhere.
+import Page from "@arnaud-zg/design/Page.astro";
+import Pill from "@arnaud-zg/design/Pill.astro";
+import Section from "@arnaud-zg/design/Section.astro";
+
+import config from "../../portfolio.config";
+import { siteInfo } from "../site";
+
+const { labels, site } = config;
+---
+<Page site={siteInfo} title={`${labels.notFound} · ${site.brand}`} description={labels.notFoundLine} nav={[]} heading={labels.notFound} tagline={labels.notFoundLine} noindex>
+  <Section space="tight"><Pill href={import.meta.env.BASE_URL}>{labels.goHome}</Pill></Section>
+</Page>

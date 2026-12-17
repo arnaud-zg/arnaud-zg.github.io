@@ -44,6 +44,10 @@ pnpm verify    # types, lint, Markdown, format and tests
 pnpm format    # fix the format; `pnpm lint:fix` for the rest
 ```
 
+`pnpm build` ends with `pnpm seo`: the built pages hold what search engines and shared links need.
+The picture a shared link shows is the top of the home page. Draw it again when the hero changes,
+after a build: `pnpm --filter portfolio social:image` (needs Chrome).
+
 The rules come from [`@arnaud-zg/configs`](https://www.npmjs.com/package/@arnaud-zg/configs).
 `pnpm install` adds its git hooks: no commit on `main`, staged files formatted, and commit messages
 as `type(scope): subject`. Switching branch pulls it.

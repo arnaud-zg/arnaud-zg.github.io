@@ -13,6 +13,7 @@ export const siteInfo: SiteInfo = {
   sites: config.sites,
   version,
   source: config.site.source,
+  image: config.site.image,
   photo: photos[config.site.photo],
 };
 
