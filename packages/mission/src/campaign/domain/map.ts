@@ -15,9 +15,11 @@ type IncidentId = keyof typeof INCIDENTS;
 
 export type FoeKind = "bug" | "robot" | "drone";
 
+// Seconds here are multiples of half a bar of the map's song: a level writes `gap: half` or
+// `delay: 2 * bar` from `beatsOf(music)` (pacing.ts), and the pacing test holds it.
 export type Spawn = {
   readonly foe: FoeKind;
-  readonly n?: number; // how many, `gap` seconds apart (1)
+  readonly n?: number; // how many, `gap` seconds apart (half a bar)
   readonly gap?: number;
   readonly delay?: number; // seconds before the first
   readonly from?: "right" | "left"; // left: an ambush from behind
@@ -73,7 +75,8 @@ export type Boss = {
   readonly name: string;
   readonly art: BossArt;
   readonly hp: number;
-  // From full health down; a phase starts once health falls to `below` (1, then lower).
+  // From full health down; a phase starts once health falls to `below` (1, then lower). `rest`
+  // is in bars of the song between two attacks: 1, 0.75 or 0.5 (pacing.ts, `restOf`).
   readonly phases: readonly {
     readonly below: number;
     readonly attacks: readonly Attack[];

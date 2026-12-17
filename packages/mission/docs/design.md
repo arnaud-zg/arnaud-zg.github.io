@@ -114,30 +114,42 @@ Three findings. The tail is a plateau at 1 for 320 units: Valve's canals. The br
 boss is the longest silence of the map and holds nothing. The spawn gaps, 0.5 to 3.5 seconds, have
 no relation to the song.
 
+G4 re-timed the three maps on this reading. Greenfield opens calm for 13 bars, peaks at its first
+lock, falls to 0 for 19 s, rises to the turret as its set piece, falls again, peaks at the last lock
+with the PM, and breathes 11 s with a captive teammate and a keyboard before the roots. Ship It grew
+to 2,100 units and Deep Dive to 2,200, so each valley lasts a cycle at walking pace with its crates
+and boards in it.
+
 ### The rule set
 
 - **Peaks.** A map has 3 peaks or more before the boss. A peak is a lock or a set piece.
 - **Valleys.** After each peak, intensity falls to 0 for at least one song cycle, 6 to 7 seconds. It
-  stays there for 25 seconds at most at par pace.
+  stays there for 45 seconds at most, Valve's relax \[13\], and a valley is never empty: crates,
+  boards, teammates and colleagues fill it.
 - **No plateau.** Never more than 45 seconds at intensity 2 or above without a valley. Valve's relax
   of 30 to 45 seconds is the model \[13\].
 - **The breather.** The last stretch before the boss lasts 8 to 12 seconds at par. It holds a
   secret: a prop, a teammate or a hidden crate ([Easter eggs](easter-eggs.md)).
 - **On the beat.** A bar is 8 steps (`song.ts:19`) of the map's `music.step`: 1.52 s on Greenfield,
-  1.60 s on Ship It, 1.68 s on Deep Dive. Every spawn `gap` and `delay` is a multiple of half a bar.
-  A wave starts on a cycle boundary, the C chord. Boss rests are 1, 3/4 and 1/2 bar by phase.
+  1.60 s on Ship It, 1.68 s on Deep Dive. Every spawn `gap` and `delay` is a multiple of half a bar,
+  written as `half` and `bar` from `beatsOf(music)`. A wave starts on the song's next half bar: a
+  cycle is 6 s, and waiting for the C chord would hold a wave that long. Boss rests are 1, 3/4 and
+  1/2 bar by phase; live, the heat's scale lands on a beat, a quarter bar, never under half a bar.
 - **From behind.** Valve sends 75% of mobs from behind a team of four \[13\]. One hero cannot cover
-  two sides, so one spawn in four comes from the left, never the first of a map. Today Greenfield
-  has two (`greenfield.ts:113` and `136`).
+  two sides, so one spawn in four comes from the left, never the first of a map. Greenfield had two
+  before G4; it has three of twelve now, one per lock.
 - **Hands, not eyes.** Every peak asks for a move the ki stretch taught. A new move appears only in
   the ten beat, with its telegraph.
 
 ### The pacing test, for G4
 
-A pure function, `curveOf(map)` in `campaign/domain/pacing.ts`, walks the events at par pace. It
-adds the time a lock holds the camera, from its wave counts and gaps. It returns
-`{ at, seconds, intensity }[]`. `test/mission-pacing.test.ts` then holds, for each of the three
-maps:
+A pure function, `curveOf(map)` in `campaign/domain/pacing.ts`, walks the events at a par walk: 56
+units a second over a free stretch, a named stop for each crate, teammate, prop, board and
+colleague, and the time a lock holds the camera, from its wave counts and gaps. G4 chose the walk
+over the map's `length / par`: that pace spreads the fights over the whole map, and reads a 300-unit
+stretch as 28 s where a player walks it in 6. It returns `{ seconds, at, intensity }[]`, one sample
+a half bar, and `pacingReport(map)` turns it into the six checks below.
+`test/mission-pacing.test.ts` then holds, for each of the three maps:
 
 1. At least 3 peaks before the boss, each followed by a valley of one cycle or more.
 2. No stretch above intensity 1 longer than 45 seconds.

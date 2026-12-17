@@ -1,7 +1,30 @@
 // OPERATION: DEEP DIVE, the night map. A beach under the moon: tide pools, wooden piers, buoys
 // and a wreck on the sand, the sea behind. The boss is a rusty tank that leaks: it slams the
 // ground, throws barrels, and sprays a jet of water low and high.
+//
+// Its rhythm, in four panels (docs/design.md): a calm beach with a guest list to read, a first
+// lock on the pier with the PM, a tide-pool valley with the architect, the cron job as the set
+// piece, the feedback loop's zone where every shot waits for its build, the last lock, then a
+// short breather with a captive to free and the boss. Every spawn sits on a half bar of the song;
+// `pacing.ts` reads the curve and the pacing test holds it.
+import type { Tune } from "../../../music/domain/song.ts";
 import type { MissionMap } from "../map.ts";
+import { beatsOf } from "../pacing.ts";
+
+// Over C, G, Am, F, slow and wistful, under the moon: the bass groove, the verse, then the chorus.
+const music: Tune = {
+  step: 0.21,
+  groove: [1, 0, 0, 0, 5, 0, 0, 0],
+  verse: [
+    76, 0, 0, 0, 79, 0, 0, 76, 74, 0, 0, 0, 71, 0, 0, 0, 72, 0, 0, 0, 76, 0, 0, 79, 77, 0, 76, 0,
+    72, 0, 0, 0,
+  ],
+  chorus: [
+    84, 0, 83, 0, 79, 0, 76, 0, 79, 0, 0, 0, 74, 0, 0, 0, 76, 0, 79, 0, 81, 0, 84, 0, 81, 0, 79, 0,
+    77, 0, 76, 0,
+  ],
+};
+const { bar, half } = beatsOf(music); // 1.68 s and 0.84 s
 
 export const deepDive: MissionMap = {
   id: "deep-dive",
@@ -13,7 +36,7 @@ export const deepDive: MissionMap = {
     "INTEL: SOMETHING IS LEAKING OUT AT SEA, AND IT KEEPS GROWING. ONE HIT AND YOU ARE DOWN.",
   ],
   warning: "WARNING! LEAK DETECTED",
-  length: 1950,
+  length: 2200,
   par: 190,
   loot: ["rocket", "flame", "rapid"],
   theme: {
@@ -33,45 +56,34 @@ export const deepDive: MissionMap = {
     menu: "#060a18",
     weather: { kind: "rain", colors: ["#3a4a6e", "#8fa4c8"] },
   },
-  // Over C, G, Am, F, slow and wistful, under the moon: the bass groove, the verse, then the chorus.
-  music: {
-    step: 0.21,
-    groove: [1, 0, 0, 0, 5, 0, 0, 0],
-    verse: [
-      76, 0, 0, 0, 79, 0, 0, 76, 74, 0, 0, 0, 71, 0, 0, 0, 72, 0, 0, 0, 76, 0, 0, 79, 77, 0, 76, 0,
-      72, 0, 0, 0,
-    ],
-    chorus: [
-      84, 0, 83, 0, 79, 0, 76, 0, 79, 0, 0, 0, 74, 0, 0, 0, 76, 0, 79, 0, 81, 0, 84, 0, 81, 0, 79,
-      0, 77, 0, 76, 0,
-    ],
-  },
+  music,
+  // The piers: a low one for the second crate, the first valley's teammate and high crate, the
+  // loop zone's teammate.
   platforms: [
     { x: 300, h: 20, w: 70 },
-    { x: 640, h: 18, w: 90 },
-    { x: 760, h: 34, w: 40 },
-    { x: 1250, h: 22, w: 80 },
-    { x: 1360, h: 36, w: 36 },
-    { x: 1440, h: 22, w: 60 },
+    { x: 850, h: 18, w: 90 },
+    { x: 900, h: 34, w: 40 },
+    { x: 1470, h: 22, w: 80 },
   ],
   props: [
     { kind: "buoy", x: 90 },
     { kind: "wreck", x: 200 },
-    { kind: "rack", x: 520 },
-    { kind: "buoy", x: 880 },
-    { kind: "wreck", x: 1100 },
-    { kind: "buoy", x: 1560 },
-    { kind: "rack", x: 1700 },
+    { kind: "rack", x: 600 },
+    { kind: "buoy", x: 1020 },
+    { kind: "wreck", x: 1240 },
+    { kind: "buoy", x: 1700 },
+    { kind: "rack", x: 1860 },
   ],
   turret: { name: "THE CRON JOB", hp: 52 },
   boss: {
     name: "THE MEMORY LEAK",
     art: "tank",
     hp: 160,
+    // Rests in bars of the song: a whole bar, then three beats, then half a bar.
     phases: [
-      { below: 1, attacks: ["sweepLow", "volley", "hop"], rest: 1.5 },
-      { below: 0.66, attacks: ["sweepHigh", "sweepLow", "volley", "spawn"], rest: 1.15 },
-      { below: 0.3, attacks: ["hop", "sweepLow", "sweepHigh", "volley", "spawn"], rest: 0.75 },
+      { below: 1, attacks: ["sweepLow", "volley", "hop"], rest: 1 },
+      { below: 0.66, attacks: ["sweepHigh", "sweepLow", "volley", "spawn"], rest: 0.75 },
+      { below: 0.3, attacks: ["hop", "sweepLow", "sweepHigh", "volley", "spawn"], rest: 0.5 },
     ],
     split: "GARBAGE COLLECTED!",
     mechanic: {
@@ -87,65 +99,77 @@ export const deepDive: MissionMap = {
     },
   },
   events: [
+    // Ki: a crate, the guest list, a crate on the pier, the duck, a keyboard, a crate, three bugs
+    // a bar apart, one robot.
     { at: 0, kind: "crate", x: 160 },
-    { at: 200, kind: "spawn", spawn: { foe: "bug", n: 3, gap: 1 } },
     { at: 200, kind: "exercise", x: 230, id: "guest-list" },
     { at: 260, kind: "crate", x: 320, h: 20 },
     { at: 310, kind: "prop", id: "duck", x: 350 },
-    { at: 330, kind: "spawn", spawn: { foe: "robot", delay: 0.5 } },
+    { at: 360, kind: "prop", id: "keyboard", x: 390 },
+    { at: 380, kind: "crate", x: 420 },
+    { at: 640, kind: "spawn", spawn: { foe: "bug", n: 3, gap: bar } },
+    { at: 720, kind: "spawn", spawn: { foe: "robot", delay: half } },
+    // Shō: the first lock on the pier, and the PM changes the scope mid-fight.
     {
-      at: 420,
+      at: 780,
       kind: "lock",
-      x: 470,
+      x: 820,
       chutes: 1,
       wave: [
-        { foe: "bug", n: 4, gap: 0.7 },
-        { foe: "robot", n: 2, gap: 2, delay: 2 },
-        { foe: "drone", n: 2, gap: 2, delay: 3 },
+        { foe: "bug", n: 4, gap: half, delay: 2 * bar },
+        { foe: "robot", n: 2, gap: bar, delay: 3 * bar },
+        { foe: "drone", delay: 5 * bar },
+        { foe: "drone", from: "left", delay: 6 * bar },
       ],
     },
-    { at: 420, kind: "colleague", id: "pm", x: 450 },
-    { at: 680, kind: "mate", x: 700, h: 18, gift: "bombs" },
-    { at: 720, kind: "crate", x: 768, h: 34 },
-    { at: 760, kind: "spawn", spawn: { foe: "drone", n: 2, gap: 1.2 } },
-    { at: 760, kind: "prop", id: "coffee", x: 800 },
-    { at: 800, kind: "spawn", spawn: { foe: "robot", from: "left", delay: 1 } },
-    { at: 900, kind: "crate", x: 920 },
+    { at: 780, kind: "colleague", id: "pm", x: 800 },
+    // The tide-pool valley: a teammate up on the pier, a high crate, a coffee, a crate, a board,
+    // the architect.
+    { at: 840, kind: "mate", x: 860, h: 18, gift: "bombs" },
+    { at: 880, kind: "crate", x: 908, h: 34 },
+    { at: 940, kind: "prop", id: "coffee", x: 960 },
+    { at: 980, kind: "crate", x: 1010 },
+    { at: 1040, kind: "exercise", x: 1060, id: "shortcut" },
+    { at: 1080, kind: "colleague", id: "architect", x: 1110 },
+    // Ten: robots from both sides, then the cron job, the set piece of the map.
+    { at: 1320, kind: "spawn", spawn: { foe: "robot" } },
+    { at: 1320, kind: "spawn", spawn: { foe: "robot", from: "left", delay: bar } },
     {
-      at: 1000,
+      at: 1340,
       kind: "lock",
-      x: 1090,
-      turret: 1050,
-      wave: [{ foe: "robot", n: 2, gap: 5, delay: 3 }],
+      x: 1420,
+      turret: 1380,
+      wave: [
+        { foe: "robot", n: 2, gap: 2 * bar, delay: 3 * bar },
+        { foe: "drone", delay: 4 * bar },
+      ],
     },
-    { at: 1000, kind: "exercise", x: 1040, id: "shortcut" },
-    { at: 1080, kind: "loop", from: 1100, to: 1640 },
-    { at: 1090, kind: "exercise", x: 1120, id: "loop-affected" },
-    { at: 1180, kind: "spawn", spawn: { foe: "bug", n: 5, gap: 0.5 } },
-    { at: 1240, kind: "mate", x: 1280, h: 22, gift: "life" },
-    { at: 1270, kind: "exercise", x: 1300, id: "loop-cache" },
+    // The feedback loop's zone: every shot waits for its build, and four consoles make it faster
+    // before the last lock. A crate at the end of the row.
+    { at: 1430, kind: "loop", from: 1430, to: 1920 },
+    { at: 1430, kind: "exercise", x: 1440, id: "loop-affected" },
+    { at: 1460, kind: "mate", x: 1480, h: 22, gift: "life" },
+    { at: 1500, kind: "exercise", x: 1520, id: "loop-cache" },
+    { at: 1540, kind: "exercise", x: 1560, id: "loop-shard" },
+    { at: 1580, kind: "exercise", x: 1600, id: "loop-reload" },
+    { at: 1620, kind: "crate", x: 1640 },
+    // The last lock, every pattern once, with the cannon.
     {
-      at: 1330,
+      at: 1860,
       kind: "lock",
-      x: 1380,
+      x: 1920,
       chutes: 1,
       wave: [
-        { foe: "drone", n: 3, gap: 1.3 },
-        { foe: "robot", n: 2, gap: 1.8, delay: 1.5 },
-        { foe: "robot", from: "left", delay: 3 },
-        { foe: "bug", n: 5, gap: 0.5, delay: 4 },
+        { foe: "drone" },
+        { foe: "drone", from: "left", delay: bar },
+        { foe: "robot", n: 2, gap: bar, delay: 2 * bar },
+        { foe: "robot", from: "left", delay: 5 * bar },
+        { foe: "bug", n: 5, gap: half, delay: 6 * bar },
       ],
     },
-    { at: 1400, kind: "crate", x: 1366, h: 36 },
-    { at: 1420, kind: "exercise", x: 1450, id: "loop-shard" },
-    { at: 1460, kind: "prop", id: "keyboard", x: 1500 },
-    { at: 1520, kind: "crate", x: 1530 },
-    { at: 1550, kind: "exercise", x: 1580, id: "loop-reload" },
-    { at: 1600, kind: "mate", x: 1640, gift: "bombs" },
-    { at: 1650, kind: "spawn", spawn: { foe: "robot", n: 3, gap: 0.9 } },
-    { at: 1700, kind: "spawn", spawn: { foe: "drone", n: 2, gap: 1.2 } },
-    { at: 1700, kind: "exercise", x: 1730, id: "fibonacci" },
-    { at: 1760, kind: "colleague", id: "architect", x: 1800 },
-    { at: 1950, kind: "boss" },
+    // The breather: one last board, a captive teammate, then the leak.
+    { at: 1940, kind: "exercise", x: 1950, id: "fibonacci" },
+    { at: 1970, kind: "mate", x: 1990, gift: "bombs" },
+    { at: 2200, kind: "boss" },
   ],
 };

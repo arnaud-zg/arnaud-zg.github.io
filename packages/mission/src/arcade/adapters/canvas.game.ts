@@ -36,6 +36,7 @@ import { POINTS, TALLY } from "../../campaign/domain/levels/catalog/points.ts";
 import { REVIEW } from "../../campaign/domain/levels/catalog/review.ts";
 import { MAPS, MOMENTS, ODDS } from "../../campaign/domain/levels/index.ts";
 import { orderMaps, pickMap } from "../../campaign/domain/map.ts";
+import { beatsOf, restOf, spawnTimesOf } from "../../campaign/domain/pacing.ts";
 import { resultOf } from "../../challenge/domain/exercise.ts";
 import { Ledger } from "../../challenge/domain/ledger.ts";
 import { faster, shotOf, skipTests, stageOf } from "../../challenge/domain/loop.ts";
@@ -85,7 +86,7 @@ import {
   rushes,
   waiting,
 } from "../../moves/domain/strings.ts";
-import { heatOf } from "../../music/domain/song.ts";
+import { barOf, heatOf } from "../../music/domain/song.ts";
 import { fadeOf, flakesOf, GHOST, ghostOf, landed, poseOf, sprayAngle } from "../domain/effects.ts";
 import { beatOf, FINALE, flameOf, outlineOf, spiralAt } from "../domain/finale.ts";
 import {
@@ -1448,6 +1449,10 @@ class Mission {
   private tune() {
     return tuningOf(this.heat, this.hand);
   }
+  // The boss's rest between two attacks: its phase's bars at the boss's tempo, on the beat.
+  private restFor(bars: number) {
+    return restOf({ bars, bar: barOf(this.map.music, true), scale: this.tune().rest });
+  }
   // A checkpoint: a crate about to fill, a respawn, a lock cleared, the Assist switch. The ladder
   // reads how far the run is from par and moves one row at most; Assist caps the tier and renews
   // its shield.
@@ -1603,16 +1608,13 @@ class Mission {
     }
   }
 
-  // A wave's foes come at the map's pace, spread out a little more for a player at ease.
+  // A wave's foes enter on the song's half bars, from the next one: the map's gaps and delays
+  // sit on the beat, and at ease the heat's pace stretches them by whole half bars.
   private enqueue(s: Spawn, lock: number) {
-    const pace = this.tune().pace;
-    for (let i = 0; i < (s.n ?? 1); i++)
-      this.queue.push({
-        at: this.t + ((s.delay ?? 0) + i * (s.gap ?? 1)) * pace,
-        spawn: s.foe,
-        from: s.from,
-        lock,
-      });
+    const start = this.t + (this.sound.untilHalfBar() ?? 0);
+    const { half } = beatsOf(this.map.music);
+    for (const at of spawnTimesOf(s, { half, pace: this.tune().pace }))
+      this.queue.push({ at: start + at, spawn: s.foe, from: s.from, lock });
   }
 
   // A crate about to fill is a checkpoint: the ladder decides what it holds beside the skill.
@@ -1627,25 +1629,23 @@ class Mission {
 
   private spawnFoe(kind: FoeKind, from: "right" | "left", lock: number, extra: boolean) {
     const x = from === "left" ? this.camX - 16 : this.camX + this.W + 6;
-    const tough = this.tune().tough;
     const spec = FOES[kind];
-    const size = {
-      w: spec.width,
-      h: spec.height,
-      hp: spec.toughens ? toughen(spec.health, tough) : spec.health,
-    };
+    const hp = spec.toughens ? toughen(spec.health, this.tune().tough) : spec.health;
+    const { half } = beatsOf(this.map.music);
     // One from behind is called out at the edge it comes from.
     if (from === "left" && !extra) {
       this.alerts.push({ side: -1, t: 0 });
       this.sound.tick();
     }
-    const y = kind === "drone" ? -10 : this.gy - size.h;
+    const y = kind === "drone" ? -10 : this.gy - spec.height;
     this.foes.push({
       kind,
       x,
       y,
       vy: 0,
-      ...size,
+      w: spec.width,
+      h: spec.height,
+      hp,
       t: 0,
       flash: 0,
       facing: from === "left" ? 1 : -1,
@@ -1660,9 +1660,9 @@ class Mission {
       juggles: 0,
       ...this.skinOf(kind),
     });
-    // At ease, the player meets one more now and then.
+    // At ease, the player meets one more now and then, half a bar behind.
     if (!extra && Math.random() < this.tune().extra)
-      this.queue.push({ at: this.t + 0.7, spawn: kind, from, lock, extra: true });
+      this.queue.push({ at: this.t + half, spawn: kind, from, lock, extra: true });
   }
 
   // ── The whiteboards: walking into one opens it, and the fight waits for the answer ─────────
@@ -3238,7 +3238,7 @@ class Mission {
         if (b.t > 1.2) rest();
         break;
       case "idle":
-        if (stage && b.t > stage.rest * this.tune().rest) {
+        if (stage && b.t > this.restFor(stage.rest)) {
           const pick =
             nextAttack(stage.attacks, b.last, this.tune().repeat, Math.random()) ?? "hop";
           [b.state, b.t, b.count, b.last] = [pick, 0, 0, pick];
