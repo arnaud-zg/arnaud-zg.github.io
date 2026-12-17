@@ -111,6 +111,8 @@ Decided in [ADR-002](decisions/ADR-002-konami-code-with-a-footer-hint.md).
 | Rhythm         | 10 pulses on hover and on focus: short short, short short, short long short long, tap tap                                               |
 | Timing         | a pulse is 120 ms on and 80 ms off, a long one 240 ms. Two cycles, then still                                                           |
 | Sound          | a soft click a pulse, once the visitor has touched the page (the browser's own rule for sound); none under reduced motion               |
+| Cursor         | the normal one, and no hover look but the rhythm: nothing promises a click                                                              |
+| Place          | one line under the profile links, with the privacy link and the bird                                                                    |
 | Press          | nothing happens. The player types the code, or swipes it on touch (`input/domain/code.ts:38-43`)                                        |
 | Reduced motion | no pulse under `prefers-reduced-motion: reduce` \[41\]. The glyph stays, with its label. Motion a hover starts must be stoppable \[42\] |
 | Touch          | a tap plays the rhythm once, since there is no hover                                                                                    |

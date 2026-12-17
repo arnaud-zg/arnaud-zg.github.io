@@ -36,7 +36,7 @@ export const frames = [
     id: "ending",
     level: "Organisms",
     name: "Ending",
-    use: "Closes the home page: last words, then profiles.",
+    use: "Closes the home page: last words, then profiles, then one quiet line: the arcade glyph and what the page slots in.",
     height: 450,
     code: '<Ending title="…" line="…" links={links} />',
   },

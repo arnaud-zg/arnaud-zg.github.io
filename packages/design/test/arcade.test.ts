@@ -35,6 +35,8 @@ test("arcade hint: a labelled button in the tab order, 44 px to hit, that says t
     /<button type="button" class="arcade-hint" aria-label=\{label\} title=\{label\}>/,
   );
   assert.match(source, /width: 44px;\s+height: 44px;/);
+  assert.match(source, /cursor: default;/, "a press does nothing, so no hand");
+  assert.doesNotMatch(source, /\.arcade-hint:hover/, "only the rhythm answers a hover");
   assert.match(source, /aria-hidden="true"/, "the drawing is not read out");
   assert.doesNotMatch(source, /konami|↑|arrow/i, "the label and the glyph keep the secret");
   assert.match(source, /prefers-reduced-motion: reduce/, "it keeps still when asked");

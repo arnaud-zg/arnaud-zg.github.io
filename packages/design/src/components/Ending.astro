@@ -1,6 +1,7 @@
 ---
 // The end of the home page: the last words, the profiles, and a small arcade glyph for the
-// visitor who knows a code (ArcadeHint); `hint` is its label.
+// visitor who knows a code (ArcadeHint); `hint` is its label. What the page slots in, a quiet link
+// or two, shares the glyph's line.
 import ArcadeHint from "./ArcadeHint.astro";
 import Icon from "./Icon.astro";
 interface Props { title: string; line: string; links: readonly { label: string; href: string; icon: "github" | "linkedin" | "substack" }[]; hint?: string }
@@ -13,8 +14,10 @@ import "./parts/press.css";
   <ul class="end-links">
     {links.map((l) => <li><a href={l.href} target="_blank" rel="noopener noreferrer"><Icon name={l.icon} size={17} /> {l.label}</a></li>)}
   </ul>
-  <ArcadeHint label={hint} />
-  <slot />
+  <div class="ending-asides">
+    <ArcadeHint label={hint} />
+    <slot />
+  </div>
 </footer>
 
 <style is:global>
@@ -73,6 +76,11 @@ import "./parts/press.css";
 }
 .end-links a:hover::before {
   translate: 0 0;
+}
+.ending-asides {
+  display: flex;
+  align-items: center;
+  margin-top: -12px;
 }
 @media (prefers-reduced-motion: reduce) {
 .end-links a::before {
