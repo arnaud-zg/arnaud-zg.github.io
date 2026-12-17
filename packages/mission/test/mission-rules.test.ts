@@ -10,6 +10,7 @@ import {
   floorOf,
   HEAT,
   heatToward,
+  OPEN,
   Tracker,
   tuningOf,
 } from "../src/director/domain/director.ts";
@@ -40,7 +41,7 @@ const settle = (
       heat = afterDeath(heat, floorOf(0, 0));
     }
     t.tick(1);
-    heat = heatToward(heat, t.skill(), floorOf(0, 0), 1);
+    heat = heatToward(heat, t.skill(), { floor: floorOf(0, 0), ceiling: OPEN.ceiling }, 1);
   }
   return { heat, skill: t.skill() };
 };
@@ -60,7 +61,7 @@ test("the difficulty settles a little above what the player shows", () => {
 });
 
 test("it eases towards the target rather than jumping", () => {
-  const next = heatToward(1, 2, 0.7, 1);
+  const next = heatToward(1, 2, OPEN, 1);
   assert.ok(next > 1 && next < 1.2);
 });
 

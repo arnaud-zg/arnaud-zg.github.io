@@ -48,6 +48,10 @@ export const missionLabels = {
   enraged: "IT'S ANGRY!",
   continue: "CONTINUE?",
   paused: "PAUSED",
+  // Assist, the one switch in the pause menu, and the words on its shield when it takes a hit.
+  assistOn: "ASSIST ON · GUARD TURNS IT OFF",
+  assistOff: "ASSIST OFF · GUARD TURNS IT ON",
+  worksOnMyMachine: "WORKS ON MY MACHINE",
   rapid: "RAPID FIRE",
   spread: "SPREAD SHOT",
   rocket: "HOMING ROCKETS",

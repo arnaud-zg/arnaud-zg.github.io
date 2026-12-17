@@ -17,6 +17,7 @@ import type { Loop } from "../../challenge/domain/loop.ts";
 import type { Mechanic as BossMechanic } from "../../combat/domain/bosses.ts";
 import type { ReviewId, ReviewRow } from "../../combat/domain/score.ts";
 import type { WeaponId } from "../../combat/domain/weapons.ts";
+import type { Hand, Loot } from "../../director/domain/difficulty.ts";
 import type { Deck, Key } from "../../input/domain/controls.ts";
 import type { Move } from "../../moves/domain/combos.ts";
 import type { Piece } from "../domain/layout.ts";
@@ -48,6 +49,14 @@ import {
   reviewOf,
 } from "../../combat/domain/score.ts";
 import { weaponOf, WEAPONS } from "../../combat/domain/weapons.ts";
+import {
+  crateOf,
+  distanceFromPar,
+  handOf,
+  START,
+  tierOf,
+  trimWave,
+} from "../../director/domain/difficulty.ts";
 import {
   afterDeath,
   floorOf,
@@ -223,13 +232,14 @@ type Banner = { title: string; big?: boolean; t: number; dur: number };
 type Crate = {
   p: Pickup | undefined;
   weapon: WeaponId;
+  holds: Loot; // what the ladder put in it, beside the skill
   x: number;
   y: number;
   seed: number;
   floor: number;
 }; // floor < 0: still falling
 type Item = {
-  kind: "weapon" | "bombs" | "life";
+  kind: Loot; // "nothing": the skill alone
   p?: Pickup;
   weapon?: WeaponId;
   x: number;
@@ -306,6 +316,7 @@ const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const VORTEX_AT = 1.5 - FINALE.pull - FINALE.feed - FINALE.implode;
 const RING = { time: 0.5, reach: 120 } as const;
 const touch = () => matchMedia("(pointer: coarse)").matches;
+const flag = (name: string) => new URLSearchParams(location.search).has(name); // ?name, for testers
 
 let open = false;
 export const start = (data: MissionData) => {
@@ -440,6 +451,10 @@ class Mission {
   private continues = 0;
   private heat: number = HEAT.start;
   private tracker = new Tracker(); // what the player does, for the difficulty
+  private hand: Hand = handOf(START, false); // what the ladder's tier hands out, read at checkpoints
+  private assist = false; // the one switch a player sees, in the pause menu
+  private shield = 0; // Assist: the next hit bounces off
+  private readonly showTier = flag("tier"); // a tester reads the tier on the HUD; a player never does
   private countdown = 0;
   private score = 0;
   private kills = 0;
@@ -984,6 +999,7 @@ class Mission {
       return;
     }
     if (this.paused) {
+      if (key === "guard") return this.toggleAssist();
       if (go || key === "pause") this.pause(false);
       return;
     }
@@ -1107,6 +1123,8 @@ class Mission {
         ledger: new Ledger(),
         opened: 0,
         heat: HEAT.start,
+        hand: handOf(START, this.assist),
+        shield: 0,
         tracker: new Tracker(),
         found: new Set<string>(),
       });
@@ -1256,9 +1274,9 @@ class Mission {
   }
 
   // ── A message: the game stops until it has been read ───────────────────────────────────────
-  private showCard(p: Pickup, weapon: WeaponId) {
+  // The skill's card, with what came with it: a weapon, bombs, a life, or nothing at all.
+  private showCard(p: Pickup, unlocked: string | undefined) {
     const { card, L } = this;
-    const name = L[weapon === "pistol" ? "rapid" : weapon];
     const pickups = this.chapter().pickups;
     const line = (text: string, size: string) =>
       `<span class="op-line" data-size="${size}">${glyphWords(text)}</span>`;
@@ -1268,7 +1286,7 @@ class Mission {
       line(p.name.toUpperCase(), "big"),
       line(this.fact(p).split(" · ")[0] ?? "", "mid"),
       line(p.places.join(", ").toUpperCase(), "mid"),
-      line(`${L.unlocked}: ${name}`, "gold"),
+      unlocked ? line(`${L.unlocked}: ${unlocked}`, "gold") : "",
       lore ? line(lore.toUpperCase(), "lore") : "",
       line(`${L.skills} ${pickups.indexOf(p) + 1}/${pickups.length}`, "dim"),
       `<span class="op-carry">${glyphWords(touch() ? L.tap : L.resume)}</span>`,
@@ -1276,9 +1294,8 @@ class Mission {
     card.hidden = false;
     this.reading = 0.001;
     this.held.clear();
-    this.say(
-      `${p.name}: ${this.fact(p, true)}. ${L.unlocked.toLowerCase()}: ${name.toLowerCase()}. ${lore ?? ""} ${touch() ? L.tap : L.resume}`,
-    );
+    const got = unlocked ? `${L.unlocked.toLowerCase()}: ${unlocked.toLowerCase()}. ` : "";
+    this.say(`${p.name}: ${this.fact(p, true)}. ${got}${lore ?? ""} ${touch() ? L.tap : L.resume}`);
   }
   private carryOnReading() {
     this.reading = 0;
@@ -1321,7 +1338,7 @@ class Mission {
       this.stop -= dt;
       return;
     }
-    if (!this.paused && this.phase !== "still" && !this.tooSmall) this.update(dt);
+    if (!this.paused && this.phase !== "still" && !this.tooSmall) this.update(dt * this.hand.speed);
   }
 
   private update(dt: number) {
@@ -1400,16 +1417,36 @@ class Mission {
     }
   }
 
-  // The difficulty follows the player: a little above what they have shown lately (rules.ts).
-  private floor() {
-    return floorOf(this.played.length, this.seconds / 60);
+  // The difficulty follows the player: the heat sits a little above what they have shown lately,
+  // inside the band the ladder's tier allows (director.ts, difficulty.ts).
+  private band() {
+    const { heat } = this.hand;
+    return { floor: floorOf(this.played.length, this.seconds / 60, heat), ceiling: heat.ceiling };
   }
   private adjust(dt: number) {
     this.tracker.tick(dt);
-    this.heat = heatToward(this.heat, this.tracker.skill(), this.floor(), dt);
+    this.heat = heatToward(this.heat, this.tracker.skill(), this.band(), dt);
   }
   private tune() {
-    return tuningOf(this.heat);
+    return tuningOf(this.heat, this.hand);
+  }
+  // A checkpoint: a crate about to fill, a respawn, a lock cleared, the Assist switch. The ladder
+  // reads how far the run is from par and moves one row at most; Assist caps the tier and renews
+  // its shield.
+  private checkpoint() {
+    const { map, here } = this;
+    const run = { ...here, x: this.camX, length: map.length, par: map.par, lives: this.lives };
+    this.hand = handOf(tierOf(distanceFromPar(run), this.hand.tier), this.assist);
+    this.shield = this.hand.shield;
+  }
+  private toggleAssist() {
+    this.assist = !this.assist;
+    this.checkpoint();
+    this.sound.press();
+    this.say(this.assistLine());
+  }
+  private assistLine() {
+    return this.assist ? this.L.assistOn : this.L.assistOff;
   }
 
   private updateBoot(dt: number) {
@@ -1467,6 +1504,7 @@ class Mission {
       if (!busy) {
         this.lockAt = undefined;
         this.cleared = this.t;
+        this.checkpoint();
       }
     }
     // The camera follows, never back, never past a lock.
@@ -1512,11 +1550,11 @@ class Mission {
         };
         return;
       case "spawn":
-        return this.enqueue(e.spawn, -1);
+        return trimWave([e.spawn], this.hand.tier).forEach((s) => this.enqueue(s, -1));
       case "lock": {
         const id = ++this.lockId;
         this.lockAt = e.x;
-        e.wave.forEach((s) => this.enqueue(s, id));
+        trimWave(e.wave, this.hand.tier).forEach((s) => this.enqueue(s, id));
         for (let i = 0; i < (e.chutes ?? 0); i++)
           this.queue.push({ at: this.t + 2 + i * 3, lock: id, chute: true });
         if (e.turret !== undefined) {
@@ -1559,11 +1597,14 @@ class Mission {
       });
   }
 
+  // A crate about to fill is a checkpoint: the ladder decides what it holds beside the skill.
   private placeCrate(x: number, y: number, chute: boolean) {
+    this.checkpoint();
     const p = this.chapter().pickups.at(this.crateIndex);
     const weapon = weaponOf(this.map.loot, this.crateIndex);
+    const holds = crateOf(this.hand.tier, Math.random());
     this.crateIndex++;
-    this.crates.push({ p, weapon, x, y, seed: rand(0, 6), floor: chute ? -1 : y });
+    this.crates.push({ p, weapon, holds, x, y, seed: rand(0, 6), floor: chute ? -1 : y });
   }
 
   private spawnFoe(kind: FoeKind, from: "right" | "left", lock: number, extra: boolean) {
@@ -2561,18 +2602,19 @@ class Mission {
   private kill() {
     const { hero } = this;
     if (hero.dead > 0 || hero.inv > 0 || this.phase === "fall") return;
+    if (this.shield > 0) return this.shieldTakesIt();
     this.haptics.buzz(HAPTICS.death);
     hero.dead = 1.5;
     hero.vy = -120;
     this.here.deaths++;
     this.chain = 0;
     this.tracker.observe("death");
-    this.heat = afterDeath(this.heat, this.floor());
-    // Stuck in one spot: the game helps (rules.ts, mercyOf).
+    this.heat = afterDeath(this.heat, this.band().floor);
+    // Stuck in one spot: the game helps (director.ts, mercyOf).
     this.mercy = mercyOf(
       this.spots.die(spotOf(this.lockAt === undefined ? undefined : this.lockId, this.camX)),
     );
-    if (this.mercy.calm) this.heat = this.floor();
+    if (this.mercy.calm) this.heat = this.band().floor;
     this.stop = stopFor(this.stop, HITSTOP.heavy);
     this.sound.death();
     this.shake = 6;
@@ -2594,16 +2636,31 @@ class Mission {
     this.say(`${this.L.down} ${this.lives + 1} ${this.L.livesLeft}.`);
   }
 
+  // Assist's shield: the hit lands on it instead, and the hero gets a breath.
+  private shieldTakesIt() {
+    const { hero, L } = this;
+    this.shield--;
+    hero.inv = Math.max(hero.inv, 1.2);
+    this.sound.parry();
+    this.banners.push({ title: L.worksOnMyMachine, t: 0, dur: 1.6 });
+    this.say(L.worksOnMyMachine);
+    this.burst(hero.x + 8, hero.feet - 9, 10, [INK.goldLight, "#ffffff"], 70);
+  }
+
+  // A respawn is a checkpoint: the tier says how long the hero is safe and whether the weapon in
+  // hand survived the death; a player stuck in one spot gets longer still (mercyOf).
   private spawnHero() {
-    Object.assign(this.hero, {
+    this.checkpoint();
+    const { hero, hand } = this;
+    Object.assign(hero, {
       x: this.camX + 24,
       feet: -10,
       vy: 0,
       ground: false,
-      weapon: "pistol",
-      ammo: Infinity,
+      weapon: hand.keepWeapon ? hero.weapon : "pistol",
+      ammo: hand.keepWeapon ? hero.ammo : Infinity,
       bombs: 10,
-      inv: this.mercy.safe,
+      inv: hand.safe + this.mercy.safe,
       dead: 0,
       dash: 0,
       roll: 0,
@@ -2797,16 +2854,18 @@ class Mission {
     this.score += POINTS.crate;
     this.burst(c.x + 6, c.y + 5, 16, [INK.khaki, "#d29a55", "#8a5a2b", INK.soot], 90);
     this.boomAt(c.x + 6, c.y + 5, 7, 0.35);
-    this.items.push({
-      kind: "weapon",
-      p: c.p,
-      weapon: c.weapon,
-      x: c.x + 1,
-      y: c.y,
-      vy: -90,
-      t: 0,
-      floor: c.floor < 0 ? this.gy - 9 : c.floor + 1,
-    });
+    // What falls out carries the skill; an empty crate with no skill leaves only its points.
+    if (c.holds !== "nothing" || c.p)
+      this.items.push({
+        kind: c.holds,
+        p: c.p,
+        weapon: c.weapon,
+        x: c.x + 1,
+        y: c.y,
+        vy: -90,
+        t: 0,
+        floor: c.floor < 0 ? this.gy - 9 : c.floor + 1,
+      });
     this.sound.crate();
   }
 
@@ -2820,32 +2879,40 @@ class Mission {
     this.notes.push({ x: m.x + 6, y: m.feet - 22, text: "1000", t: 0, color: INK.goldLight });
   }
 
+  // A pickup gives what it holds, then the skill it carries, if any: the card names both.
   private collect(it: Item) {
-    const { hero, L } = this;
     this.items = this.items.filter((o) => o !== it);
-    if (it.kind === "bombs") {
-      hero.bombs += 5;
-      this.banners.push({ title: L.moreBombs, t: 0, dur: 1.4 });
-      this.sound.pickup();
-      return;
-    }
-    if (it.kind === "life") {
-      this.lives++;
-      this.banners.push({ title: L.oneUp, t: 0, dur: 1.6 });
-      this.sound.oneUp();
-      this.say(L.oneUp);
-      return;
-    }
-    const weapon = it.weapon ?? "rapid";
-    hero.weapon = weapon;
-    hero.ammo = WEAPONS[weapon].ammo;
-    this.score += POINTS.weapon;
-    this.sound.pickup();
+    const given = this.take(it);
     if (it.p) {
       this.got.push(it.p);
-      this.showCard(it.p, weapon);
-    } else
-      this.banners.push({ title: `${L[weapon === "pistol" ? "rapid" : weapon]}!`, t: 0, dur: 1.6 });
+      return this.showCard(it.p, given);
+    }
+    if (given) this.banners.push({ title: given, t: 0, dur: 1.6 });
+  }
+  // What a pickup gives, and the words for it. Nothing says nothing.
+  private take(it: Item) {
+    const { hero, L } = this;
+    switch (it.kind) {
+      case "bombs":
+        hero.bombs += 5;
+        this.sound.pickup();
+        return L.moreBombs;
+      case "life":
+        this.lives++;
+        this.sound.oneUp();
+        this.say(L.oneUp);
+        return L.oneUp;
+      case "nothing":
+        return undefined;
+      default: {
+        const weapon = it.weapon ?? "rapid";
+        hero.weapon = weapon;
+        hero.ammo = WEAPONS[weapon].ammo;
+        this.score += POINTS.weapon;
+        this.sound.pickup();
+        return `${L[weapon === "pistol" ? "rapid" : weapon]}!`;
+      }
+    }
   }
 
   private fact(p: Pickup, spoken = false) {
@@ -3161,7 +3228,8 @@ class Mission {
           if (pick === "sweepLow" || pick === "sweepHigh") {
             this.sweep = {
               y: pick === "sweepLow" ? gy - 16 : gy - 29,
-              charge: Math.max(0.55, 0.95 - phase * 0.05 - (this.heat - 1) * 0.2),
+              // Low or high is a choice: the telegraph never shorter than the tier's choice warn.
+              charge: Math.max(this.tune().choice, 0.95 - phase * 0.05 - (this.heat - 1) * 0.2),
               fire: 0.55,
               t: 0,
             };
@@ -3988,8 +4056,12 @@ class Mission {
   private drawItem(it: Item) {
     if (!it.p && it.t > 9 && Math.floor(it.t * 8) % 2) return; // about to vanish
     const bob = it.vy === 0 ? Math.round(Math.sin(it.t * 5)) : 0;
-    const letter =
-      it.kind === "bombs" ? "B" : it.kind === "life" ? "1" : WEAPONS[it.weapon ?? "rapid"].letter;
+    const letter = {
+      weapon: WEAPONS[it.weapon ?? "rapid"].letter,
+      bombs: "B",
+      life: "1",
+      nothing: "★", // the skill alone
+    }[it.kind];
     art.box(this.ctx, it.x, it.y + bob, it.kind === "life" ? INK.violetLight : INK.gold);
     drawText(this.ctx, letter, it.x + 5, it.y + bob + 1, 1, INK.soot, { align: "center" });
   }
@@ -4292,39 +4364,36 @@ class Mission {
       art.rect(ctx, x + rx, y + ry, 1, 1, INK.gold);
   }
 
+  // Paused: the title, how to carry on, and the one setting so far, Assist (G5 makes it a menu).
   private drawPaused() {
     const { ctx, W, L } = this;
     const { placed } = column({
       pieces: [
         { kind: "text", text: L.paused, max: 5 },
         { kind: "text", text: touch() ? L.tap : L.resume, max: 1 },
+        { kind: "text", text: this.assistLine(), max: 2 },
       ],
       top: this.zones().bar.bottom,
       bottom: this.gy,
       width: W - 16,
       gap: 8,
     });
-    const [title, hint] = placed;
-    const first = title ?? hint;
-    const last = hint ?? title;
+    const shown = placed.filter((piece) => piece !== undefined);
+    const [first, last] = [shown.at(0), shown.at(-1)];
     if (!first || !last) return;
     ctx.globalAlpha = 0.6;
     art.rect(ctx, 0, first.y - 6, W, last.y + last.height - first.y + 12, INK.soot);
     ctx.globalAlpha = 1;
-    drawPlaced({
-      ctx,
-      placed: title,
-      x: W / 2,
-      ink: GOLD,
-      look: { outline: INK.soot, align: "center" },
-    });
-    drawPlaced({
-      ctx,
-      placed: hint,
-      x: W / 2,
-      ink: INK.sandLight,
-      look: { outline: INK.soot, align: "center" },
-    });
+    const inks = [GOLD, INK.sandLight, INK.sand];
+    placed.forEach((piece, i) =>
+      drawPlaced({
+        ctx,
+        placed: piece,
+        x: W / 2,
+        ink: inks[i] ?? INK.sand,
+        look: { outline: INK.soot, align: "center" },
+      }),
+    );
   }
 
   private bigText(text: string, ink: string) {
@@ -4830,6 +4899,9 @@ class Mission {
       3,
       full && Math.floor(this.t * 6) % 2 ? INK.goldLight : "#3f9fd0",
     );
+    // Behind the ?tier flag only: the ladder's tier and the heat, under the HUD, for a tester.
+    if (this.showTier)
+      drawText(ctx, `${this.hand.tier} ${this.heat.toFixed(2)}`, 6, 46, 1, INK.sand, look);
   }
 
   // The boss's health while it fights, or else the turret's once it is in sight.
