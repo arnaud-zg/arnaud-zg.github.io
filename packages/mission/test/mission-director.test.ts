@@ -162,3 +162,52 @@ test("a wave's foes come further apart for a player at ease", () => {
   assert.ok(tuningOf(HEAT.floor).pace > 1);
   assert.ok(tuningOf(HEAT.max).pace < 1);
 });
+
+test("a death makes the game easier at once, and an old one is forgiven", () => {
+  assert.ok(afterDeath(1.2, HEAT.floor) < 1.2);
+  const t = new Tracker();
+  const playOn = (seconds: number) => {
+    for (let s = 0; s < seconds; s++) {
+      t.observe("shot", 3);
+      t.observe("hit", 1.5);
+      t.observe("kill", 0.3);
+      t.tick(1);
+    }
+    return t.skill();
+  };
+  const before = playOn(120);
+  t.observe("death");
+  assert.ok(t.skill() < before - 0.1, "just now, it counts");
+  assert.ok(Math.abs(playOn(240) - before) < 0.02, "four minutes on, it no longer does");
+});
+
+test("kills, shots guarded and special moves all read as skill, up to a point", () => {
+  const skillAfter = (act?: "kill" | "block" | "special", n = 1) => {
+    const t = new Tracker();
+    if (act) t.observe(act, n);
+    t.tick(60);
+    return t.skill();
+  };
+  for (const act of ["kill", "block", "special"] as const) {
+    assert.ok(skillAfter(act, 4) > skillAfter(), act);
+    assert.ok(skillAfter(act, 1000) < skillAfter() + 0.6, `${act}: no single habit maxes it`);
+  }
+});
+
+test("the run gets harder a little with each map and each minute, never all at once", () => {
+  const start = floorOf(0, 0);
+  for (const [maps, minutes] of [
+    [1, 0],
+    [0, 3],
+  ] as const) {
+    const later = floorOf(maps, minutes);
+    assert.ok(later > start && later < start + 0.1, `${maps} maps, ${minutes} min: ${later}`);
+  }
+});
+
+test("at ease no wave brings an extra foe; hot, one may come, and bugs run faster", () => {
+  const [ease, hot] = [tuningOf(HEAT.floor), tuningOf(HEAT.max)];
+  assert.equal(ease.extra, 0);
+  assert.ok(hot.extra > 0 && hot.extra < 1);
+  assert.ok(hot.bug > ease.bug);
+});

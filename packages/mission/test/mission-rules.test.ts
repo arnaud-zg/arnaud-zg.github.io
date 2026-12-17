@@ -140,6 +140,7 @@ test("the campaign plays every map once, the clock's pick first, the rare one mo
   for (let m = 0; m < 24 * 60; m += 7) {
     const date = new Date(2026, 10, 28, Math.floor(m / 60), m % 60);
     const order = orderMaps(MAPS, ODDS, MOMENTS, date);
+    assert.equal(order.length, MAPS.length, "none twice");
     assert.equal(new Set(order).size, MAPS.length);
     assert.equal(order[0], pickMap(MAPS, ODDS, MOMENTS, date).map);
     if (order[0]?.rarity !== "rare") {
@@ -184,4 +185,19 @@ test("the action keys sit side by side, in the same place on QWERTY and AZERTY",
   );
   assert.equal(keyOf("S"), "fire");
   assert.equal(keyOf("q"), undefined, "nothing on the letters that move between layouts");
+});
+
+test("a skill missed costs the S, two cost the A, and two deaths still leave it", () => {
+  const run = {
+    cleared: true,
+    continues: 0,
+    deaths: 0,
+    skills: 11,
+    total: 11,
+    accuracy: 0.9,
+    debt: 0,
+  };
+  assert.equal(rankOf({ ...run, skills: 10 }), "A");
+  assert.equal(rankOf({ ...run, skills: 9 }), "B");
+  assert.equal(rankOf({ ...run, deaths: 2 }), "A");
 });
