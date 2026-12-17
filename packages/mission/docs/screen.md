@@ -61,14 +61,14 @@ Four elements already follow the rule:
 
 ## The other screens
 
-| Screen   | Lines         | Today                                                                         | Verdict                                                                               |
-| -------- | ------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| Boot     | `4344-4396`   | a made-up system badge types in                                               | keep, it is 3 s and skippable                                                         |
-| Title    | `4399-4436`   | up to 9 pieces: rarity, note, hero, plate, chapter, time, rotate, press, coin | 5 pieces at most on one screen. Rotate and coin go to the pause menu                  |
-| Brief    | `4584-4675`   | pages of text and a controls card with 8 keys                                 | one page, two lines. The keys are taught in the first 400 units (below)               |
-| Pause    | `4295-4328`   | PAUSED and "press Enter"                                                      | the settings live here: sound, haptics, Assist, motion, speed ([Publish](publish.md)) |
-| Continue | `4704` onward | a 10 s countdown                                                              | keep                                                                                  |
-| Debrief  | `4882-4922`   | score, rank, review rows, loadout, on one page                                | keep, it already drops rows that do not fit (`arcade/domain/layout.ts:157-178`)       |
+| Screen   | Lines         | Today                                                                         | Verdict                                                                              |
+| -------- | ------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Boot     | `4344-4396`   | a made-up system badge types in                                               | keep, it is 3 s and skippable                                                        |
+| Title    | `4399-4436`   | up to 9 pieces: rarity, note, hero, plate, chapter, time, rotate, press, coin | 5 pieces at most on one screen. Rotate and coin go to the pause menu                 |
+| Brief    | `4584-4675`   | pages of text and a controls card with 8 keys                                 | one page, two lines. The keys are taught in the first 400 units (below)              |
+| Pause    | `4295-4328`   | PAUSED and "press Enter"                                                      | the settings live here: sound, vibration, Assist, motion, auto-fire, one thumb, keys |
+| Continue | `4704` onward | a 10 s countdown                                                              | keep                                                                                 |
+| Debrief  | `4882-4922`   | score, rank, review rows, loadout, on one page                                | keep, it already drops rows that do not fit (`arcade/domain/layout.ts:157-178`)      |
 
 ## Teach by doing
 
@@ -81,8 +81,9 @@ The first 400 units of Greenfield are that panel. Today they already hold the ri
 (`greenfield.ts:93-98`). What they lack is one key shown at its moment, once, in place of the
 controls card.
 
-| Moment                             | Line | Move taught   | Hint, once, 2 s  | Why here                                       |
+| Moment                             | Line | Move taught   | Hint, once, 3 s  | Why here                                       |
 | ---------------------------------- | ---- | ------------- | ---------------- | ---------------------------------------------- |
+| the hero's first step              | 92   | move          | `← →`            | nothing else asks yet                          |
 | a crate 140 units in               | 93   | fire, pick up | `S`              | nothing shoots back yet                        |
 | one drone, high                    | 94   | aim up        | `↑`              | one foe, one kind, one answer                  |
 | the first exercise                 | 95   | pick, answer  | `↑ ↓ SPACE`      | already labelled (`labels.ts:96`)              |
@@ -92,7 +93,11 @@ controls card.
 | a shot taken while guarding        | 99   | parry         | nothing          | the PARRY word is the lesson (`labels.ts:145`) |
 
 Bomb, pause and the secret moves are not taught. Bomb appears on the HUD with its count and is
-found. Pause is on the deck and on `P`. The moves stay secret, as `combos.ts:2-4` wants.
+found. Pause is on the deck and on `P`. The moves stay secret, as `combos.ts:2-4` wants. G5 built it
+in `arcade/domain/hints.ts`: a hint is the key's cap and its word over the thing that asks for it,
+one at a time, gone after the key's first use or 3 s, and a key already used is never taught. Since
+G4 re-timed the map, the drone, the bugs and the lock sit at 460, 640 and 680 units: the stretch
+that teaches is the ki panel up to the first lock, and the first 400 units teach move and fire.
 
 ## Everyone plays
 

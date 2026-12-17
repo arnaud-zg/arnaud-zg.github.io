@@ -8,7 +8,7 @@ that says it is done.** G1 is this document. Each next branch starts from the pr
 | Figure | Counts                                                        |
 | ------ | ------------------------------------------------------------- |
 | 6      | pull requests, G2 to G7                                       |
-| 7      | new domain files, every one with a `node --test` file         |
+| 8      | new domain files, every one with a `node --test` file         |
 | 5,336  | lines in `canvas.game.ts` today, the number that must go down |
 
 ## The rule for every PR
@@ -26,7 +26,7 @@ changeset for `portfolio`.
 | G2  | `feat/mission-difficulty`     | `director/domain/difficulty.ts`                                                                 | `mission-difficulty.test.ts`             |
 | G3  | `feat/mission-hud-diet`       | `arcade/domain/hud.ts`                                                                          | `mission-hud.test.ts`                    |
 | G4  | `feat/mission-pacing`         | `campaign/domain/pacing.ts`                                                                     | `mission-pacing.test.ts`                 |
-| G5  | `feat/mission-everyone-plays` | `arcade/domain/settings.ts`, `arcade/adapters/storage.settings.ts`                              | `mission-settings.test.ts`               |
+| G5  | `feat/mission-everyone-plays` | `arcade/domain/settings.ts`, `arcade/domain/hints.ts`, `arcade/adapters/storage.settings.ts`    | `mission-settings.test.ts`               |
 | G6  | `feat/mission-easter-eggs`    | `campaign/domain/levels/catalog/eggs.ts`                                                        | `mission-eggs.test.ts`                   |
 | G7  | `feat/mission-publishable`    | `arcade/domain/save.ts`, `arcade/adapters/storage.save.ts`, `campaign/domain/levels/attract.ts` | `mission-save.test.ts`, one test per bug |
 
@@ -54,12 +54,15 @@ changeset for `portfolio`.
 
 ### G5: everyone plays
 
-- **Touches.** In `input/domain/controls.ts`: a remap table and a one-thumb mode. `settings.ts` gets
-  a zod schema. In `canvas.game.ts`: `drawPaused` becomes a menu. The still phase (529, 3702)
-  becomes motion off. `briefing` loses the card. The ki hints arrive. `mission-controls.test.ts`
-  grows.
+- **Touches.** In `input/domain/controls.ts`: a remap table and a one-thumb mode. `settings.ts`
+  holds the model; its zod schema sits in `storage.settings.ts`, since `pnpm check` lets only an
+  adapter import a library. In `canvas.game.ts`: `drawPaused` becomes a menu, drawn by
+  `canvas.menu.ts`. The still phase (529, 3702) becomes motion off. `briefing` loses the card. The
+  ki hints arrive, in `arcade/domain/hints.ts`. `mission-controls.test.ts` arrives, with
+  `mission-onboarding.test.ts`.
 - **Done when.** Reduced motion plays the game with shake, weather and the white frame off. Every
-  key remaps. The first 400 units show each key once. Haptics have their own switch.
+  key remaps. The ki stretch, up to the first lock, shows each key once: G4 moved that lock from 400
+  to 680 units, and the first 400 now hold move and fire. Haptics have their own switch.
 
 ### G6: easter eggs
 

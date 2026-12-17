@@ -1,8 +1,10 @@
 ---
-// The end of the home page: the last words and the profiles.
+// The end of the home page: the last words, the profiles, and a small arcade glyph for the
+// visitor who knows a code (ArcadeHint); `hint` is its label.
+import ArcadeHint from "./ArcadeHint.astro";
 import Icon from "./Icon.astro";
-interface Props { title: string; line: string; links: readonly { label: string; href: string; icon: "github" | "linkedin" | "substack" }[] }
-const { title, line, links } = Astro.props;
+interface Props { title: string; line: string; links: readonly { label: string; href: string; icon: "github" | "linkedin" | "substack" }[]; hint?: string }
+const { title, line, links, hint } = Astro.props;
 import "./parts/press.css";
 ---
 <footer id="contact" class="ending">
@@ -11,6 +13,7 @@ import "./parts/press.css";
   <ul class="end-links">
     {links.map((l) => <li><a href={l.href} target="_blank" rel="noopener noreferrer"><Icon name={l.icon} size={17} /> {l.label}</a></li>)}
   </ul>
+  <ArcadeHint label={hint} />
   <slot />
 </footer>
 
