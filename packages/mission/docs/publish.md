@@ -20,7 +20,7 @@ pull request that adds the rest ([Stack plan](stack.md)).
 | Item                    | Today                                                   | Done when                                                                                                   | PR  |
 | ----------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | --- |
 | Attract screen          | the title waits (`4399-4436`)                           | after 20 s idle, a 15 s scripted run plays behind the title, then the title returns                         | G7  |
-| Pause and settings      | PAUSED and a hint (`4295-4328`), sound on `M` (`969`)   | pause holds sound, haptics, Assist, motion, speed, keys. Enter and the deck button open it                  | G5  |
+| Pause and settings      | PAUSED and a hint (`4295-4328`), sound on `M` (`969`)   | pause holds sound, vibration, Assist, motion, auto-fire, one thumb, keys. `P` and the pause button open it  | G5  |
 | Progress saved          | nothing. Only the site's theme is read (`524`)          | `localStorage` key `mission`, a zod schema beside `zod.data.ts`: best score per map, maps cleared, settings | G7  |
 | End screen share        | an image and a message, `web.share.ts`                  | keep, and the card says the map and the rank                                                                | in  |
 | Reduced motion          | a still loadout with "Play anyway" (`529`, `3702-3715`) | the game, with motion off                                                                                   | G5  |
@@ -87,6 +87,7 @@ Decided in [ADR-002](decisions/ADR-002-konami-code-with-a-footer-hint.md).
 | Semantics      | a `<button type="button">` with `aria-label="There is a code. You may know it."`, in the tab order                                      |
 | Rhythm         | 10 pulses on hover and on focus: short short, short short, short long short long, tap tap                                               |
 | Timing         | a pulse is 120 ms on and 80 ms off, a long one 240 ms. Two cycles, then still                                                           |
+| Sound          | a soft click a pulse, once the visitor has touched the page (the browser's own rule for sound); none under reduced motion               |
 | Press          | nothing happens. The player types the code, or swipes it on touch (`input/domain/code.ts:38-43`)                                        |
 | Reduced motion | no pulse under `prefers-reduced-motion: reduce` \[41\]. The glyph stays, with its label. Motion a hover starts must be stoppable \[42\] |
 | Touch          | a tap plays the rhythm once, since there is no hover                                                                                    |
