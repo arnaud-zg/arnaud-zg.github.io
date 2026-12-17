@@ -12,6 +12,7 @@ import { parseArgs } from "node:util";
 import { source } from "@starlight-importer/github";
 import { importDocs, report } from "starlight-importer";
 
+import { leadOf } from "../src/search.ts";
 import { baseOf, fail, pins, prefixes, say, siteOf, urlOf } from "./docs.mjs";
 
 const here = path.resolve(import.meta.dirname, "..");
@@ -117,6 +118,15 @@ const named = (text, name, version) => {
     `    content: ${JSON.stringify(`${tab} | ${siteTitle}`)}`,
   ];
   return text.replace(/^title: .*$/m, (line) => [line, ...head].join("\n"));
+};
+
+/** A page with no description takes `line`, or its own first prose: search results show it. */
+const described = (text, line) => {
+  const description = line ?? leadOf(text);
+  if (!description || /^description: /m.test(text.split("\n---\n")[0])) return text;
+  return text.replace(/^title: .*$/m, (title) =>
+    [title, `description: ${JSON.stringify(description)}`].join("\n"),
+  );
 };
 
 /** Writes `text` at `out` in Starlight's content folder. */
@@ -330,7 +340,9 @@ const assemble = (prefix, repos) => {
         fail(`${owners.get(name)} and ${repo} both publish ${base}/${name}/`, "keep one in only");
       }
       owners.set(name, repo);
-      write(out, named(text, name));
+      // A package's front page says what its package.json does.
+      const line = out === `${name}/index.md` ? manifestOf(root, name)?.description : undefined;
+      write(out, named(described(text, line), name));
     }
     // An importer older than versions returns no changelogs: it cannot place older versions either.
     const found = imported.changelogs ?? new Map();

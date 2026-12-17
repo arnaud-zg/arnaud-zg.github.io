@@ -3,6 +3,7 @@
 // the header out, for previews of a single part. The `head` slot takes what a site adds to its head.
 import "../styles/index.css";
 import type { SiteLinksInfo } from "../site";
+import { socialTags } from "../social";
 import HeadInit from "../components/HeadInit.astro";
 import Version from "../components/Version.astro";
 import SiteScript from "../components/SiteScript.astro";
@@ -20,11 +21,14 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
-    <link rel="canonical" href={canonical} />
+    {!noindex && <link rel="canonical" href={canonical} />}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={site.brand} />
+    {socialTags(site.image, canonical).map((tag) => <meta {...tag} />)}
+    <meta name="twitter:card" content={site.image ? "summary_large_image" : "summary"} />
     <meta name="theme-color" content="#f3f5fa" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#04060f" media="(prefers-color-scheme: dark)" />
     <HeadInit />

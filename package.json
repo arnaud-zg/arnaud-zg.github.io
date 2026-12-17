@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "pnpm check && pnpm --filter portfolio build && pnpm css:budget",
+    "build": "pnpm check && pnpm --filter portfolio build && pnpm css:budget && pnpm seo",
     "changeset": "changeset",
     "check": "node scripts/check-design.mjs && css-guard styles && node scripts/check-domain.mjs && pnpm test",
     "css:budget": "css-guard budget",
@@ -20,7 +20,8 @@
     "preview:sites": "pnpm --filter portfolio preview:build && pnpm --filter docs-site preview:build && pnpm --filter docs-template preview:build && pnpm --filter portfolio preview:serve",
     "release": "shiplane",
     "release:data": "node scripts/release-data.mjs",
-    "test": "node --test \"packages/*/test/*.test.ts\"",
+    "seo": "node scripts/check-seo.mjs",
+    "test": "node --test \"{apps,packages}/*/test/*.test.ts\"",
     "typecheck": "pnpm -r typecheck",
     "verify": "pnpm typecheck && pnpm lint && pnpm lint:md && pnpm format:check && pnpm check"
   },

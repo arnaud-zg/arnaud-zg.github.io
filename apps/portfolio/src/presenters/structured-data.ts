@@ -1,25 +1,55 @@
-// Who the site is about, for search engines: schema.org's ProfilePage, shown as JSON-LD.
-import type { ProfilePage, WithContext } from "schema-dts";
+// Who the site is about, for search engines: schema.org's WebSite and ProfilePage, as JSON-LD.
+// Only what the page already says, from the profile it is given.
+import type { Graph } from "schema-dts";
 
-import config from "../../portfolio.config";
-
+type Profile = {
+  readonly name: string;
+  readonly links: readonly { readonly href: string }[];
+  readonly site: { readonly url: string; readonly brand: string; readonly description: string };
+  readonly career: { readonly education: readonly { readonly school: string }[] };
+};
 type Job = { role: string; company: string };
 
-export const profilePageOf = (job: Job, image: string): WithContext<ProfilePage> => {
-  const { name, links, site } = config;
+export const structuredDataOf = (
+  { name, links, site, career }: Profile,
+  job: Job,
+  image: string,
+): Graph => {
+  const url = new URL("/", site.url).href;
+  const [website, person] = [`${url}#website`, `${url}#person`];
   return {
     "@context": "https://schema.org",
-    "@type": "ProfilePage",
-    url: site.url,
-    mainEntity: {
-      "@type": "Person",
-      name,
-      url: site.url,
-      image: new URL(image, site.url).href,
-      description: site.description,
-      jobTitle: job.role,
-      worksFor: { "@type": "Organization", name: job.company },
-      sameAs: links.map(({ href }) => href),
-    },
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": website,
+        url,
+        name,
+        alternateName: site.brand,
+        description: site.description,
+        inLanguage: "en",
+        publisher: { "@id": person },
+      },
+      {
+        "@type": "ProfilePage",
+        url,
+        isPartOf: { "@id": website },
+        mainEntity: {
+          "@type": "Person",
+          "@id": person,
+          name,
+          url,
+          image: new URL(image, url).href,
+          description: site.description,
+          jobTitle: job.role,
+          worksFor: { "@type": "Organization", name: job.company },
+          alumniOf: career.education.map(({ school }) => ({
+            "@type": "EducationalOrganization",
+            name: school,
+          })),
+          sameAs: links.map(({ href }) => href),
+        },
+      },
+    ],
   };
 };

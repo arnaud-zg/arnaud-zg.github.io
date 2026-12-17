@@ -1,5 +1,6 @@
 // What a site tells the design about itself. Nothing here knows who the sites belong to.
 import type { Photo } from "./photos";
+import type { SocialImage } from "./social";
 
 export type SiteEntry = {
   readonly id: string;
@@ -16,6 +17,8 @@ export type SiteLinksInfo = {
   // Never on the page: in the head and the console. `source` is where the code lives.
   readonly version?: string;
   readonly source?: string;
+  // What a shared link shows.
+  readonly image?: SocialImage;
 };
 // With the photo, for a page that opens on a Hero.
 export type SiteInfo = SiteLinksInfo & { readonly photo: Photo };

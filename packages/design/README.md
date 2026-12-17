@@ -34,6 +34,11 @@ A site's own `components` overrides win over the plugin's. Search works in a bui
 Give the site info a `version`, and optionally a `source` address. It never shows on the page: it is
 in `<meta name="version">`, and in the console with a few birds.
 
+## Shared links
+
+Give the site info an `image` (`path` from the root of the origin, `width`, `height`, `alt`): every
+page, docs pages included, names it for the networks a link is shared on.
+
 ## Custom pages
 
 For pages that are not documentation:
