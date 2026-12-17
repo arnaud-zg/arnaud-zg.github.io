@@ -2,7 +2,9 @@
 // A small arcade glyph for a footer: a wink to the visitor who knows a code, a nudge to the one
 // who does not. Hovered, focused or tapped, it hums a rhythm (arcade.ts) with a soft click a pulse
 // once the visitor has touched the page; under reduced motion it keeps still and keeps its title.
-// A press does nothing else: the code is typed, or swiped, on the page itself.
+// A press does nothing else, so the cursor never turns to a hand and only the rhythm lights it:
+// the code is typed, or swiped, on the page itself. It is a button all the same, for the focus and
+// the tap that a drawing does not get.
 interface Props { label?: string }
 const { label = "There is a code. You may know it." } = Astro.props;
 ---
@@ -20,27 +22,20 @@ const { label = "There is a code. You may know it." } = Astro.props;
   place-items: center;
   width: 44px;
   height: 44px;
-  margin: 0;
-  padding: 0;
   border: 0;
-  border-radius: 50%;
   background: none;
   color: var(--ink-lo);
   opacity: 0.45;
-  cursor: pointer;
+  cursor: default;
   transition:
-    opacity 300ms var(--ease-out),
+    opacity 120ms var(--ease-out),
     color 120ms var(--ease-out);
 }
-.arcade-hint:hover,
 .arcade-hint:focus-visible {
   opacity: 1;
 }
-.arcade-hint:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
 .arcade-hint.is-lit {
+  opacity: 1;
   color: var(--accent);
 }
 </style>
