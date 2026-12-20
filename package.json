@@ -28,7 +28,7 @@
   },
   "prettier": "@arnaud-zg/configs/prettier",
   "devDependencies": {
-    "@arnaud-zg/configs": "0.4.0",
+    "@arnaud-zg/configs": "0.6.0",
     "@arnaud-zg/css-guard": "workspace:*",
     "@astrojs/check": "^0.9.12",
     "@changesets/changelog-github": "^1.0.1",
