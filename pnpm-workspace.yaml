@@ -7,10 +7,11 @@ minimumReleaseAgeExclude:
   - "@shiplane/git@0.6.0-rc.24"
   - "@shiplane/github-pages@0.6.0-rc.24"
   - "@shiplane/github@0.6.0-rc.24"
-  - maturity-score@0.2.0-rc.0
+  - maturity-score@0.7.0
   - shiplane@0.6.0-rc.24
   - "@starlight-importer/github@0.1.0-nightly.3"
   - starlight-importer@0.1.0-nightly.3
+  - "@arnaud-zg/configs@0.6.0"
 
 allowBuilds:
   # Its install script only adds the git hooks, which `pnpm install` does through `prepare`.
