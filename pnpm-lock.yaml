@@ -194,17 +194,17 @@ importers:
         specifier: ^4.7.1
         version: 4.7.1(prettier@3.10.1)(supports-color@9.4.0)
       '@shiplane/changesets':
-        specifier: 0.6.0-rc.24
-        version: 0.6.0-rc.24(shiplane@0.6.0-rc.24)
+        specifier: 0.6.0-rc.36
+        version: 0.6.0-rc.36(shiplane@0.6.0-rc.36)
       '@shiplane/git':
-        specifier: 0.6.0-rc.24
-        version: 0.6.0-rc.24(shiplane@0.6.0-rc.24)
+        specifier: 0.6.0-rc.36
+        version: 0.6.0-rc.36(shiplane@0.6.0-rc.36)
       '@shiplane/github':
-        specifier: 0.6.0-rc.24
-        version: 0.6.0-rc.24(shiplane@0.6.0-rc.24)
+        specifier: 0.6.0-rc.36
+        version: 0.6.0-rc.36(shiplane@0.6.0-rc.36)
       '@shiplane/github-pages':
-        specifier: 0.6.0-rc.24
-        version: 0.6.0-rc.24(shiplane@0.6.0-rc.24)
+        specifier: 0.6.0-rc.36
+        version: 0.6.0-rc.36(shiplane@0.6.0-rc.36)
       '@stryker-mutator/core':
         specifier: 10.1.1
         version: 10.1.1(@types/node@24.19.2)
@@ -245,8 +245,8 @@ importers:
         specifier: ^7.0.1
         version: 7.0.1(supports-color@9.4.0)
       shiplane:
-        specifier: 0.6.0-rc.24
-        version: 0.6.0-rc.24
+        specifier: 0.6.0-rc.36
+        version: 0.6.0-rc.36
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
@@ -1811,6 +1811,11 @@ packages:
     resolution: {integrity: sha512-6QEf6yqFbETdwGITKq57aYoPfX/3K8XFNwsAlx0C1M7o8cb79sv1M3w+tWuWvIcSbNqrLF7OD7YpZMVVz335hQ==}
     engines: {node: '>=20.0.0'}
 
+  '@maturity-score/git@0.7.1':
+    resolution: {integrity: sha512-c8B+kwQ8PlzgNKEoqjv2MfBeQlycYMBa7PgNdUBliqy/SI4p7EVmQ26sNlU5HgsPEliCjeo5PZtzGck1foUHJw==}
+    peerDependencies:
+      maturity-score: ^0.7.1
+
   '@mdx-js/mdx@3.1.1':
     resolution: {integrity: sha512-f6ZO2ifpwAQIpzGWaBQT2TXxPv6z3RBzQKpVftEWN78Vl/YweF1uwussDx8ECAXVtr3Rs89fKyG9YlzUs9DyGQ==}
 
@@ -2157,25 +2162,25 @@ packages:
   '@shikijs/vscode-textmate@10.1.0':
     resolution: {integrity: sha512-cVBuhDQjBZaNMTwBquYfPydrUP+E3hE6oYGasx8h6ZrODIM7/r+gxLDXdd66oszbrggZHEntdE6j+5gYIVyMWQ==}
 
-  '@shiplane/changesets@0.6.0-rc.24':
-    resolution: {integrity: sha512-J2ZlQUAP/sD2BQAI/TP23KPhiON0jwIaGrJ2hfTjQ6qX6j5wW4/JbXKMkjH0ojS9dNnYAhkv+TDWlunFVpoqYg==}
+  '@shiplane/changesets@0.6.0-rc.36':
+    resolution: {integrity: sha512-vD0eoIl5grbVPNEV62kBHzgOtRhYWJmHklEv14mzuL1lwpkQQYA5W6NJ8lFV7Y+zsbNgiH8nf+IvWxL6zTSjag==}
     peerDependencies:
-      shiplane: 0.6.0-rc.24
+      shiplane: ^0.6.0-rc.36
 
-  '@shiplane/git@0.6.0-rc.24':
-    resolution: {integrity: sha512-JF7iJVfaFvFjF150+A8xn8LZq93kjYHOwiRUNPwrTYFX6qIcMjhmoWRQywN4c1oKNuLMq5huOsAm4durO2B0TA==}
+  '@shiplane/git@0.6.0-rc.36':
+    resolution: {integrity: sha512-pNiEPsNFugU8zqNhrQtZdMdEDP/Xcv8pprIwqVl3g0bMtMMfwWcuBrGPwQr46VvzNYWUdWFqBoZYoKcd3pAqXQ==}
     peerDependencies:
-      shiplane: 0.6.0-rc.24
+      shiplane: ^0.6.0-rc.36
 
-  '@shiplane/github-pages@0.6.0-rc.24':
-    resolution: {integrity: sha512-j9daSkDouHYekizGKlMXxGFGrGEZlo89SiMy9IKHjLUIx2ECHNui9+uW9J9Zf5OyXCSUSBvosVophllCpvIVHA==}
+  '@shiplane/github-pages@0.6.0-rc.36':
+    resolution: {integrity: sha512-8yI1lC3uQLsKljOvyzcFJlHDmieDSWqwrKPbD+zExMT0S9SSmzTzb97Fjn0M9cxuUcGLE7r0ocUV9tRFDC5GfQ==}
     peerDependencies:
-      shiplane: 0.6.0-rc.24
+      shiplane: ^0.6.0-rc.36
 
-  '@shiplane/github@0.6.0-rc.24':
-    resolution: {integrity: sha512-8dPXr60bZ4MdNdZrZK4IGu/XanAIADTDoCdxxxtZ5YiMyUFkp0v3On+gDnUS1NimgoxPvix17wyhO8lgGVsovg==}
+  '@shiplane/github@0.6.0-rc.36':
+    resolution: {integrity: sha512-XIVbHnXVZ11THocdRxo7aFodM8+iMZaOAF552QQjt6lcYvWMz3hXjwTIu6DjXRLfejQ31mVxAX7VemMQxRWlrA==}
     peerDependencies:
-      shiplane: 0.6.0-rc.24
+      shiplane: ^0.6.0-rc.36
 
   '@simple-libs/child-process-utils@2.0.0':
     resolution: {integrity: sha512-dvNoRKLijXnD0XoJAz94pbNuB5GQgDr55UhpSPhffDkTT0Cmcqh9jSCOtwfT2d4H6MI9E7c4SgtMuJXZ6F3c6A==}
@@ -3951,6 +3956,15 @@ packages:
       vitest:
         optional: true
 
+  maturity-score@0.7.1:
+    resolution: {integrity: sha512-BBCQN+b1vR+xraPzfEUPtmf1KyUvs/6UeAWJGsQbappjpOrlj51XtlhaMV1VPj9e1EGsf2mNffAXRSpvemK1Jw==}
+    hasBin: true
+    peerDependencies:
+      vitest: '*'
+    peerDependenciesMeta:
+      vitest:
+        optional: true
+
   mdast-comment-marker@3.0.0:
     resolution: {integrity: sha512-bt08sLmTNg00/UtVDiqZKocxqvQqqyQZAg1uaRuO/4ysXV5motg7RolF5o5yy/sY1rG0v2XgZEqFWho1+2UquA==}
 
@@ -4725,8 +4739,8 @@ packages:
     resolution: {integrity: sha512-imjLsVHgPuWhvpU3P+zOekvMYqnel7QmKsFC4Sn0fCuAvaaalBsxwKEsrU8Ko5BdFnZA6Go/8a0RzahS634UgA==}
     engines: {node: '>=20'}
 
-  shiplane@0.6.0-rc.24:
-    resolution: {integrity: sha512-qDzHQKrFuWjQkkyhc0lrmHEjVr3QXa8djnmA486r6QoZPoj6Zf7L61kLECgBBfp87lQFnlqVBljLOu2cki+ObQ==}
+  shiplane@0.6.0-rc.36:
+    resolution: {integrity: sha512-YwAlGF/Il+5/Ga+TCNFySVwftV7zxp6ocUrbxNBheTdIyK4t94aY23L99HuFC03JhFJWL8D7MkWZkdD6U6k3oA==}
     hasBin: true
 
   side-channel-list@1.0.1:
@@ -6871,6 +6885,10 @@ snapshots:
       tinyglobby: 0.2.17
       yaml: 2.9.1
 
+  '@maturity-score/git@0.7.1(maturity-score@0.7.1)':
+    dependencies:
+      maturity-score: 0.7.1
+
   '@mdx-js/mdx@3.1.1(supports-color@9.4.0)':
     dependencies:
       '@types/estree': 1.0.10
@@ -7166,22 +7184,22 @@ snapshots:
 
   '@shikijs/vscode-textmate@10.1.0': {}
 
-  '@shiplane/changesets@0.6.0-rc.24(shiplane@0.6.0-rc.24)':
+  '@shiplane/changesets@0.6.0-rc.36(shiplane@0.6.0-rc.36)':
     dependencies:
       '@changesets/config': 4.0.1
-      shiplane: 0.6.0-rc.24
+      shiplane: 0.6.0-rc.36
 
-  '@shiplane/git@0.6.0-rc.24(shiplane@0.6.0-rc.24)':
+  '@shiplane/git@0.6.0-rc.36(shiplane@0.6.0-rc.36)':
     dependencies:
-      shiplane: 0.6.0-rc.24
+      shiplane: 0.6.0-rc.36
 
-  '@shiplane/github-pages@0.6.0-rc.24(shiplane@0.6.0-rc.24)':
+  '@shiplane/github-pages@0.6.0-rc.36(shiplane@0.6.0-rc.36)':
     dependencies:
-      shiplane: 0.6.0-rc.24
+      shiplane: 0.6.0-rc.36
 
-  '@shiplane/github@0.6.0-rc.24(shiplane@0.6.0-rc.24)':
+  '@shiplane/github@0.6.0-rc.36(shiplane@0.6.0-rc.36)':
     dependencies:
-      shiplane: 0.6.0-rc.24
+      shiplane: 0.6.0-rc.36
 
   '@simple-libs/child-process-utils@2.0.0':
     dependencies:
@@ -9170,6 +9188,11 @@ snapshots:
       yaml: 2.9.1
       zod: 4.6.7
 
+  maturity-score@0.7.1:
+    dependencies:
+      yaml: 2.9.1
+      zod: 4.6.7
+
   mdast-comment-marker@3.0.0(supports-color@9.4.0):
     dependencies:
       '@types/mdast': 4.0.4
@@ -10558,13 +10581,17 @@ snapshots:
       '@shikijs/vscode-textmate': 10.1.0
       '@types/hast': 3.0.5
 
-  shiplane@0.6.0-rc.24:
+  shiplane@0.6.0-rc.36:
     dependencies:
       '@clack/prompts': 1.9.0
+      '@maturity-score/git': 0.7.1(maturity-score@0.7.1)
       jiti: 2.7.0
+      maturity-score: 0.7.1
       ora: 10.0.0
       yaml: 2.9.1
       zod: 4.6.7
+    transitivePeerDependencies:
+      - vitest
 
   side-channel-list@1.0.1:
     dependencies:
