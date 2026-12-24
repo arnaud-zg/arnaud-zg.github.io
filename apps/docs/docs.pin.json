@@ -1,7 +1,7 @@
 {
   "arnaud-zg/js-packages": {
-    "ref": "agent-context-budget@0.2.1",
-    "commit": "eab7d5eea46421694b8e9b8064b6bcc797cd2a9d",
+    "ref": "agent-context-budget@0.2.2",
+    "commit": "2d152e64a4ce845710e67536c68d3080ad9db55f",
     "versions": {
       "agent-context-budget": [
         {
@@ -19,9 +19,184 @@
       ],
       "expo-pnpm-catalog": [
         {
+          "name": "v0.2",
+          "ref": "expo-pnpm-catalog@0.2.1",
+          "commit": "eab7d5eea46421694b8e9b8064b6bcc797cd2a9d"
+        },
+        {
           "name": "v0.1",
           "ref": "expo-pnpm-catalog@0.1.3",
           "commit": "025eecdac2eb82fdd1c6cc86a0410f161e121028"
+        }
+      ],
+      "maturity-score-changesets": [
+        {
+          "name": "v0.7",
+          "ref": "maturity-score-changesets@0.7.2",
+          "commit": "2d152e64a4ce845710e67536c68d3080ad9db55f"
+        },
+        {
+          "name": "v0.6",
+          "ref": "maturity-score-changesets@0.6.0",
+          "commit": "9c37bfacc917a6b76e9aa4af87df0060a53e714f"
+        },
+        {
+          "name": "v0.5",
+          "ref": "maturity-score-changesets@0.5.0",
+          "commit": "af87ef554e200b77db5a1a22205c4fadc9b9530c"
+        },
+        {
+          "name": "v0.4",
+          "ref": "maturity-score-changesets@0.4.0",
+          "commit": "d53c77d4f0a31ec7d409a99282eb1cb32d62dbaf"
+        },
+        {
+          "name": "v0.3",
+          "ref": "maturity-score-changesets@0.3.2",
+          "commit": "75b652da1c4f62c5b931fd75fe46ff29b34e1cdb"
+        },
+        {
+          "name": "v0.2",
+          "ref": "maturity-score-changesets@0.2.0",
+          "commit": "9562c3f9427dca16f2b94582cc304b251a9ad83c"
+        },
+        {
+          "name": "v0.1",
+          "ref": "maturity-score-changesets@0.1.1",
+          "commit": "eab7d5eea46421694b8e9b8064b6bcc797cd2a9d"
+        }
+      ],
+      "maturity-score-git": [
+        {
+          "name": "v0.7",
+          "ref": "maturity-score-git@0.7.2",
+          "commit": "2d152e64a4ce845710e67536c68d3080ad9db55f"
+        },
+        {
+          "name": "v0.6",
+          "ref": "maturity-score-git@0.6.0",
+          "commit": "9c37bfacc917a6b76e9aa4af87df0060a53e714f"
+        },
+        {
+          "name": "v0.5",
+          "ref": "maturity-score-git@0.5.0",
+          "commit": "af87ef554e200b77db5a1a22205c4fadc9b9530c"
+        },
+        {
+          "name": "v0.4",
+          "ref": "maturity-score-git@0.4.0",
+          "commit": "d53c77d4f0a31ec7d409a99282eb1cb32d62dbaf"
+        }
+      ],
+      "maturity-score-github": [
+        {
+          "name": "v0.7",
+          "ref": "maturity-score-github@0.7.2",
+          "commit": "2d152e64a4ce845710e67536c68d3080ad9db55f"
+        },
+        {
+          "name": "v0.6",
+          "ref": "maturity-score-github@0.6.0",
+          "commit": "9c37bfacc917a6b76e9aa4af87df0060a53e714f"
+        },
+        {
+          "name": "v0.5",
+          "ref": "maturity-score-github@0.5.0",
+          "commit": "af87ef554e200b77db5a1a22205c4fadc9b9530c"
+        },
+        {
+          "name": "v0.4",
+          "ref": "maturity-score-github@0.4.0",
+          "commit": "d53c77d4f0a31ec7d409a99282eb1cb32d62dbaf"
+        },
+        {
+          "name": "v0.3",
+          "ref": "maturity-score-github@0.3.2",
+          "commit": "75b652da1c4f62c5b931fd75fe46ff29b34e1cdb"
+        },
+        {
+          "name": "v0.2",
+          "ref": "maturity-score-github@0.2.0",
+          "commit": "9562c3f9427dca16f2b94582cc304b251a9ad83c"
+        },
+        {
+          "name": "v0.1",
+          "ref": "maturity-score-github@0.1.1",
+          "commit": "eab7d5eea46421694b8e9b8064b6bcc797cd2a9d"
+        }
+      ],
+      "maturity-score-npm": [
+        {
+          "name": "v0.7",
+          "ref": "maturity-score-npm@0.7.2",
+          "commit": "2d152e64a4ce845710e67536c68d3080ad9db55f"
+        },
+        {
+          "name": "v0.6",
+          "ref": "maturity-score-npm@0.6.0",
+          "commit": "9c37bfacc917a6b76e9aa4af87df0060a53e714f"
+        },
+        {
+          "name": "v0.5",
+          "ref": "maturity-score-npm@0.5.0",
+          "commit": "af87ef554e200b77db5a1a22205c4fadc9b9530c"
+        },
+        {
+          "name": "v0.4",
+          "ref": "maturity-score-npm@0.4.0",
+          "commit": "d53c77d4f0a31ec7d409a99282eb1cb32d62dbaf"
+        },
+        {
+          "name": "v0.3",
+          "ref": "maturity-score-npm@0.3.2",
+          "commit": "75b652da1c4f62c5b931fd75fe46ff29b34e1cdb"
+        },
+        {
+          "name": "v0.2",
+          "ref": "maturity-score-npm@0.2.0",
+          "commit": "9562c3f9427dca16f2b94582cc304b251a9ad83c"
+        },
+        {
+          "name": "v0.1",
+          "ref": "maturity-score-npm@0.1.1",
+          "commit": "eab7d5eea46421694b8e9b8064b6bcc797cd2a9d"
+        }
+      ],
+      "maturity-score": [
+        {
+          "name": "v0.7",
+          "ref": "maturity-score@0.7.2",
+          "commit": "2d152e64a4ce845710e67536c68d3080ad9db55f"
+        },
+        {
+          "name": "v0.6",
+          "ref": "maturity-score@0.6.0",
+          "commit": "9c37bfacc917a6b76e9aa4af87df0060a53e714f"
+        },
+        {
+          "name": "v0.5",
+          "ref": "maturity-score@0.5.0",
+          "commit": "af87ef554e200b77db5a1a22205c4fadc9b9530c"
+        },
+        {
+          "name": "v0.4",
+          "ref": "maturity-score@0.4.0",
+          "commit": "d53c77d4f0a31ec7d409a99282eb1cb32d62dbaf"
+        },
+        {
+          "name": "v0.3",
+          "ref": "maturity-score@0.3.2",
+          "commit": "75b652da1c4f62c5b931fd75fe46ff29b34e1cdb"
+        },
+        {
+          "name": "v0.2",
+          "ref": "maturity-score@0.2.0",
+          "commit": "9562c3f9427dca16f2b94582cc304b251a9ad83c"
+        },
+        {
+          "name": "v0.1",
+          "ref": "maturity-score@0.1.1",
+          "commit": "eab7d5eea46421694b8e9b8064b6bcc797cd2a9d"
         }
       ],
       "shiplane-changesets": [
@@ -173,8 +348,8 @@
     }
   },
   "arnaud-zg/migration-preflight": {
-    "ref": "migration-preflight@0.4.2",
-    "commit": "bf3b3d03b31011b2fc1347c52281eac4f59965e1",
+    "ref": "migration-preflight@0.4.4",
+    "commit": "5a1e4fc08deee5a343923d3e960cec2364ac4865",
     "versions": {
       "@migration-preflight/adapters-postgres": [
         {
