@@ -14,11 +14,11 @@
       "cursor",
       "cli"
     ],
-    "updated": "2026-12-14",
+    "updated": "2026-12-23",
     "members": 1,
-    "releases": 6,
+    "releases": 7,
     "monthlyReleases": 3,
-    "yearlyReleases": 6
+    "yearlyReleases": 7
   },
   {
     "name": "blast-shield",
@@ -33,11 +33,11 @@
       "technical-debt",
       "code-quality"
     ],
-    "updated": "2026-12-14",
+    "updated": "2026-12-23",
     "members": 1,
-    "releases": 28,
+    "releases": 32,
     "monthlyReleases": 1,
-    "yearlyReleases": 8
+    "yearlyReleases": 12
   },
   {
     "name": "eslint-plugin-feature-flags",
@@ -53,11 +53,11 @@
       "feature-toggles",
       "technical-debt"
     ],
-    "updated": "2026-12-14",
+    "updated": "2026-12-17",
     "members": 2,
-    "releases": 15,
+    "releases": 16,
     "monthlyReleases": 2,
-    "yearlyReleases": 6
+    "yearlyReleases": 7
   },
   {
     "name": "expo-native-guard",
@@ -72,11 +72,11 @@
       "native-module",
       "expo-dev-client"
     ],
-    "updated": "2026-12-14",
+    "updated": "2026-12-23",
     "members": 1,
-    "releases": 8,
+    "releases": 10,
     "monthlyReleases": 4,
-    "yearlyReleases": 8
+    "yearlyReleases": 10
   },
   {
     "name": "expo-pnpm-catalog",
@@ -92,11 +92,11 @@
       "expo-doctor",
       "pnpm-workspace"
     ],
-    "updated": "2026-12-14",
+    "updated": "2026-12-23",
     "members": 1,
-    "releases": 6,
+    "releases": 16,
     "monthlyReleases": 2,
-    "yearlyReleases": 6
+    "yearlyReleases": 16
   },
   {
     "name": "http-response-status",
@@ -155,7 +155,7 @@
     "name": "maturity-score",
     "month": "November 2026",
     "downloads": 254,
-    "line": "The maturity game",
+    "line": "Scores how mature each package or service is, and shows its next step",
     "href": "https://www.npmjs.com/package/maturity-score",
     "keywords": [
       "maturity",
@@ -164,11 +164,11 @@
       "badge",
       "release"
     ],
-    "updated": "2026-12-14",
-    "members": 4,
-    "releases": 8,
+    "updated": "2026-12-24",
+    "members": 5,
+    "releases": 63,
     "monthlyReleases": 0,
-    "yearlyReleases": 8
+    "yearlyReleases": 63
   },
   {
     "name": "migration-preflight",
@@ -185,11 +185,11 @@
       "prisma",
       "data-integrity"
     ],
-    "updated": "2026-12-14",
+    "updated": "2026-12-20",
     "members": 3,
-    "releases": 28,
+    "releases": 34,
     "monthlyReleases": 8,
-    "yearlyReleases": 28
+    "yearlyReleases": 34
   },
   {
     "name": "popup-sensor",
@@ -288,11 +288,11 @@
       "markdown",
       "docs-as-code"
     ],
-    "updated": "2026-12-14",
+    "updated": "2026-12-23",
     "members": 2,
-    "releases": 2,
+    "releases": 6,
     "monthlyReleases": 0,
-    "yearlyReleases": 2
+    "yearlyReleases": 6
   },
   {
     "name": "ts-foursquare",
@@ -325,10 +325,10 @@
       "pnpm-workspace",
       "typescript"
     ],
-    "updated": "2026-12-14",
+    "updated": "2026-12-23",
     "members": 1,
-    "releases": 5,
+    "releases": 6,
     "monthlyReleases": 2,
-    "yearlyReleases": 5
+    "yearlyReleases": 6
   }
 ]

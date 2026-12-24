@@ -1,5 +1,33 @@
 # portfolio
 
+## 0.17.0
+
+### Features
+
+- In the secret mission every map now breathes to its song: it opens calm, climbs to a set piece, rests before the boss with a secret in the pause, foes enter on the half bar, and the bosses rest between attacks on the beat. (https://github.com/arnaud-zg/arnaud-zg.github.io/pull/590)
+
+- The secret mission hides twenty-two easter eggs for engineers: a cheat typed on the title, a crate stencilled SUDO that lets every blow land on the Monolith for ten seconds, a room that does not exist under a pier, a rubber duck that solves a whiteboard, and words, chimes and drops for the rest, each an allusion in our own pixels and notes, none of which costs the player anything. (https://github.com/arnaud-zg/arnaud-zg.github.io/pull/590)
+
+- The secret mission now plays for everyone: its pause menu holds every setting (sound, vibration, Assist, motion, auto-fire, a one-thumb mode and the keys, each one movable), reduced motion plays the game with the shake, the weather, the afterimages and the flashes off, the first stretch of a map teaches each key as it is needed, and the site's footer carries a small arcade glyph that hums the code's rhythm. (https://github.com/arnaud-zg/arnaud-zg.github.io/pull/590)
+
+- A shared link now shows a picture of the site, a wrong address gets a page that leads home, and search engines find each guide once, with words of its own. (https://github.com/arnaud-zg/arnaud-zg.github.io/pull/590)
+
+- In the secret mission the screen keeps only lives, weapon and bombs in view: the score, the chain and the rest appear when they change and fade two seconds later, the energy glows on the hero instead of a bar, and the title screen is down to five lines. (https://github.com/arnaud-zg/arnaud-zg.github.io/pull/590)
+
+- The career quilt reads like GitHub's calendar, with the figure of any day you point at, and shows key events in gold: a tool I launched, or a contribution to an open-source project (https://github.com/arnaud-zg/arnaud-zg.github.io/pull/586)
+
+- In the secret mission, fall behind a par run and crates start holding lives while waves calm down; pull ahead and they thin out. An Assist switch in the pause menu slows the clock and shields one hit. (https://github.com/arnaud-zg/arnaud-zg.github.io/pull/590)
+
+- The secret mission remembers your best score on each map and says when you beat it, plays a short run behind its title when you leave it alone, pauses on its briefing and its end screen too, brings you back clear of the wave that got you, and tells you when the browser refuses to copy your score. (https://github.com/arnaud-zg/arnaud-zg.github.io/pull/590)
+
+- A career quilt: the current year of GitHub contributions, day by day, and every year since the first in one view (https://github.com/arnaud-zg/arnaud-zg.github.io/pull/584)
+
+### Fixes
+
+- Long documentation pages scroll smoothly on slower phones and laptops (https://github.com/arnaud-zg/arnaud-zg.github.io/pull/590)
+
+- The end of the page is shorter: the arcade glyph, the privacy link and the bird share one line, and the glyph no longer shows a hand, since it is a hint and not a link. (https://github.com/arnaud-zg/arnaud-zg.github.io/pull/590)
+
 ## 0.16.1
 
 ### Patch Changes
