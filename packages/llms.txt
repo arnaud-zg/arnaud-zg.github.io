@@ -1,0 +1,13 @@
+# packages
+
+> expo-native-guard, migration-preflight
+
+## Documentation Sets
+
+- [Abridged documentation](https://arnaud-zg.github.io/packages/llms-small.txt): a compact version of the documentation for packages, with non-essential content removed
+- [Complete documentation](https://arnaud-zg.github.io/packages/llms-full.txt): the full documentation for packages
+
+## Notes
+
+- The complete documentation includes all content from the official documentation
+- The content is automatically generated from the same source as the official documentation

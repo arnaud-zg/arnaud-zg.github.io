@@ -1,0 +1,1 @@
+import{o as e,r as t}from"./navigation.BfRXoP7I.js";t(),e(),window.addEventListener(`hashchange`,e);
