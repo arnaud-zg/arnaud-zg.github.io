@@ -85,8 +85,8 @@ the repository's variables.
 
 ```sh
 pnpm changeset   # in your pull request: what changed
-pnpm release     # on main: ships a test version to the preview
-pnpm release promote   # refreshes the data, opens the release PR; once merged, ships to production
+pnpm release     # on main: refreshes the data, opens and merges the release PR, ships to the preview
+pnpm release promote   # ships that same version to production
 ```
 
 The preview is at [/__preview/](https://arnaud-zg.github.io/__preview/), and production ships after
