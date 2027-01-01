@@ -6,6 +6,13 @@ on:
   schedule:
     - cron: "0 8 * * 0" # Sunday, 08:00 UTC: preview
     - cron: "0 8 * * 3" # Wednesday, 08:00 UTC: production
+  workflow_dispatch:
+    inputs:
+      destination:
+        description: "Where to ship, without waiting for the day"
+        type: choice
+        options: [github-pages/preview, github-pages/production]
+        default: github-pages/preview
 
 permissions:
   actions: write
@@ -19,4 +26,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          DESTINATION: ${{ github.event.schedule == '0 8 * * 0' && 'github-pages/preview' || 'github-pages/production' }}
+          DESTINATION: ${{ inputs.destination || (github.event.schedule == '0 8 * * 0' && 'github-pages/preview' || 'github-pages/production') }}
