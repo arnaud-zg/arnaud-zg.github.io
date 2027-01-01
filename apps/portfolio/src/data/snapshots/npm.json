@@ -1,8 +1,8 @@
 [
   {
     "name": "agent-context-budget",
-    "month": "November 2026",
-    "downloads": 1477,
+    "month": "December 2026",
+    "downloads": 1548,
     "line": "Scores the markdown files an AI agent loads",
     "href": "https://www.npmjs.com/package/agent-context-budget",
     "keywords": [
@@ -22,8 +22,8 @@
   },
   {
     "name": "blast-shield",
-    "month": "November 2026",
-    "downloads": 627,
+    "month": "December 2026",
+    "downloads": 2227,
     "line": "Technical debt protection tool for any codebase",
     "href": "https://www.npmjs.com/package/blast-shield",
     "keywords": [
@@ -36,13 +36,13 @@
     "updated": "2026-12-23",
     "members": 1,
     "releases": 32,
-    "monthlyReleases": 1,
+    "monthlyReleases": 8,
     "yearlyReleases": 12
   },
   {
     "name": "eslint-plugin-feature-flags",
-    "month": "November 2026",
-    "downloads": 476,
+    "month": "December 2026",
+    "downloads": 1278,
     "line": "ESLint rules for feature flag hygiene",
     "href": "https://www.npmjs.com/package/eslint-plugin-feature-flags",
     "keywords": [
@@ -56,13 +56,13 @@
     "updated": "2026-12-17",
     "members": 2,
     "releases": 16,
-    "monthlyReleases": 2,
+    "monthlyReleases": 5,
     "yearlyReleases": 7
   },
   {
     "name": "expo-native-guard",
-    "month": "November 2026",
-    "downloads": 1914,
+    "month": "December 2026",
+    "downloads": 1731,
     "line": "Keep testing in Expo Go when your app uses native-only libraries",
     "href": "https://www.npmjs.com/package/expo-native-guard",
     "keywords": [
@@ -80,8 +80,8 @@
   },
   {
     "name": "expo-pnpm-catalog",
-    "month": "November 2026",
-    "downloads": 1198,
+    "month": "December 2026",
+    "downloads": 3433,
     "line": "Checks and syncs Expo SDK versions in pnpm catalogs",
     "href": "https://www.npmjs.com/package/expo-pnpm-catalog",
     "keywords": [
@@ -95,13 +95,13 @@
     "updated": "2026-12-23",
     "members": 1,
     "releases": 16,
-    "monthlyReleases": 2,
+    "monthlyReleases": 12,
     "yearlyReleases": 16
   },
   {
     "name": "http-response-status",
-    "month": "November 2026",
-    "downloads": 683,
+    "month": "December 2026",
+    "downloads": 1434,
     "line": "HTTP Status Map",
     "href": "https://www.npmjs.com/package/http-response-status",
     "keywords": [
@@ -119,8 +119,8 @@
   },
   {
     "name": "immutable-instance",
-    "month": "November 2026",
-    "downloads": 22,
+    "month": "December 2026",
+    "downloads": 67,
     "line": "Makes immutable class instances reactive for front-end application",
     "href": "https://www.npmjs.com/package/immutable-instance",
     "keywords": [
@@ -137,8 +137,8 @@
   },
   {
     "name": "lazy-upload",
-    "month": "November 2026",
-    "downloads": 38,
+    "month": "December 2026",
+    "downloads": 128,
     "line": "Simplify the file upload flow",
     "href": "https://www.npmjs.com/package/lazy-upload",
     "keywords": [
@@ -153,8 +153,8 @@
   },
   {
     "name": "maturity-score",
-    "month": "November 2026",
-    "downloads": 254,
+    "month": "December 2026",
+    "downloads": 6085,
     "line": "Scores how mature each package or service is, and shows its next step",
     "href": "https://www.npmjs.com/package/maturity-score",
     "keywords": [
@@ -167,13 +167,13 @@
     "updated": "2026-12-24",
     "members": 5,
     "releases": 63,
-    "monthlyReleases": 0,
+    "monthlyReleases": 63,
     "yearlyReleases": 63
   },
   {
     "name": "migration-preflight",
-    "month": "November 2026",
-    "downloads": 883,
+    "month": "December 2026",
+    "downloads": 3018,
     "line": "Catch migrations that break on real data in your tests, not in production",
     "href": "https://www.npmjs.com/package/migration-preflight",
     "keywords": [
@@ -185,16 +185,16 @@
       "prisma",
       "data-integrity"
     ],
-    "updated": "2026-12-20",
+    "updated": "2026-12-29",
     "members": 3,
-    "releases": 34,
-    "monthlyReleases": 8,
-    "yearlyReleases": 34
+    "releases": 40,
+    "monthlyReleases": 30,
+    "yearlyReleases": 40
   },
   {
     "name": "popup-sensor",
-    "month": "November 2026",
-    "downloads": 92,
+    "month": "December 2026",
+    "downloads": 638,
     "line": "Popup window sensor written in typescript",
     "href": "https://www.npmjs.com/package/popup-sensor",
     "keywords": [
@@ -209,8 +209,8 @@
   },
   {
     "name": "react-lightsaber",
-    "month": "November 2026",
-    "downloads": 80,
+    "month": "December 2026",
+    "downloads": 699,
     "line": "Just a simple lightsaber hosted on npmjs",
     "href": "https://www.npmjs.com/package/react-lightsaber",
     "keywords": [],
@@ -222,8 +222,8 @@
   },
   {
     "name": "selector",
-    "month": "November 2026",
-    "downloads": 289,
+    "month": "December 2026",
+    "downloads": 777,
     "line": "Generic selector library",
     "href": "https://www.npmjs.com/package/selector",
     "keywords": [
@@ -238,8 +238,8 @@
   },
   {
     "name": "shiplane",
-    "month": "November 2026",
-    "downloads": 8698,
+    "month": "December 2026",
+    "downloads": 15506,
     "line": "Release and deploy a monorepo in one command",
     "href": "https://www.npmjs.com/package/shiplane",
     "keywords": [
@@ -254,13 +254,13 @@
     "updated": "2026-11-23",
     "members": 9,
     "releases": 72,
-    "monthlyReleases": 72,
+    "monthlyReleases": 0,
     "yearlyReleases": 72
   },
   {
     "name": "standalone-store",
-    "month": "November 2026",
-    "downloads": 80,
+    "month": "December 2026",
+    "downloads": 490,
     "line": "Middleware for redux store in standalone mode for nodejs environment",
     "href": "https://www.npmjs.com/package/standalone-store",
     "keywords": [
@@ -277,8 +277,8 @@
   },
   {
     "name": "starlight-importer",
-    "month": "November 2026",
-    "downloads": 0,
+    "month": "December 2026",
+    "downloads": 2000,
     "line": "Imports Markdown docs written for GitHub into Astro Starlight",
     "href": "https://www.npmjs.com/package/starlight-importer",
     "keywords": [
@@ -291,13 +291,13 @@
     "updated": "2026-12-23",
     "members": 2,
     "releases": 6,
-    "monthlyReleases": 0,
+    "monthlyReleases": 6,
     "yearlyReleases": 6
   },
   {
     "name": "ts-foursquare",
-    "month": "November 2026",
-    "downloads": 178,
+    "month": "December 2026",
+    "downloads": 1328,
     "line": "A simple library for Foursquare API",
     "href": "https://www.npmjs.com/package/ts-foursquare",
     "keywords": [
@@ -313,8 +313,8 @@
   },
   {
     "name": "vite-workspace-resolver",
-    "month": "November 2026",
-    "downloads": 1292,
+    "month": "December 2026",
+    "downloads": 1440,
     "line": "Resolves workspace package imports in Vite and Vitest",
     "href": "https://www.npmjs.com/package/vite-workspace-resolver",
     "keywords": [
@@ -328,7 +328,7 @@
     "updated": "2026-12-23",
     "members": 1,
     "releases": 6,
-    "monthlyReleases": 2,
+    "monthlyReleases": 3,
     "yearlyReleases": 6
   }
 ]
