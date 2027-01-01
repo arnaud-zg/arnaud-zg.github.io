@@ -1,5 +1,11 @@
 # portfolio
 
+## 0.17.1
+
+### Fixes
+
+- The site's figures (npm, GitHub, skills, Substack) and the packages' docs are updated to 2027-01-01.
+
 ## 0.17.0
 
 ### Features

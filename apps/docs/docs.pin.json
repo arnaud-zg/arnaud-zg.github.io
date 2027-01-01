@@ -348,8 +348,8 @@
     }
   },
   "arnaud-zg/migration-preflight": {
-    "ref": "migration-preflight@0.4.4",
-    "commit": "5a1e4fc08deee5a343923d3e960cec2364ac4865",
+    "ref": "migration-preflight@0.4.6",
+    "commit": "67a4d2edde5338f9b568637287ea88512f980803",
     "versions": {
       "@migration-preflight/adapters-postgres": [
         {
