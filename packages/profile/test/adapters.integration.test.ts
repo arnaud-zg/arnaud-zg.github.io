@@ -8,6 +8,7 @@ import type { TestContext } from "node:test";
 
 import { memoryFeed } from "../src/articles/adapters/memory.feed.ts";
 import { substackFeed } from "../src/articles/adapters/substack.feed.ts";
+import { FeedRefused } from "../src/articles/ports/Feed.ts";
 import { githubHost } from "../src/contributions/adapters/github.host.ts";
 import { memoryHost } from "../src/contributions/adapters/memory.host.ts";
 import { maturityScorecards } from "../src/quests/adapters/maturity-score.scorecards.ts";
@@ -182,6 +183,14 @@ for (const [name, feed] of Object.entries({ memory: memoryFeed([article]), subst
   test(`${name} feed: articles, decoded`, async () => {
     assert.deepEqual(await feed.articles(), [article]);
   });
+test("substack feed: a 403 is a refusal, any other failure is not", async () => {
+  const answering = (status: number) => {
+    const text = () => Promise.reject(new Error(`${status} ${url}`));
+    return substackFeed({ web: { ...memoryWeb({}), text }, url }).articles();
+  };
+  await assert.rejects(answering(403), FeedRefused);
+  await assert.rejects(answering(503), (error) => !(error instanceof FeedRefused));
+});
 test("substack feed: a small cover", () => {
   assert.equal(substack.coverOf(article.image), "https://images.dev/a?w=720&h=480&fit=crop");
 });

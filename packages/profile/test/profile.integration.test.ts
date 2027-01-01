@@ -4,6 +4,7 @@ import { test } from "node:test";
 
 import type { Ports, Saved } from "../src/profile.ts";
 import { memoryFeed } from "../src/articles/adapters/memory.feed.ts";
+import { FeedRefused } from "../src/articles/ports/Feed.ts";
 import { createProfile } from "../src/composition.ts";
 import { memoryHost } from "../src/contributions/adapters/memory.host.ts";
 import { careerQuiltOf } from "../src/contributions/domain/CareerQuilt.ts";
@@ -546,6 +547,18 @@ test("a build shows the saved data, even with every source down", () => {
 test("a refresh fails when a source is down", async () => {
   const { live } = profileOn(allDown, saved);
   for (const read of Object.values(live)) await assert.rejects(read(), /down/);
+});
+
+test("articles: a feed that refuses this machine leaves the saved ones, and says so", async (t) => {
+  const warn = t.mock.method(console, "warn", () => undefined);
+  const article = { title: "Kept", subtitle: "", url: "u", date: "2025-01-01", image: "" };
+  const feed = {
+    ...memoryFeed([]),
+    articles: () => Promise.reject(new FeedRefused("403 https://me.substack.com/feed")),
+  };
+  const { live } = profileOn({ feed }, { ...saved, substack: [article] });
+  assert.deepEqual(await live.substack(), [article]);
+  assert.match(String(warn.mock.calls[0].arguments[0]), /403.*saved articles are kept/);
 });
 
 test("a refresh asks again for what is saved", async () => {

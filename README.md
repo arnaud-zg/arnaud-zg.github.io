@@ -9,9 +9,8 @@ Shanghai from Suzhou Creek.
 ## Data
 
 Everything on the page that can change is saved in `apps/portfolio/src/data/snapshots`, and a build
-reads only that. Each release refreshes it on this machine, from public sources, and the release PR
-carries it. GitHub is read through `gh`, which must be signed in (`gh auth login`); a build needs no
-sign-in:
+reads only that. Each release refreshes it, from public sources, and the release PR carries it.
+GitHub is read through `gh`, which must be signed in (`gh auth login`); a build needs no sign-in:
 
 | Section     | Source                                                        |
 | ----------- | ------------------------------------------------------------- |
@@ -19,9 +18,10 @@ sign-in:
 | Open source | GitHub, merged pull requests in repositories I do not own     |
 | Writing     | Substack RSS feed                                             |
 
-A source that cannot be reached stops the release before its PR opens. GitHub Actions fetches none
-of them: Substack refuses its servers. New content alone, such as an article, needs a changeset to
-be released.
+A source that cannot be reached stops the release before its PR opens. One exception: Substack
+refuses GitHub's servers, so a release from GitHub Actions keeps the saved articles and refreshes
+the rest. A new article shows after a release from this machine. New content alone needs a changeset
+to be released.
 
 ```sh
 pnpm data:refresh   # rewrites the saved data from the live sources; all of it, or nothing

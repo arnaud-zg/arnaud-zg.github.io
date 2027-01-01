@@ -11,6 +11,7 @@ import type { PackageRegistry } from "./quests/ports/PackageRegistry.ts";
 import type { Scorecards } from "./quests/ports/Scorecards.ts";
 import type { Skill } from "./skills/domain/Skill.ts";
 import type { SkillList } from "./skills/ports/SkillList.ts";
+import { FeedRefused } from "./articles/ports/Feed.ts";
 import { Career } from "./career/domain/Career.ts";
 import { ContributionLog } from "./contributions/application/ContributionLog.ts";
 import { careerQuiltOf } from "./contributions/domain/CareerQuilt.ts";
@@ -127,7 +128,13 @@ export const profileOf = ({ settings, ports, run }: Profile) => {
       github: () => log.read(),
       npm: () => catalog.read(),
       skills: () => list.skills(),
-      substack: () => feed.articles(),
+      // A refused feed keeps the saved articles; any other failure stops the refresh.
+      substack: () =>
+        feed.articles().catch((error: unknown) => {
+          if (!(error instanceof FeedRefused)) throw error;
+          console.warn(`! the feed refused (${error.message}): the saved articles are kept`);
+          return saved.substack;
+        }),
     },
   };
 };

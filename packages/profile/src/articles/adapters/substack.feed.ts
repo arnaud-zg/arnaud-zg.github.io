@@ -1,6 +1,7 @@
 import type { Web } from "../../shared/ports/Web.ts";
 import type { Article } from "../domain/Article.ts";
 import type { Feed } from "../ports/Feed.ts";
+import { FeedRefused } from "../ports/Feed.ts";
 
 const decode = (text: string) =>
   text
@@ -30,11 +31,19 @@ const smallCover = (url: string) =>
     .replace(/(substackcdn\.com\/image\/fetch\/(?:\$s_![^/]*?!,)?)/, "$1w_720,h_480,c_fill,")
     .replace(/([?&])w=\d+/, "$1w=720&h=480&fit=crop");
 
+// Substack answers 403 to some servers, GitHub Actions' among them.
+const refusalOf = (error: unknown) =>
+  error instanceof Error && error.message.startsWith("403 ")
+    ? new FeedRefused(error.message, { cause: error })
+    : error;
+
 export const substackFeed = ({ web, url }: { web: Web; url: string }): Feed => ({
   coverOf: smallCover,
 
   async articles() {
-    const xml = await web.text(url);
+    const xml = await web.text(url).catch((error: unknown) => {
+      throw refusalOf(error);
+    });
     const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)];
     if (!items.length) throw new Error("no articles");
     return items.map(([, item]) => articleFrom(item));

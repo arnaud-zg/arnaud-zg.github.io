@@ -1,5 +1,6 @@
 // Rewrites the saved data, all a build reads, from the live sources. Each release runs it.
-// All four or none: one source down, or one figure missing, and nothing is written.
+// All four or none: one source down, or one figure missing, and nothing is written. Only a Substack
+// that refuses this machine is let through: its saved articles are kept.
 import { spawnSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { runnerImport } from "vite";
