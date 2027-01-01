@@ -89,6 +89,10 @@ pnpm release     # on main: refreshes the data, opens and merges the release PR,
 pnpm release promote   # ships that same version to production
 ```
 
+Every week, [`weekly.yml`](./.github/workflows/weekly.yml) does the same from GitHub Actions: the
+preview on Sunday, production on Wednesday. With no changeset waiting, nothing ships. Run workflow
+on Weekly release starts either one now.
+
 The preview is at [/__preview/](https://arnaud-zg.github.io/__preview/), and production ships after
 it. See what would run with `pnpm shiplane --dry-run`.
 
