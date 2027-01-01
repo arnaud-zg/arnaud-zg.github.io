@@ -38,12 +38,14 @@ const away =
 const countsOf = (levels: readonly number[], figures = [0, 1, 4, 9, 23]) =>
   levels.map((level) => figures[level]);
 
+const calendar = (year: number) => ({ name: String(year), from: `${year}-01-01` });
+
 // Said from the days drawn, so the words never contradict the picture.
 const yearOf = (year: number, pace: Pace, days?: number): QuiltYear => {
   const levels = worked(year, pace, days);
   const active = levels.filter((level) => level > 0).length;
   return {
-    year,
+    ...calendar(year),
     levels,
     counts: countsOf(levels),
     summary: `${active} active days of ${levels.length}`,
@@ -88,7 +90,7 @@ const longCareer: QuiltYear[] = [
 // What a year can be at most: nothing, its last day only, each level in turn, everything, and the
 // widest drawing (a leap year that starts on a Saturday, 54 weeks) under the longest summary.
 const drawn = (year: number, levels: number[], summary: string, busiest = 23): QuiltYear => ({
-  year,
+  ...calendar(year),
   levels,
   counts: countsOf(levels, [0, 1, 4, 9, busiest]),
   summary,
@@ -113,8 +115,28 @@ const extremes: QuiltYear[] = [
 // The first of January of a first year: one stitch, every other day to come.
 const firstDay: QuiltYear[] = [drawn(2026, [1], "1 contribution, peak 1 on 1 Jan")];
 
-export const careers = { long: longCareer, extremes, "first-day": firstDay };
+// The twelve months up to the long career's last day, 6 September 2028.
+const recent: QuiltYear = {
+  ...yearOf(2028, (day) => 0.5 + day / 700, 366),
+  name: "Sept 2027 – Sept 2028",
+  from: "2027-09-07",
+  events: [launch(116), merge(365)],
+};
+
+type Career = { years: QuiltYear[]; recent?: QuiltYear };
+const long: Career = { years: longCareer, recent };
+// The same career on 5 January: the last twelve months come first.
+const newYear: Career = {
+  years: [...longCareer.slice(0, -1), yearOf(2028, steady(0.9), 5)],
+  recent: { ...yearOf(2027, steady(0.9)), name: "Jan 2027 – Jan 2028", from: "2027-01-06" },
+};
+export const careers = {
+  long,
+  "new-year": newYear,
+  extremes: { years: extremes },
+  "first-day": { years: firstDay },
+} satisfies Record<string, Career>;
 export const quiltCases = defineVariants(
-  { career: ["long", "extremes", "first-day"] },
+  { career: ["long", "new-year", "extremes", "first-day"] },
   { career: "long" },
 );

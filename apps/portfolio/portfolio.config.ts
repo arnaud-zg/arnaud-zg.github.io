@@ -174,7 +174,7 @@ export default {
       title: "Open source",
       lede: "Fixes and features I send upstream, to tools other teams rely on. Largest first.",
     },
-    // Every year of GitHub contributions: this year on the page, all of them behind the button.
+    // Every year of GitHub contributions: one at a time on the page, all of them behind the button.
     quilt: {
       show: true,
       title: "Career quilt",
@@ -187,6 +187,12 @@ export default {
         ]
           .filter(Boolean)
           .join(" · "),
+      // It opens on the year under way once it has `enough` days with contributions, and on the last
+      // twelve months until then. The visitor switches; `recent.show: false` leaves only the years.
+      enough: 90,
+      recent: { show: true },
+      views: { label: "Period", recent: "Last 12 months", years: "By year" },
+      steps: { back: "Earlier year", next: "Later year" },
       all: (n: number) => `See all ${n} years`,
       // A key event: a tool launched, when its maturity scorecard has a quest met, or a fix or a
       // feature another project merged.

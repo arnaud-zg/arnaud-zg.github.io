@@ -7,6 +7,10 @@
   stroke-linejoin: round;
   stroke-linecap: round;
 }
+/* A day to come: the shape of the year, and no more. */
+.stitch[data-level="ahead"] {
+  --stitch: color-mix(in oklab, var(--ink) 4%, var(--bg));
+}
 .stitch[data-level="1"] {
   --stitch: color-mix(in oklab, var(--accent) 30%, var(--bg));
 }

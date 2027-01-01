@@ -189,7 +189,7 @@ const questKpis = [
     {sections.quilt.show && quilt && (
     <Section id="quilt" space="tight" labelledby="quilt-title">
       <SectionHead id="quilt-title" title={sections.quilt.title} lede={quilt.lede} />
-      <Quilt id="quilt" years={quilt.years} labels={sections.quilt} />
+      <Quilt id="quilt" years={quilt.years} recent={sections.quilt.recent.show ? quilt.recent : undefined} enough={sections.quilt.enough} labels={sections.quilt} />
     </Section>
     )}
 
