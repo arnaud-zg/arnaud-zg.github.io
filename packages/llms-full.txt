@@ -20,7 +20,7 @@
 
   [npm ↗](https://www.npmjs.com/package/expo-native-guard)[GitHub ↗](https://github.com/arnaud-zg/js-packages/tree/HEAD/packages/expo-native-guard)
 
-* [🚀migration-preflight→](/packages/migration-preflight/)v0.4.4
+* [🚀migration-preflight→](/packages/migration-preflight/)v0.4.6
 
   Catch migrations that break on real data in your tests, not in production: seed rows, replay Drizzle, Prisma or SQL migrations, check each one.
 
@@ -512,11 +512,11 @@ Done. `expo-native-guard` is wired up. For the lower-level primitives (`loadExpo
 
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg) ![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?logo=typescript\&logoColor=white) ![ESM Ready](https://img.shields.io/badge/ESM-Ready-green) ![Node >=22](https://img.shields.io/badge/node-%3E%3D22-339933?logo=node.js\&logoColor=white)
 
-| Library                                                                            | Version                                                                                                                                                                               | Downloads                                                                                                                                                                                                 |
-| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`migration-preflight`](/packages/migration-preflight/)                            | [![migration-preflight npm version](https://img.shields.io/npm/v/migration-preflight.svg?label=npm)](https://www.npmjs.com/package/migration-preflight)                               | [![migration-preflight npm downloads](https://img.shields.io/npm/dm/migration-preflight.svg?label=downloads)](https://npm-stat.com/charts.html?package=migration-preflight)                               |
-| [`@migration-preflight/sqlite`](/packages/migration-preflight/plugins/sqlite/)     | [![@migration-preflight/sqlite npm version](https://img.shields.io/npm/v/@migration-preflight/sqlite.svg?label=npm)](https://www.npmjs.com/package/@migration-preflight/sqlite)       | [![@migration-preflight/sqlite npm downloads](https://img.shields.io/npm/dm/@migration-preflight/sqlite.svg?label=downloads)](https://npm-stat.com/charts.html?package=@migration-preflight/sqlite)       |
-| [`@migration-preflight/postgres`](/packages/migration-preflight/plugins/postgres/) | [![@migration-preflight/postgres npm version](https://img.shields.io/npm/v/@migration-preflight/postgres.svg?label=npm)](https://www.npmjs.com/package/@migration-preflight/postgres) | [![@migration-preflight/postgres npm downloads](https://img.shields.io/npm/dm/@migration-preflight/postgres.svg?label=downloads)](https://npm-stat.com/charts.html?package=@migration-preflight/postgres) |
+| Library                                                                            | Version                                                                                                                                                                               | Downloads                                                                                                                                                                                                 | Maturity                                                                                                                                                                                                                              |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`migration-preflight`](/packages/migration-preflight/)                            | [![migration-preflight npm version](https://img.shields.io/npm/v/migration-preflight.svg?label=npm)](https://www.npmjs.com/package/migration-preflight)                               | [![migration-preflight npm downloads](https://img.shields.io/npm/dm/migration-preflight.svg?label=downloads)](https://npm-stat.com/charts.html?package=migration-preflight)                               | [![migration-preflight maturity](https://raw.githubusercontent.com/arnaud-zg/migration-preflight/main/.maturity-score/migration-preflight.svg)](https://github.com/arnaud-zg/migration-preflight/blob/main/.maturity-score/README.md) |
+| [`@migration-preflight/sqlite`](/packages/migration-preflight/plugins/sqlite/)     | [![@migration-preflight/sqlite npm version](https://img.shields.io/npm/v/@migration-preflight/sqlite.svg?label=npm)](https://www.npmjs.com/package/@migration-preflight/sqlite)       | [![@migration-preflight/sqlite npm downloads](https://img.shields.io/npm/dm/@migration-preflight/sqlite.svg?label=downloads)](https://npm-stat.com/charts.html?package=@migration-preflight/sqlite)       |                                                                                                                                                                                                                                       |
+| [`@migration-preflight/postgres`](/packages/migration-preflight/plugins/postgres/) | [![@migration-preflight/postgres npm version](https://img.shields.io/npm/v/@migration-preflight/postgres.svg?label=npm)](https://www.npmjs.com/package/@migration-preflight/postgres) | [![@migration-preflight/postgres npm downloads](https://img.shields.io/npm/dm/@migration-preflight/postgres.svg?label=downloads)](https://npm-stat.com/charts.html?package=@migration-preflight/postgres) |                                                                                                                                                                                                                                       |
 
 **Find migrations that break on real data when your tests run, not in production: every migration runs with data in place.**
 
@@ -656,15 +656,15 @@ MIT
 
 Find the migration that breaks on real data while your tests run, not in production, the way a fire drill finds the blocked exit before the fire. Every migration runs with rows already in place, because a migration can pass on an empty database and still fail on a full one. The core knows no database: you install the adapter for the one you test, Postgres or SQLite, and each one behaves like that database does in production.
 
-How the repo is built and released: [Contributing explanation](https://github.com/arnaud-zg/migration-preflight/blob/5a1e4fc08deee5a343923d3e960cec2364ac4865/docs/contributing/explanation.md).
+How the repo is built and released: [Contributing explanation](https://github.com/arnaud-zg/migration-preflight/blob/67a4d2edde5338f9b568637287ea88512f980803/docs/contributing/explanation.md).
 
 ## A migration can pass on an empty database and break on real data
 
 [Section titled “A migration can pass on an empty database and break on real data”](#a-migration-can-pass-on-an-empty-database-and-break-on-real-data)
 
-An empty database has nothing in it to block a migration or to corrupt. A required column added with no default fails only once rows exist; a table dropped and recreated applies without an error and leaves the rows behind. Only rows that exist before the migration show either: plant them, migrate, then check them. The [Tutorial](/packages/migration-preflight/tutorial/) walks through the first case; [examples/drizzle-drops-users](https://github.com/arnaud-zg/migration-preflight/blob/5a1e4fc08deee5a343923d3e960cec2364ac4865/packages/migration-preflight-sqlite/examples/drizzle-drops-users/0001_rebuild_users.sql) is the second.
+An empty database has nothing in it to block a migration or to corrupt. A required column added with no default fails only once rows exist; a table dropped and recreated applies without an error and leaves the rows behind. Only rows that exist before the migration show either: plant them, migrate, then check them. The [Tutorial](/packages/migration-preflight/tutorial/) walks through the first case; [examples/drizzle-drops-users](https://github.com/arnaud-zg/migration-preflight/blob/67a4d2edde5338f9b568637287ea88512f980803/packages/migration-preflight-sqlite/examples/drizzle-drops-users/0001_rebuild_users.sql) is the second.
 
-![How migration-preflight works: seed rows, run the next migration, check the rows are still right, and repeat for every migration. A migration blocked by the rows, or one that corrupts them, is caught in CI. If every row is still right, it is safe to ship.](https://raw.githubusercontent.com/arnaud-zg/migration-preflight/5a1e4fc08deee5a343923d3e960cec2364ac4865/assets/how-it-works.png)
+![How migration-preflight works: seed rows, run the next migration, check the rows are still right, and repeat for every migration. A migration blocked by the rows, or one that corrupts them, is caught in CI. If every row is still right, it is safe to ship.](https://raw.githubusercontent.com/arnaud-zg/migration-preflight/67a4d2edde5338f9b568637287ea88512f980803/assets/how-it-works.png)
 
 Seeds go in right after the migration they are tagged with, so every row meets only the migrations that come after it, as it would in production. Checking after the full replay says whether the data came through intact; replaying one more migration at a time, each on a fresh database, says which migration broke it. `applyThrough` always starts from the first migration, which is why each step needs its own database.
 
@@ -763,7 +763,7 @@ fromFolder("migrations"); // every <tag>.sql, in name order
 
 Seeds are keyed by tag, so rename the keys when you switch: `0000_create_users` in Drizzle is `20240101000000_create_users` in Prisma. A relative path resolves from the working directory, your package root under Vitest or Jest.
 
-A plain SQL file runs as one statement. Split a file that holds more than one with Drizzle’s marker, as [examples/sql/0001_add_users_bio.sql](https://github.com/arnaud-zg/migration-preflight/blob/5a1e4fc08deee5a343923d3e960cec2364ac4865/packages/migration-preflight-sqlite/examples/sql/0001_add_users_bio.sql) does:
+A plain SQL file runs as one statement. Split a file that holds more than one with Drizzle’s marker, as [examples/sql/0001_add_users_bio.sql](https://github.com/arnaud-zg/migration-preflight/blob/67a4d2edde5338f9b568637287ea88512f980803/packages/migration-preflight-sqlite/examples/sql/0001_add_users_bio.sql) does:
 
 ```sql
 ALTER TABLE users ADD COLUMN bio text;
@@ -807,7 +807,7 @@ Everything else works the same, but Postgres checks foreign keys differently: se
 
 [Section titled “Test a fuller history”](#test-a-fuller-history)
 
-[examples/advanced.integration.test.ts](https://github.com/arnaud-zg/migration-preflight/blob/5a1e4fc08deee5a343923d3e960cec2364ac4865/packages/migration-preflight-postgres/examples/advanced.integration.test.ts) tests a five-migration blog history on Postgres: users, profiles keyed by `user_id`, posts that reference users, a `name` column backfilled from profiles, and a unique index on `lower(email)`.
+[examples/advanced.integration.test.ts](https://github.com/arnaud-zg/migration-preflight/blob/67a4d2edde5338f9b568637287ea88512f980803/packages/migration-preflight-postgres/examples/advanced.integration.test.ts) tests a five-migration blog history on Postgres: users, profiles keyed by `user_id`, posts that reference users, a `name` column backfilled from profiles, and a unique index on `lower(email)`.
 
 Describe production once, then let each test change only what it is about:
 
@@ -898,9 +898,9 @@ UPDATE "users" SET "name" = split_part("email", '@', 1);
 ALTER TABLE "users" ALTER COLUMN "name" SET NOT NULL;
 ```
 
-[examples/required-column.integration.test.ts](https://github.com/arnaud-zg/migration-preflight/blob/5a1e4fc08deee5a343923d3e960cec2364ac4865/packages/migration-preflight-postgres/examples/required-column.integration.test.ts) runs both versions.
+[examples/required-column.integration.test.ts](https://github.com/arnaud-zg/migration-preflight/blob/67a4d2edde5338f9b568637287ea88512f980803/packages/migration-preflight-postgres/examples/required-column.integration.test.ts) runs both versions.
 
-SQLite cannot add a `NOT NULL` column without a default, so its migrations rebuild the table: fill the column while copying the rows, as the SQLite [examples/required-column.ts](https://github.com/arnaud-zg/migration-preflight/blob/5a1e4fc08deee5a343923d3e960cec2364ac4865/packages/migration-preflight-sqlite/examples/required-column.ts) does.
+SQLite cannot add a `NOT NULL` column without a default, so its migrations rebuild the table: fill the column while copying the rows, as the SQLite [examples/required-column.ts](https://github.com/arnaud-zg/migration-preflight/blob/67a4d2edde5338f9b568637287ea88512f980803/packages/migration-preflight-sqlite/examples/required-column.ts) does.
 
 Nothing in your data to fill it from? **Don’t invent a value**: an empty string or a placeholder passes `NOT NULL` and makes the column lie. Ship it in two migrations instead:
 
@@ -960,7 +960,7 @@ For anything else, `run.query(sql, params)` runs any query, with `?` placeholder
 await preflight({ database: sqlite(), migrations: fromFolder("drizzle") });
 ```
 
-To run Drizzle’s own migrator instead, use the `/drizzle` subpath. It needs `drizzle-orm` (and `better-sqlite3` for SQLite), as [examples/smoke.ts](https://github.com/arnaud-zg/migration-preflight/blob/5a1e4fc08deee5a343923d3e960cec2364ac4865/packages/migration-preflight-sqlite/examples/smoke.ts) shows:
+To run Drizzle’s own migrator instead, use the `/drizzle` subpath. It needs `drizzle-orm` (and `better-sqlite3` for SQLite), as [examples/smoke.ts](https://github.com/arnaud-zg/migration-preflight/blob/67a4d2edde5338f9b568637287ea88512f980803/packages/migration-preflight-sqlite/examples/smoke.ts) shows:
 
 ```ts
 import { runDrizzleBetterSqliteMigrations } from "@migration-preflight/sqlite/drizzle";
@@ -975,7 +975,7 @@ For Postgres, `await runDrizzlePgliteMigrations({ migrationsFolder })` from `@mi
 
 [Section titled “Load a Postgres extension”](#load-a-postgres-extension)
 
-When a migration runs `CREATE EXTENSION`, create the PGlite client with that extension and pass it in, as [examples/extensions.ts](https://github.com/arnaud-zg/migration-preflight/blob/5a1e4fc08deee5a343923d3e960cec2364ac4865/packages/migration-preflight-postgres/examples/extensions.ts) does:
+When a migration runs `CREATE EXTENSION`, create the PGlite client with that extension and pass it in, as [examples/extensions.ts](https://github.com/arnaud-zg/migration-preflight/blob/67a4d2edde5338f9b568637287ea88512f980803/packages/migration-preflight-postgres/examples/extensions.ts) does:
 
 ```ts
 import { PGlite } from "@electric-sql/pglite";
@@ -1002,7 +1002,7 @@ Why they differ: [Explanation](/packages/migration-preflight/explanation/#postgr
 
 [Section titled “Read another migration format”](#read-another-migration-format)
 
-Write a `MigrationSource`: a function from a folder to `Migration[]` in order, and pass what it returns as `migrations`. [examples/custom-source.ts](https://github.com/arnaud-zg/migration-preflight/blob/5a1e4fc08deee5a343923d3e960cec2364ac4865/packages/migration-preflight-sqlite/examples/custom-source.ts) reads the `up` half of a folder of `<tag>.up.sql` and `<tag>.down.sql` files:
+Write a `MigrationSource`: a function from a folder to `Migration[]` in order, and pass what it returns as `migrations`. [examples/custom-source.ts](https://github.com/arnaud-zg/migration-preflight/blob/67a4d2edde5338f9b568637287ea88512f980803/packages/migration-preflight-sqlite/examples/custom-source.ts) reads the `up` half of a folder of `<tag>.up.sql` and `<tag>.down.sql` files:
 
 ```ts
 import type { MigrationSource } from "migration-preflight/sources";
@@ -1023,7 +1023,7 @@ export const upSqlFileSource: MigrationSource = (migrationsDir) =>
 
 [Section titled “Drive the replay yourself”](#drive-the-replay-yourself)
 
-`preflight` is built on `MigrationChain`, still exported for a replay `preflight` does not cover: to stop partway with `applyThrough(idx, seedsAfter)`, or to run checks between migrations. [examples/preflight.ts](https://github.com/arnaud-zg/migration-preflight/blob/5a1e4fc08deee5a343923d3e960cec2364ac4865/packages/migration-preflight-sqlite/examples/preflight.ts) shows it; its signatures are in the [Reference](/packages/migration-preflight/reference/#migrationchain).
+`preflight` is built on `MigrationChain`, still exported for a replay `preflight` does not cover: to stop partway with `applyThrough(idx, seedsAfter)`, or to run checks between migrations. [examples/preflight.ts](https://github.com/arnaud-zg/migration-preflight/blob/67a4d2edde5338f9b568637287ea88512f980803/packages/migration-preflight-sqlite/examples/preflight.ts) shows it; its signatures are in the [Reference](/packages/migration-preflight/reference/#migrationchain).
 
 # 🐘 @migration-preflight/postgres
 
@@ -1031,10 +1031,10 @@ export const upSqlFileSource: MigrationSource = (migrationsDir) =>
 
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg) ![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?logo=typescript\&logoColor=white) ![ESM Ready](https://img.shields.io/badge/ESM-Ready-green) ![Node >=22](https://img.shields.io/badge/node-%3E%3D22-339933?logo=node.js\&logoColor=white)
 
-| Library                                                                            | Version                                                                                                                                                                               | Downloads                                                                                                                                                                                                 |
-| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`migration-preflight`](/packages/migration-preflight/)                            | [![migration-preflight npm version](https://img.shields.io/npm/v/migration-preflight.svg?label=npm)](https://www.npmjs.com/package/migration-preflight)                               | [![migration-preflight npm downloads](https://img.shields.io/npm/dm/migration-preflight.svg?label=downloads)](https://npm-stat.com/charts.html?package=migration-preflight)                               |
-| [`@migration-preflight/postgres`](/packages/migration-preflight/plugins/postgres/) | [![@migration-preflight/postgres npm version](https://img.shields.io/npm/v/@migration-preflight/postgres.svg?label=npm)](https://www.npmjs.com/package/@migration-preflight/postgres) | [![@migration-preflight/postgres npm downloads](https://img.shields.io/npm/dm/@migration-preflight/postgres.svg?label=downloads)](https://npm-stat.com/charts.html?package=@migration-preflight/postgres) |
+| Library                                                                            | Version                                                                                                                                                                               | Downloads                                                                                                                                                                                                 | Maturity                                                                                                                                                                                                                              |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`migration-preflight`](/packages/migration-preflight/)                            | [![migration-preflight npm version](https://img.shields.io/npm/v/migration-preflight.svg?label=npm)](https://www.npmjs.com/package/migration-preflight)                               | [![migration-preflight npm downloads](https://img.shields.io/npm/dm/migration-preflight.svg?label=downloads)](https://npm-stat.com/charts.html?package=migration-preflight)                               | [![migration-preflight maturity](https://raw.githubusercontent.com/arnaud-zg/migration-preflight/main/.maturity-score/migration-preflight.svg)](https://github.com/arnaud-zg/migration-preflight/blob/main/.maturity-score/README.md) |
+| [`@migration-preflight/postgres`](/packages/migration-preflight/plugins/postgres/) | [![@migration-preflight/postgres npm version](https://img.shields.io/npm/v/@migration-preflight/postgres.svg?label=npm)](https://www.npmjs.com/package/@migration-preflight/postgres) | [![@migration-preflight/postgres npm downloads](https://img.shields.io/npm/dm/@migration-preflight/postgres.svg?label=downloads)](https://npm-stat.com/charts.html?package=@migration-preflight/postgres) |                                                                                                                                                                                                                                       |
 
 **Test Postgres migrations against real data, no Docker, no external server.**
 
@@ -1192,10 +1192,10 @@ MIT
 
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg) ![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?logo=typescript\&logoColor=white) ![ESM Ready](https://img.shields.io/badge/ESM-Ready-green) ![Node >=22](https://img.shields.io/badge/node-%3E%3D22-339933?logo=node.js\&logoColor=white)
 
-| Library                                                                        | Version                                                                                                                                                                         | Downloads                                                                                                                                                                                           |
-| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`migration-preflight`](/packages/migration-preflight/)                        | [![migration-preflight npm version](https://img.shields.io/npm/v/migration-preflight.svg?label=npm)](https://www.npmjs.com/package/migration-preflight)                         | [![migration-preflight npm downloads](https://img.shields.io/npm/dm/migration-preflight.svg?label=downloads)](https://npm-stat.com/charts.html?package=migration-preflight)                         |
-| [`@migration-preflight/sqlite`](/packages/migration-preflight/plugins/sqlite/) | [![@migration-preflight/sqlite npm version](https://img.shields.io/npm/v/@migration-preflight/sqlite.svg?label=npm)](https://www.npmjs.com/package/@migration-preflight/sqlite) | [![@migration-preflight/sqlite npm downloads](https://img.shields.io/npm/dm/@migration-preflight/sqlite.svg?label=downloads)](https://npm-stat.com/charts.html?package=@migration-preflight/sqlite) |
+| Library                                                                        | Version                                                                                                                                                                         | Downloads                                                                                                                                                                                           | Maturity                                                                                                                                                                                                                              |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`migration-preflight`](/packages/migration-preflight/)                        | [![migration-preflight npm version](https://img.shields.io/npm/v/migration-preflight.svg?label=npm)](https://www.npmjs.com/package/migration-preflight)                         | [![migration-preflight npm downloads](https://img.shields.io/npm/dm/migration-preflight.svg?label=downloads)](https://npm-stat.com/charts.html?package=migration-preflight)                         | [![migration-preflight maturity](https://raw.githubusercontent.com/arnaud-zg/migration-preflight/main/.maturity-score/migration-preflight.svg)](https://github.com/arnaud-zg/migration-preflight/blob/main/.maturity-score/README.md) |
+| [`@migration-preflight/sqlite`](/packages/migration-preflight/plugins/sqlite/) | [![@migration-preflight/sqlite npm version](https://img.shields.io/npm/v/@migration-preflight/sqlite.svg?label=npm)](https://www.npmjs.com/package/@migration-preflight/sqlite) | [![@migration-preflight/sqlite npm downloads](https://img.shields.io/npm/dm/@migration-preflight/sqlite.svg?label=downloads)](https://npm-stat.com/charts.html?package=@migration-preflight/sqlite) |                                                                                                                                                                                                                                       |
 
 **Test SQLite migrations against real data, zero runtime dependencies.**
 
@@ -1302,7 +1302,7 @@ MIT
 
 > Every export of the three packages, with its signature. Source: each package's src/index.ts, src/sources.ts and src/drizzle.ts; the examples that call them…
 
-Every export of the three packages, with its signature. Source: each package’s `src/index.ts`, `src/sources.ts` and `src/drizzle.ts`; the examples that call them are in [examples/](https://github.com/arnaud-zg/migration-preflight/blob/5a1e4fc08deee5a343923d3e960cec2364ac4865/packages/migration-preflight-sqlite/examples/preflight.ts).
+Every export of the three packages, with its signature. Source: each package’s `src/index.ts`, `src/sources.ts` and `src/drizzle.ts`; the examples that call them are in [examples/](https://github.com/arnaud-zg/migration-preflight/blob/67a4d2edde5338f9b568637287ea88512f980803/packages/migration-preflight-sqlite/examples/preflight.ts).
 
 ## Packages and exports
 
@@ -1512,7 +1512,7 @@ npm install --save-dev migration-preflight @migration-preflight/postgres vitest
 
 [Section titled “2. Add the migrations”](#2-add-the-migrations)
 
-Copy the `examples/drizzle-required-column` folder, which starts with [0000_create_users.sql](https://github.com/arnaud-zg/migration-preflight/blob/5a1e4fc08deee5a343923d3e960cec2364ac4865/packages/migration-preflight-postgres/examples/drizzle-required-column/0000_create_users.sql), into your folder as `drizzle/`. It has the layout `drizzle-kit generate` writes:
+Copy the `examples/drizzle-required-column` folder, which starts with [0000_create_users.sql](https://github.com/arnaud-zg/migration-preflight/blob/67a4d2edde5338f9b568637287ea88512f980803/packages/migration-preflight-postgres/examples/drizzle-required-column/0000_create_users.sql), into your folder as `drizzle/`. It has the layout `drizzle-kit generate` writes:
 
 ```plaintext
 drizzle/
@@ -1592,14 +1592,14 @@ Run `npx vitest run` again. You should see:
       Tests  1 passed (1)
 ```
 
-Ada is named `ada`, and Bob keeps `Bob`. This repo’s tests run both versions, in [examples/required-column.integration.test.ts](https://github.com/arnaud-zg/migration-preflight/blob/5a1e4fc08deee5a343923d3e960cec2364ac4865/packages/migration-preflight-postgres/examples/required-column.integration.test.ts).
+Ada is named `ada`, and Bob keeps `Bob`. This repo’s tests run both versions, in [examples/required-column.integration.test.ts](https://github.com/arnaud-zg/migration-preflight/blob/67a4d2edde5338f9b568637287ea88512f980803/packages/migration-preflight-postgres/examples/required-column.integration.test.ts).
 
 ## Next
 
 [Section titled “Next”](#next)
 
 * Read a Prisma or plain SQL folder instead: [How-to](/packages/migration-preflight/how-to/#read-prisma-or-plain-sql-migrations).
-* Test on SQLite: start from [examples/migrations.integration.test.ts](https://github.com/arnaud-zg/migration-preflight/blob/5a1e4fc08deee5a343923d3e960cec2364ac4865/packages/migration-preflight-sqlite/examples/migrations.integration.test.ts), which also catches a migration that loses a row.
+* Test on SQLite: start from [examples/migrations.integration.test.ts](https://github.com/arnaud-zg/migration-preflight/blob/67a4d2edde5338f9b568637287ea88512f980803/packages/migration-preflight-sqlite/examples/migrations.integration.test.ts), which also catches a migration that loses a row.
 * Seed many rows: [How-to](/packages/migration-preflight/how-to/#seed-many-rows).
 * Fix the other migrations that existing rows block: [How-to](/packages/migration-preflight/how-to/#fix-a-migration-blocked-by-existing-rows).
 * Test a fuller history, with related tables and a backfill: [How-to](/packages/migration-preflight/how-to/#test-a-fuller-history).
