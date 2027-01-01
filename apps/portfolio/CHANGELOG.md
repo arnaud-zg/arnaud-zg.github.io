@@ -1,5 +1,11 @@
 # portfolio
 
+## 0.18.0
+
+### Features
+
+- The career quilt opens on the current year once it has enough to show, else on the last 12 months, with a switch between the two and arrows through the years. (https://github.com/arnaud-zg/arnaud-zg.github.io/pull/615)
+
 ## 0.17.1
 
 ### Fixes
