@@ -9,17 +9,38 @@ type CareerQuilt = NonNullable<ReturnType<typeof profile.quilt>>;
 const words = config.sections.quilt;
 const said = (count: number) => count.toLocaleString("en-GB");
 
-export const quiltOf = ({ total, patches }: CareerQuilt) => ({
-  lede: words.lede(said(total), patches[0].year),
-  years: patches.map(({ year, levels, counts, total, events }): QuiltYear => ({
-    year,
-    levels,
-    counts,
-    summary: words.year(said(total), events.length),
-    events: events.map(({ kind, name, text, day }) => ({
-      day,
-      title: words.event[kind](name),
-      text,
-    })),
+const shownOf = (
+  name: string,
+  { from, levels, counts, total, events }: CareerQuilt["recent"],
+): QuiltYear => ({
+  name,
+  from,
+  levels,
+  counts,
+  summary: words.year(said(total), events.length),
+  events: events.map(({ kind, name, text, day }) => ({
+    day,
+    title: words.event[kind](name),
+    text,
   })),
+});
+
+// "Jan 2026 – Jan 2027": short enough to stay beside the arrows on a phone.
+const rangeOf = ({ from, counts }: CareerQuilt["recent"]) => {
+  const last = Date.parse(from) + (counts.length - 1) * 86_400_000;
+  return [Date.parse(from), last]
+    .map((day) =>
+      new Date(day).toLocaleDateString("en-GB", {
+        month: "short",
+        year: "numeric",
+        timeZone: "UTC",
+      }),
+    )
+    .join(" – ");
+};
+
+export const quiltOf = ({ total, patches, recent }: CareerQuilt) => ({
+  lede: words.lede(said(total), patches[0].year),
+  years: patches.map((patch) => shownOf(String(patch.year), patch)),
+  recent: shownOf(rangeOf(recent), recent),
 });

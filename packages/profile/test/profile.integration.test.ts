@@ -507,6 +507,32 @@ test("quilt: a year has its key events, launches that count and fixes merged, on
   ]);
 });
 
+test("quilt: the last twelve months run over two years, with their events", () => {
+  const { recent } = careerQuiltOf({
+    saved: [
+      { year: 2026, days: ["9", ...Array.from({ length: 363 }, () => "0"), "2"].join(" ") },
+      { year: 2027, days: "4" },
+    ],
+    merged: [],
+    tools: [
+      { name: "too-early", line: "", launched: "2026-01-01" },
+      { name: "kit", line: "Does this", launched: "2027-01-01" },
+    ],
+  });
+  assert.equal(recent.from, "2026-01-02");
+  assert.equal(recent.counts.length, 365);
+  assert.deepEqual(recent.counts.slice(-2), [2, 4]);
+  assert.equal(recent.total, 6);
+  assert.deepEqual(recent.events, [{ kind: "launch", name: "kit", text: "Does this", day: 364 }]);
+});
+
+test("quilt: a first year has quiet days before it in the last twelve months", () => {
+  const { recent } = careerQuiltOf({ saved: [{ year: 2027, days: "1 3" }], merged: [], tools: [] });
+  assert.equal(recent.from, "2026-01-03");
+  assert.deepEqual(recent.counts.slice(-3), [0, 1, 3]);
+  assert.equal(recent.total, 4);
+});
+
 test("side quests: the scorecard says which launches count", async () => {
   const versions = { "0.0.0": "2015-01-01", "0.2.0": "2025-07-01", "0.1.0": "2025-06-01" };
   const registry = registryOf([published("scored", { versions }), published("not", { versions })]);

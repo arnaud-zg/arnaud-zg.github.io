@@ -40,11 +40,46 @@ export type KeyEvent = {
 // Tests, docs and refactors are work, not events.
 const KEY_KINDS: ReadonlySet<string> = new Set(["Feature", "Fix", "Performance"]);
 
+const isoOf = (time: number) => new Date(time).toISOString().slice(0, 10);
 const yearOf = (date: string) => Number(date.slice(0, 4));
 const dayOf = (date: string) => Math.floor((Date.parse(date) - startOf(yearOf(date))) / DAY);
 
+// A run of days from `from` ("2026-01-01") on. An event's `day` counts from there.
+type Patch = {
+  readonly from: string;
+  readonly total: number;
+  readonly counts: readonly number[];
+  readonly levels: readonly number[];
+  readonly events: readonly KeyEvent[];
+};
+type YearPatch = Patch & { readonly year: number };
+
+// The twelve months up to the last day saved, cut from the patches of its year and the one before.
+// Days before the first year saved had no contributions.
+const recentOf = (patches: readonly YearPatch[]): Patch => {
+  const latest = patches[patches.length - 1];
+  const last = new Date(startOf(latest.year) + (latest.counts.length - 1) * DAY);
+  const start = Date.UTC(last.getUTCFullYear() - 1, last.getUTCMonth(), last.getUTCDate() + 1);
+  const days = (last.getTime() - start) / DAY + 1;
+  const counts = Array.from({ length: days }, () => 0);
+  const levels = [...counts];
+  const events: KeyEvent[] = [];
+  for (const patch of patches.slice(-2)) {
+    const shift = (startOf(patch.year) - start) / DAY;
+    const isIn = (day: number) => day + shift >= 0 && day + shift < days;
+    patch.counts.forEach((count, day) => {
+      if (!isIn(day)) return;
+      counts[day + shift] = count;
+      levels[day + shift] = patch.levels[day];
+    });
+    for (const event of patch.events)
+      if (isIn(event.day)) events.push({ ...event, day: event.day + shift });
+  }
+  return { from: isoOf(start), total: sumOf(counts), counts, levels, events };
+};
+
 // One patch per year, oldest first: its days and its key events. A day's level is 0 without
-// contributions, then 1 to 4, on one scale for every year.
+// contributions, then 1 to 4, on one scale for every year. `recent`: the last twelve months.
 export const careerQuiltOf = ({ saved, merged, tools }: Career) => {
   const years = saved
     .map(({ year, days }) => ({ year, counts: days.split(" ").map(Number) }))
@@ -61,18 +96,19 @@ export const careerQuiltOf = ({ saved, merged, tools }: Career) => {
   });
   const eventsIn = Map.groupBy([...launches, ...merges], ({ date }) => yearOf(date));
 
-  const patches = years.map(({ year, counts }) => {
+  const patches = years.map(({ year, counts }): YearPatch => {
     const events = (eventsIn.get(year) ?? []).map(({ date, ...event }): KeyEvent => ({
       ...event,
       day: dayOf(date),
     }));
     return {
       year,
+      from: isoOf(startOf(year)),
       total: sumOf(counts),
       counts,
       levels: counts.map(levelOf),
       events,
     };
   });
-  return { total: sumOf(patches.map(({ total }) => total)), patches };
+  return { total: sumOf(patches.map(({ total }) => total)), patches, recent: recentOf(patches) };
 };

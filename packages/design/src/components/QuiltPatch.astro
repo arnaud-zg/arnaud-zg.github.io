@@ -1,22 +1,28 @@
 ---
 // One year of a Quilt: its name, what it adds up to, and its days. The drawing is
 // only a picture, hidden from screen readers: the words above say what it adds up to. Point at a day, or
-// tap it, and its figure shows beside it, after the key events of that day.
+// tap it, and its figure shows beside it, after the key events of that day. What goes in the slot
+// comes before the name, and the words are then said again when they change.
 import { monthsOf, patchOf, WEEKDAYS, type QuiltDay, type QuiltYear } from "../quilt";
 import "./parts/stitch.css";
 type Props = QuiltYear & { day: QuiltDay };
-const { year, levels, counts, summary, events = [], day } = Astro.props;
-const { width, height, drawn, key } = patchOf({ year, levels, events });
+const { name, from, levels, counts, summary, events = [], day } = Astro.props;
+const { width, height, drawn, key, ahead } = patchOf({ from, levels, events });
+const live = Astro.slots.has("default") ? "polite" : undefined;
 const [none, ...active] = drawn;
 ---
 <div class="patch">
-  <h3>{year}</h3>
-  <p class="patch-sum">{summary}</p>
+  <div class="patch-head">
+    <slot />
+    <h3 aria-live={live}>{name}</h3>
+    <p class="patch-sum" aria-live={live}>{summary}</p>
+  </div>
   <div class="patch-grid" aria-hidden="true">
-    <div class="patch-months">{monthsOf(year).map(({ name, left }) => <span style={`left:${(left / width) * 100}%`}>{name}</span>)}</div>
+    <div class="patch-months">{monthsOf(from).map(({ name, left }) => <span style={`left:${(left / width) * 100}%`}>{name}</span>)}</div>
     <div class="patch-weekdays">{WEEKDAYS.map((name) => <span>{name}</span>)}</div>
-    <div class="patch-days" data-year={year} data-counts={counts.join(" ")} data-none={day.none} data-one={day.one} data-many={day.many}>
+    <div class="patch-days" data-from={from} data-counts={counts.join(" ")} data-none={day.none} data-one={day.one} data-many={day.many}>
       <svg viewBox={`0 0 ${width} ${height}`}>
+        {ahead && <path class="stitch" data-level="ahead" d={ahead} />}
         <path class="stitch" d={none} />
         <g>
           {active.map((d, i) => d && <path class="stitch" data-level={i + 1} d={d} />)}
@@ -58,9 +64,8 @@ const [none, ...active] = drawn;
 
     const { width, height } = svg.viewBox.baseVal;
     const box = svg.getBoundingClientRect();
-    const { none = "", one = "", many = "" } = patch.dataset;
-    const year = Number(patch.dataset.year);
-    const { day, left, top } = dayAt({ year, x: ((clientX - box.left) / box.width) * width, y: ((clientY - box.top) / box.height) * height });
+    const { from = "", none = "", one = "", many = "" } = patch.dataset;
+    const { day, left, top } = dayAt({ from, x: ((clientX - box.left) / box.width) * width, y: ((clientY - box.top) / box.height) * height });
     const key = String(day);
     if (patch === shown && patch.dataset.on === key) return;
     if (patch !== shown) {
@@ -78,7 +83,7 @@ const [none, ...active] = drawn;
       return copy;
     });
     const figure = document.createElement("p");
-    figure.textContent = sayDay({ none, one, many }, { year, day, count: Number(counts[day]) });
+    figure.textContent = sayDay({ none, one, many }, { from, day, count: Number(counts[day]) });
     tip.replaceChildren(...events, figure);
     // Moved back by its own share of the width: it never leaves the patch, at either end.
     const along = `${((left + 4.5) / width) * 100}%`;
@@ -96,10 +101,14 @@ const [none, ...active] = drawn;
 <style is:global>
 .patch {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: baseline;
-  gap: 4px 14px;
+  gap: 14px;
   container-type: inline-size;
+}
+.patch-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
 }
 .patch h3 {
   font-size: var(--fs-h3);
@@ -110,14 +119,12 @@ const [none, ...active] = drawn;
   font-size: var(--fs-small);
   line-height: 1.4;
   color: var(--ink-lo);
-  text-align: right;
+  margin-left: auto;
 }
 .patch-grid {
-  grid-column: 1 / -1;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 6px 10px;
-  margin-top: 10px;
   font-size: var(--fs-label);
   line-height: 1;
   color: var(--ink-lo);
@@ -182,8 +189,7 @@ const [none, ...active] = drawn;
    other month stays. */
 @container (max-width: 480px) {
 .patch-sum {
-    grid-column: 1 / -1;
-    text-align: left;
+    width: 100%;
   }
 .patch-weekdays,
 .patch-months span:nth-child(even) {

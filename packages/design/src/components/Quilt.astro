@@ -1,21 +1,31 @@
 ---
-// Years of daily work, one patch per year, given oldest first. The latest is on the page; all of them
-// are two by two in a dialog, newest first. A single year is already whole: no dialog.
-import type { QuiltDay, QuiltYear } from "../quilt";
+// Years of daily work, one patch per year, given oldest first. One is on the page, and two buttons step
+// through the others; all of them are two by two in a dialog, newest first. A single year is already
+// whole: no buttons, no dialog. With `recent`, the last twelve months, a switch goes from them to the
+// years and back. The data says which comes first: the latest year once it has `enough` days of work.
+import { openingOf, type QuiltDay, type QuiltYear } from "../quilt";
 import Dialog from "./Dialog.astro";
 import Pill from "./Pill.astro";
 import QuiltLegend from "./QuiltLegend.astro";
 import QuiltPatch from "./QuiltPatch.astro";
-interface Props { id: string; years: QuiltYear[]; labels: { all: (n: number) => string; allTitle: string; allLede: string; day: QuiltDay; legend: { less: string; more: string; event: string } } }
-const { id, years, labels } = Astro.props;
+import Segmented from "./Segmented.astro";
+import Steps from "./Steps.astro";
+interface Props { id: string; years: QuiltYear[]; recent?: QuiltYear; enough?: number; labels: { views: { label: string; recent: string; years: string }; steps: { back: string; next: string }; all: (n: number) => string; allTitle: string; allLede: string; day: QuiltDay; legend: { less: string; more: string; event: string } } }
+const { id, years, recent, enough = 0, labels } = Astro.props;
+const { start, view } = openingOf({ years, enough });
+const onRecent = recent !== undefined && view === "recent";
+const shown = onRecent ? [recent] : years.slice(years.length - 1 - start, years.length - start);
 const several = years.length > 1;
+const ends = { back: !onRecent && start === years.length - 1, next: onRecent || start === 0 };
 const hasEvents = (some: QuiltYear[]) => some.some(({ events }) => events?.length);
 ---
-<div class="quilt">
-  {years.slice(-1).map((latest) => <QuiltPatch {...latest} day={labels.day} />)}
+<div class="quilt" data-all={several ? `${id}-all` : undefined} data-start={start} data-view={onRecent ? "recent" : "years"}>
+  {several && recent && <Segmented label={labels.views.label} name={`${id}-view`} options={[{ value: "recent", label: labels.views.recent }, { value: "years", label: labels.views.years }]} value={onRecent ? "recent" : "years"} />}
+  {shown.map((one) => <QuiltPatch {...one} day={labels.day}>{several && <Steps labels={labels.steps} ends={ends} />}</QuiltPatch>)}
+  {several && recent && !onRecent && <template><QuiltPatch {...recent} day={labels.day} /></template>}
   <div class="quilt-foot">
     {several && <Pill opens={`${id}-all`}>{labels.all(years.length)}</Pill>}
-    <QuiltLegend labels={labels.legend} events={hasEvents(years.slice(-1))} />
+    <QuiltLegend labels={labels.legend} events={hasEvents(years)} />
   </div>
 </div>
 {several && (
@@ -26,6 +36,58 @@ const hasEvents = (some: QuiltYear[]) => some.some(({ events }) => events?.lengt
   </div>
 </Dialog>
 )}
+<script>
+  // What is on show of a year. The drawings of the others are copied from the dialog when asked for, so
+  // the page holds each year once.
+  type View = { name: string; summary: string; grid: () => Element | undefined };
+  const viewOf = (patch: Element): View => ({
+    name: patch.querySelector("h3")?.textContent ?? "",
+    summary: patch.querySelector(".patch-sum")?.textContent ?? "",
+    grid: () => {
+      const copy = patch.querySelector(".patch-grid")?.cloneNode(true);
+      if (!(copy instanceof Element)) return undefined;
+      copy.querySelector(".patch-days")?.removeAttribute("data-on");
+      copy.setAttribute("data-stepped", "");
+      return copy;
+    },
+  });
+  document.querySelectorAll<HTMLElement>(".quilt[data-all]").forEach((quilt) => {
+    const title = quilt.querySelector("h3");
+    const summary = quilt.querySelector(".patch-sum");
+    const patch = quilt.querySelector(".patch");
+    if (!title || !summary || !patch) return;
+    // Newest first. The last twelve months stand before them, at -1: on the page, read now before a
+    // step replaces them, or else in the template.
+    const years = [...document.querySelectorAll(`#${quilt.dataset.all} .patch`)].map(viewOf);
+    const start = Number(quilt.dataset.start);
+    const opensRecent = quilt.dataset.view === "recent";
+    const source = opensRecent ? patch.cloneNode(true) : quilt.querySelector("template")?.content.querySelector(".patch");
+    const recent = source instanceof Element ? viewOf(source) : undefined;
+    let at = opensRecent ? -1 : start;
+    const show = (next: number) => {
+      const view = next < 0 ? recent : years[next];
+      const grid = view?.grid();
+      if (!view || !grid || next === at) return;
+      at = next;
+      title.textContent = view.name;
+      summary.textContent = view.summary;
+      patch.querySelector(".patch-grid")?.replaceWith(grid);
+      quilt.querySelector("[data-step='-1']")?.setAttribute("aria-disabled", String(at === years.length - 1));
+      quilt.querySelector("[data-step='1']")?.setAttribute("aria-disabled", String(at <= 0));
+      quilt.querySelectorAll<HTMLElement>("[data-segmented] > button").forEach((button) => {
+        button.setAttribute("aria-pressed", String((button.dataset.value === "recent") === at < 0));
+      });
+    };
+    quilt.addEventListener("step", (event) => {
+      if (event instanceof CustomEvent) show(at < 0 ? start : at - Number(event.detail));
+    });
+    quilt.addEventListener("segmented", (event) => {
+      if (!(event instanceof CustomEvent)) return;
+      if (event.detail.value === "recent") show(-1);
+      else if (at < 0) show(start);
+    });
+  });
+</script>
 
 <style is:global>
 .quilt {
@@ -66,6 +128,10 @@ const hasEvents = (some: QuiltYear[]) => some.some(({ events }) => events?.lengt
       animation-range: entry 40% cover 45%;
     }
 }
+/* A year stepped to sews itself in at once. */
+.quilt [data-stepped] g {
+    animation: quilt-sew 600ms var(--ease-out) both;
+  }
 @keyframes quilt-sew {
     from {
       clip-path: inset(-2px 100% -2px -2px);
