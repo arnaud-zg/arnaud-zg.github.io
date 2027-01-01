@@ -20,10 +20,8 @@ flow:
         - [pnpm, data:refresh]
         - [pnpm, exec, changeset, version]
 # Apps ship to preview first; promote sends what preview validated to production.
-# autoRelease: once you start a release, its release PR is merged with no review.
-releasePath:
-  - { name: preview, autoRelease: true }
-  - { name: production, autoRelease: true }
+# Each step has autoRelease: once you start a release, its release PR is merged with no review.
+releasePath: preview-first
 # What gets released, in this order. The first app is the repository's Latest release.
 modules:
   - use: web-app
