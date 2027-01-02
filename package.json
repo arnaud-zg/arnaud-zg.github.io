@@ -54,7 +54,7 @@
     "remark-frontmatter": "^5.0.0",
     "remark-gfm": "^4.0.1",
     "remark-preset-lint-recommended": "^7.0.1",
-    "shiplane": "0.6.0-rc.48",
+    "shiplane": "0.6.0-rc.49",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.74.0"
   },

@@ -8,7 +8,7 @@ minimumReleaseAgeExclude:
   - "@shiplane/github-pages@0.6.0-rc.47"
   - "@shiplane/github@0.6.0-rc.47"
   - maturity-score@0.7.0 || 0.7.1
-  - shiplane@0.6.0-rc.48
+  - shiplane@0.6.0-rc.49
   - "@starlight-importer/github@0.1.0-nightly.3"
   - starlight-importer@0.1.0-nightly.3
   - "@arnaud-zg/configs@0.6.0"
